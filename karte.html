@@ -38,12 +38,16 @@ textarea{min-height:80px;resize:vertical}
 .foot{text-align:center;font-size:12px;color:#a8949b;margin-top:22px}
 .foot a{color:#a8949b}
 .hide{display:none}
+.photo{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 14px 44px rgba(60,20,35,.16)}
+.hello2{text-align:center;color:#6e5a62;margin:0 0 12px}
 </style></head>
 <body>
 <div class="wrap">
   <div id="loading" class="msg">Karte wird geladen …</div>
   <div id="error" class="msg hide"></div>
 
+  <p id="hello2" class="hello2 hide"></p>
+  <img id="photo" class="photo hide" alt="Save the Date">
   <div id="card" class="card klassisch hide">
     <div class="hello" id="hello"></div>
     <div class="title" id="title"></div>
@@ -87,7 +91,8 @@ var MENUS = ['Fleisch', 'Fisch', 'Vegetarisch', 'Vegan'];
 var q = new URLSearchParams(location.search);
 var w = (q.get('w') || '').replace(/[^A-Za-z0-9]/g, '');
 var t = (q.get('t') || '').replace(/[^A-Za-z0-9]/g, '');
-var url = 'https://firestore.googleapis.com/v1/projects/ja-wort-hochzeitsplaner/databases/(default)/documents/weddings/' + w + '/rsvp/' + t;
+var base = 'https://firestore.googleapis.com/v1/projects/ja-wort-hochzeitsplaner/databases/(default)/documents/weddings/' + w;
+var url = base + '/rsvp/' + t;
 var state = { response: '', menu: '' };
 
 function $(id) { return document.getElementById(id); }
@@ -99,9 +104,37 @@ function fmt(iso) {
 function show(id, on) { $(id).classList.toggle('hide', !on); }
 function fail(text) { show('loading', false); $('error').textContent = text; show('error', true); }
 
+function num(f, k) { var v = f[k]; return v ? parseInt(v.integerValue || '0', 10) : 0; }
+
+function loadImage(parts, version) {
+  var reqs = [];
+  for (var i = 0; i < parts; i++) {
+    reqs.push(fetch(base + '/cardImage/' + i + '?key=' + KEY).then(function (r) {
+      if (!r.ok) throw new Error('img'); return r.json();
+    }));
+  }
+  return Promise.all(reqs).then(function (docs) {
+    var list = docs.map(function (d) { return d.fields || {}; })
+      .filter(function (f) { return val(f, 'version') === version; })
+      .sort(function (a, b) { return num(a, 'index') - num(b, 'index'); });
+    if (list.length !== parts) throw new Error('img');
+    return 'data:image/jpeg;base64,' + list.map(function (f) { return val(f, 'data'); }).join('');
+  });
+}
+
 function render(f) {
   var style = val(f, 'style') || 'klassisch';
-  $('card').className = 'card ' + (['klassisch', 'romantisch', 'modern'].indexOf(style) >= 0 ? style : 'klassisch');
+  var parts = num(f, 'imageParts'), version = val(f, 'imageVersion');
+  var useImg = style === 'bild' && parts > 0 && !!version;
+  if (useImg) {
+    loadImage(parts, version).then(function (src) {
+      $('photo').src = src; show('photo', true); show('card', false);
+      var first2 = (val(f, 'guestName').trim().split(' ')[0] || '');
+      if (first2) { $('hello2').textContent = 'Liebe/r ' + first2 + ', hier ist deine Karte:'; show('hello2', true); }
+    }).catch(function () { show('card', true); });
+    style = 'klassisch';
+  }
+  $('card').className = 'card ' + (['klassisch', 'romantisch', 'modern'].indexOf(style) >= 0 ? style : 'klassisch') + ' hide';
   var first = (val(f, 'guestName').trim().split(' ')[0] || '');
   $('hello').textContent = first ? 'Liebe/r ' + first : '';
   $('title').textContent = val(f, 'title') || 'Save the Date';
@@ -112,7 +145,7 @@ function render(f) {
   var until = fmt(val(f, 'rsvpUntil'));
   $('until').textContent = until ? 'Bitte antworte bis ' + until : '';
   document.title = (val(f, 'title') || 'Save the Date') + ' – ' + val(f, 'couple');
-  show('loading', false); show('card', true);
+  show('loading', false); if (!useImg) show('card', true);
 
   state.response = val(f, 'response');
   state.menu = val(f, 'menu');
