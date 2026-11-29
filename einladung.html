@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einladung – Ja-Wort Hochzeitsplaner</title>
+<style>
+body{margin:0;font:17px/1.5 -apple-system,system-ui,sans-serif;background:#fbf6f4;color:#2a1520;display:flex;min-height:100vh;align-items:center;justify-content:center}
+.card{max-width:420px;margin:24px;padding:32px 26px;background:#fff;border-radius:28px;box-shadow:0 10px 40px rgba(107,31,63,.12);text-align:center}
+.rings{font-size:54px}
+h1{font-family:Georgia,serif;font-style:italic;color:#6b1f3f;font-size:34px;margin:6px 0 4px}
+p{color:#6e5a62}
+.code{font:700 34px ui-monospace,Menlo,monospace;letter-spacing:2px;margin:18px 0 6px;padding:16px;border:1px solid #ecd9de;border-radius:18px;background:#fbf6f4}
+.btn{display:block;margin:12px 0;padding:15px;border-radius:16px;text-decoration:none;font-weight:600}
+.primary{background:#6b1f3f;color:#fff}
+.secondary{background:#f7e4ea;color:#6b1f3f}
+ol{text-align:left;padding-left:22px;color:#4a3540}
+small{color:#9a8890}
+</style></head>
+<body>
+<div class="card">
+  <div class="rings">💍</div>
+  <h1>Ja-Wort</h1>
+  <p>Du wurdest eingeladen, eine Hochzeit mitzuplanen.</p>
+  <div class="code" id="code">––––-––––</div>
+  <small>Dein Einladungscode · 14 Tage gültig</small>
+  <a class="btn primary" id="open" href="jawort://join">In der App öffnen</a>
+  <a class="btn secondary" href="https://apps.apple.com/app/id6840119452">App im App Store laden</a>
+  <ol>
+    <li>App „Ja-Wort – Hochzeitsplaner“ laden</li>
+    <li>Mit Apple anmelden</li>
+    <li>„Ich habe einen Einladungscode“ tippen und den Code oben eingeben – oder diesen Link danach erneut öffnen</li>
+  </ol>
+  <small><a href="hochzeitsplaner-datenschutz.html">Datenschutz</a> · <a href="hochzeitsplaner-support.html">Hilfe</a></small>
+</div>
+<script>
+  var raw = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (raw.length === 8) {
+    document.getElementById('code').textContent = raw.slice(0, 4) + '-' + raw.slice(4);
+    document.getElementById('open').href = 'jawort://join?code=' + raw;
+  } else {
+    document.getElementById('code').textContent = 'Code fehlt';
+  }
+</script>
+</body></html>
