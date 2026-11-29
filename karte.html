@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Save the Date</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 -apple-system,system-ui,sans-serif;background:#f4eee9;color:#2a1520;min-height:100vh;display:flex;align-items:flex-start;justify-content:center}
+.wrap{width:100%;max-width:440px;padding:22px 16px 40px}
+.card{position:relative;border-radius:26px;padding:40px 26px;text-align:center;box-shadow:0 14px 44px rgba(60,20,35,.16);overflow:hidden}
+.card:after{content:"";position:absolute;inset:9px;border:1px solid rgba(191,153,89,.6);border-radius:19px;pointer-events:none}
+.klassisch{background:linear-gradient(#fdf8f0,#f7efe3);--ink:#6b1f3f}
+.romantisch{background:linear-gradient(#fde6eb,#f5ccd9);--ink:#6b1f3f}
+.modern{background:linear-gradient(#211c1f,#33292e);--ink:#fff}
+.card *{color:var(--ink)}
+.hello{opacity:.75;font-size:15px}
+.title{font-size:14px;letter-spacing:.25em;text-transform:uppercase;font-weight:600;color:#bf9959!important;margin-top:10px}
+.couple{font-family:Georgia,serif;font-style:italic;font-size:38px;line-height:1.15;margin:10px 0}
+.line{width:60px;height:1px;background:#bf9959;margin:14px auto}
+.date{font-family:Georgia,serif;font-size:22px}
+.place{opacity:.8;font-size:15px;margin-top:4px}
+.text{opacity:.9;margin-top:16px}
+.until{opacity:.65;font-size:13px;margin-top:12px}
+.box{background:#fff;border-radius:22px;padding:22px 20px;margin-top:18px;box-shadow:0 6px 24px rgba(60,20,35,.08)}
+h2{font-family:Georgia,serif;font-weight:normal;color:#6b1f3f;margin:0 0 14px;font-size:24px;text-align:center}
+.row{display:flex;gap:10px}
+.opt{flex:1;padding:14px 8px;border-radius:14px;border:1.5px solid #ecd9de;background:#fbf6f4;font:600 16px -apple-system,system-ui,sans-serif;color:#6b1f3f;cursor:pointer}
+.opt.on{background:#6b1f3f;color:#fff;border-color:#6b1f3f}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:10px 14px;border-radius:999px;border:1.5px solid #ecd9de;background:#fbf6f4;font:500 15px -apple-system,system-ui,sans-serif;color:#6b1f3f;cursor:pointer}
+.chip.on{background:#6b1f3f;color:#fff;border-color:#6b1f3f}
+label{display:block;font-size:14px;color:#8a7078;margin:16px 0 6px}
+input,textarea{width:100%;padding:12px;border-radius:12px;border:1.5px solid #ecd9de;font:16px -apple-system,system-ui,sans-serif;background:#fffdfc}
+textarea{min-height:80px;resize:vertical}
+.send{width:100%;margin-top:18px;padding:16px;border:0;border-radius:16px;background:#6b1f3f;color:#fff;font:600 17px -apple-system,system-ui,sans-serif;cursor:pointer}
+.send:disabled{opacity:.5}
+.msg{text-align:center;color:#6e5a62}
+.ok{font-size:44px;text-align:center}
+.foot{text-align:center;font-size:12px;color:#a8949b;margin-top:22px}
+.foot a{color:#a8949b}
+.hide{display:none}
+</style></head>
+<body>
+<div class="wrap">
+  <div id="loading" class="msg">Karte wird geladen …</div>
+  <div id="error" class="msg hide"></div>
+
+  <div id="card" class="card klassisch hide">
+    <div class="hello" id="hello"></div>
+    <div class="title" id="title"></div>
+    <div class="couple" id="couple"></div>
+    <div class="line"></div>
+    <div class="date" id="date"></div>
+    <div class="place" id="place"></div>
+    <div class="text" id="text"></div>
+    <div class="until" id="until"></div>
+  </div>
+
+  <div id="form" class="box hide">
+    <h2>Bist du dabei?</h2>
+    <div class="row">
+      <button class="opt" data-r="zugesagt">Ich komme 🥂</button>
+      <button class="opt" data-r="abgesagt">Leider nicht</button>
+    </div>
+    <div id="more" class="hide">
+      <label>Was möchtest du essen?</label>
+      <div class="chips" id="menus"></div>
+      <label for="allergies">Allergien oder Unverträglichkeiten</label>
+      <input id="allergies" maxlength="300" placeholder="z. B. Nüsse, Laktose">
+    </div>
+    <label for="message">Nachricht ans Brautpaar (optional)</label>
+    <textarea id="message" maxlength="500"></textarea>
+    <button class="send" id="send" disabled>Antwort senden</button>
+  </div>
+
+  <div id="done" class="box hide">
+    <div class="ok">💌</div>
+    <h2 id="doneTitle">Danke!</h2>
+    <p class="msg" id="doneText"></p>
+    <p class="msg"><a href="#" id="change" style="color:#6b1f3f">Antwort ändern</a></p>
+  </div>
+
+  <div class="foot">Erstellt mit Ja-Wort – Hochzeitsplaner · <a href="hochzeitsplaner-datenschutz.html">Datenschutz</a></div>
+</div>
+<script>
+var KEY = 'AIzaSyCPar7YluKTiTkBtsdyOhzGRS5ula8QOsU';
+var MENUS = ['Fleisch', 'Fisch', 'Vegetarisch', 'Vegan'];
+var q = new URLSearchParams(location.search);
+var w = (q.get('w') || '').replace(/[^A-Za-z0-9]/g, '');
+var t = (q.get('t') || '').replace(/[^A-Za-z0-9]/g, '');
+var url = 'https://firestore.googleapis.com/v1/projects/ja-wort-hochzeitsplaner/databases/(default)/documents/weddings/' + w + '/rsvp/' + t;
+var state = { response: '', menu: '' };
+
+function $(id) { return document.getElementById(id); }
+function val(f, k) { var v = f[k]; if (!v) return ''; return v.stringValue || v.timestampValue || ''; }
+function fmt(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+function show(id, on) { $(id).classList.toggle('hide', !on); }
+function fail(text) { show('loading', false); $('error').textContent = text; show('error', true); }
+
+function render(f) {
+  var style = val(f, 'style') || 'klassisch';
+  $('card').className = 'card ' + (['klassisch', 'romantisch', 'modern'].indexOf(style) >= 0 ? style : 'klassisch');
+  var first = (val(f, 'guestName').trim().split(' ')[0] || '');
+  $('hello').textContent = first ? 'Liebe/r ' + first : '';
+  $('title').textContent = val(f, 'title') || 'Save the Date';
+  $('couple').textContent = val(f, 'couple');
+  $('date').textContent = fmt(val(f, 'date')) || 'Datum folgt';
+  $('place').textContent = val(f, 'place');
+  $('text').textContent = val(f, 'text');
+  var until = fmt(val(f, 'rsvpUntil'));
+  $('until').textContent = until ? 'Bitte antworte bis ' + until : '';
+  document.title = (val(f, 'title') || 'Save the Date') + ' – ' + val(f, 'couple');
+  show('loading', false); show('card', true);
+
+  state.response = val(f, 'response');
+  state.menu = val(f, 'menu');
+  $('allergies').value = val(f, 'allergies');
+  $('message').value = val(f, 'message');
+  if (state.response) { thanks(); } else { show('form', true); }
+  sync();
+}
+
+function sync() {
+  document.querySelectorAll('.opt').forEach(function (b) { b.classList.toggle('on', b.dataset.r === state.response); });
+  show('more', state.response === 'zugesagt');
+  document.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('on', c.textContent === state.menu); });
+  $('send').disabled = !state.response || (state.response === 'zugesagt' && !state.menu);
+}
+
+function thanks() {
+  show('form', false); show('done', true);
+  if (state.response === 'zugesagt') {
+    $('doneTitle').textContent = 'Wie schön, dass du kommst!';
+    $('doneText').textContent = 'Deine Antwort ist beim Brautpaar angekommen' + (state.menu ? ' (Essen: ' + state.menu + ').' : '.');
+  } else {
+    $('doneTitle').textContent = 'Schade – danke für deine Antwort!';
+    $('doneText').textContent = 'Das Brautpaar hat deine Absage erhalten.';
+  }
+}
+
+MENUS.forEach(function (m) {
+  var b = document.createElement('button');
+  b.className = 'chip'; b.textContent = m;
+  b.onclick = function () { state.menu = m; sync(); };
+  $('menus').appendChild(b);
+});
+document.querySelectorAll('.opt').forEach(function (b) {
+  b.onclick = function () { state.response = b.dataset.r; sync(); };
+});
+$('change').onclick = function (e) { e.preventDefault(); show('done', false); show('form', true); sync(); };
+
+$('send').onclick = function () {
+  $('send').disabled = true; $('send').textContent = 'Wird gesendet …';
+  var fields = {
+    response: { stringValue: state.response },
+    menu: { stringValue: state.response === 'zugesagt' ? state.menu : '' },
+    allergies: { stringValue: state.response === 'zugesagt' ? $('allergies').value.slice(0, 300) : '' },
+    message: { stringValue: $('message').value.slice(0, 500) },
+    answeredAt: { timestampValue: new Date().toISOString() }
+  };
+  var mask = Object.keys(fields).map(function (k) { return 'updateMask.fieldPaths=' + k; }).join('&');
+  fetch(url + '?key=' + KEY + '&currentDocument.exists=true&' + mask, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fields })
+  }).then(function (r) {
+    if (!r.ok) throw new Error(r.status);
+    $('send').textContent = 'Antwort senden';
+    thanks();
+  }).catch(function () {
+    $('send').disabled = false; $('send').textContent = 'Antwort senden';
+    alert('Die Antwort konnte nicht gesendet werden. Bitte versuch es gleich noch einmal.');
+  });
+};
+
+if (!w || !t) {
+  fail('Dieser Link ist unvollständig. Bitte öffne den Link aus deiner Nachricht noch einmal.');
+} else {
+  fetch(url + '?key=' + KEY).then(function (r) {
+    if (r.status === 404 || r.status === 403) throw new Error('missing');
+    if (!r.ok) throw new Error('net');
+    return r.json();
+  }).then(function (doc) { render(doc.fields || {}); })
+    .catch(function (e) {
+      fail(e.message === 'missing'
+        ? 'Diese Karte gibt es nicht mehr. Bitte frag das Brautpaar nach einem neuen Link.'
+        : 'Die Karte konnte nicht geladen werden. Bitte prüfe deine Internetverbindung.');
+    });
+}
+</script>
+</body></html>
