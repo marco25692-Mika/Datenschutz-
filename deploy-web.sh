@@ -3,7 +3,7 @@
 set -e
 cd ~ && rm -rf jw && git clone -q https://github.com/marco25692-Mika/Datenschutz- jw && cd jw
 mkdir -p public/.well-known
-cp app/index.html app/manifest.json app/icon.svg karte.html einladung.html public/
+cp web/index.html app/manifest.json app/icon.svg karte.html einladung.html public/
 cp hochzeitsplaner-datenschutz.html public/datenschutz.html
 cp hochzeitsplaner-support.html public/hilfe.html
 if [ -f well-known/assetlinks.json ]; then cp well-known/assetlinks.json public/.well-known/assetlinks.json; fi
