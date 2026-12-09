@@ -13,4 +13,4 @@ sed -i -e 's#href="app/?code=#href="/?code=#g' -e "s#'app/?code=' + raw#'/?code=
   -e 's#hochzeitsplaner-datenschutz.html#datenschutz.html#g' -e 's#hochzeitsplaner-support.html#hilfe.html#g' public/*.html
 echo '{"hosting":{"public":"public"}}' > firebase.json
 ls -la public public/.well-known
-curl -sL https://raw.githubusercontent.com/marco25692-Mika/Datenschutz-/main/deploy-web.py | python3
+python3 ~/jw/deploy-web.py
