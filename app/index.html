@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ja-Wort – Hochzeitsplaner</title>
+<meta name="description" content="Eure Hochzeit gemeinsam planen: Gäste, Tischplan, Budget, Dienstleister, Checkliste und Save-the-Date – kostenlos, im Browser und auf dem iPhone.">
+<meta name="theme-color" content="#6b1f3f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ja-Wort">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--berry:#6b1f3f;--berry2:#933356;--gold:#9c7630;--gold2:#d8b46a;--paper:#fbf6f5;--card:#fff;--line:#ead4d6;--ink:#2a1520;--muted:#7a6670;--ok:#3d6b4a;--warn:#a3323a;--rose:#f7e7e4;--wa:#25a35a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--berry)}
+.serif{font-family:Georgia,"Times New Roman",serif;font-style:italic}
+#app{max-width:760px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 2px 14px}
+header.top h1{font-size:30px;margin:0;font-weight:750;letter-spacing:-.4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-family:Georgia,serif;font-size:20px;font-weight:600}
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.muted{color:var(--muted)}.small{font-size:13px}.tiny{font-size:12px}
+.big{font-size:44px;font-weight:700;line-height:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:11px 16px;font-weight:600;cursor:pointer;background:var(--rose);color:var(--berry);text-decoration:none}
+.btn.primary{background:var(--berry);color:#fff}
+.btn.wa{background:var(--wa);color:#fff}
+.btn.ghost{background:transparent;color:var(--berry);padding:8px 10px}
+.btn.danger{background:#fbe9ea;color:var(--warn)}
+.btn.block{display:flex;width:100%;margin:8px 0}
+.btn.sm{padding:7px 12px;font-size:14px;border-radius:11px}
+.btn:disabled{opacity:.45;cursor:default}
+.icon-btn{border:0;background:var(--card);border:1px solid var(--line);width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--berry);font-size:22px;line-height:1}
+.list{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:14px}
+.item{display:flex;align-items:center;gap:12px;padding:13px 15px;border-bottom:1px solid var(--line);cursor:pointer}
+.item:last-child{border-bottom:0}
+.item:hover{background:#fdf9f9}
+.item .t{font-weight:600}
+.sec{margin:18px 4px 8px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--rose);color:var(--berry);white-space:nowrap}
+.pill.ok{background:#e4f1e7;color:var(--ok)}.pill.no{background:#fbe9ea;color:var(--warn)}.pill.gold{background:#f6eedb;color:var(--gold)}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--rose);color:var(--berry);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+.check{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#fff}
+.check.on{background:var(--berry);border-color:var(--berry);color:#fff}
+.strike{text-decoration:line-through;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.stat{background:var(--paper);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:22px}
+.bar{height:8px;background:var(--rose);border-radius:9px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--berry)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.hero{background:linear-gradient(160deg,var(--berry2),var(--berry));color:#fff;border:0}
+.hero .names{font-family:Georgia,serif;font-style:italic;font-size:34px;line-height:1.1}
+.hero .muted{color:#f2dbe3}
+.seg{display:flex;background:var(--rose);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px;overflow-x:auto}
+.seg button{flex:1;border:0;background:transparent;padding:8px 10px;border-radius:9px;font-weight:600;color:var(--berry);cursor:pointer;white-space:nowrap;font-size:14px}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.search{width:100%;padding:11px 14px;border-radius:13px;border:1px solid var(--line);background:#fff;margin-bottom:12px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
+nav.tabs .in{max-width:760px;margin:0 auto;display:flex}
+nav.tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);padding:5px 0;cursor:pointer}
+nav.tabs button.on{color:var(--berry);font-weight:700}
+nav.tabs svg{width:24px;height:24px}
+/* sheet */
+#sheet{position:fixed;inset:0;background:rgba(42,21,32,.45);display:none;align-items:flex-end;justify-content:center;z-index:50}
+#sheet.open{display:flex}
+#sheet .panel{background:var(--paper);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:0 16px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:700px){#sheet{align-items:center}#sheet .panel{border-radius:24px;max-height:88vh}}
+.sheet-head{position:sticky;top:0;background:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:14px 0 10px;z-index:2}
+.sheet-head h2{margin:0;font-size:18px}
+.field{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 13px;margin-bottom:9px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.field input,.field select,.field textarea{width:100%;border:0;outline:0;background:transparent;padding:3px 0;font-size:16px}
+.field textarea{min-height:70px;resize:vertical}
+.field.toggle{display:flex;align-items:center;justify-content:space-between}
+.field.toggle label{font-size:16px;color:var(--ink);margin:0}
+.sw{appearance:none;width:48px;height:28px;border-radius:20px;background:#ddd;position:relative;cursor:pointer;transition:.2s;flex:none}
+.sw:checked{background:var(--berry)}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw:checked::after{left:23px}
+.note{font-size:13px;color:var(--muted);margin:4px 4px 12px}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:14px;font-size:14px;z-index:60;display:none;max-width:90vw;text-align:center}
+.center{text-align:center}
+.login{max-width:420px;margin:8vh auto 0;text-align:center}
+.login h1{font-family:Georgia,serif;font-style:italic;color:var(--berry);font-size:46px;margin:10px 0 4px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer;margin:10px 0;font-size:16px}
+.gbtn.apple{background:#000;color:#fff;border-color:#000}
+.code{font:700 30px ui-monospace,Menlo,monospace;letter-spacing:3px;text-align:center;padding:16px;border:1px dashed var(--line);border-radius:16px;background:#fff;margin:10px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:5px 10px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font-size:13px}
+.chip.x{cursor:pointer}
+/* save the date preview */
+.stdcard{border-radius:22px;padding:30px 20px;text-align:center;position:relative;max-width:360px;margin:0 auto}
+.stdcard::after{content:"";position:absolute;inset:8px;border:1px solid rgba(191,153,89,.6);border-radius:16px;pointer-events:none}
+.stdcard.klassisch{background:linear-gradient(#fdf8f0,#f8f0e3);color:#6b1f3f}
+.stdcard.romantisch{background:linear-gradient(#fce6ea,#f5cdd8);color:#6b1f3f}
+.stdcard.modern{background:linear-gradient(#211c1e,#33292e);color:#fff}
+.stdcard .tt{color:#bf9959;letter-spacing:3px;text-transform:uppercase;font-size:13px;font-weight:600}
+.stdcard .cp{font-family:Georgia,serif;font-style:italic;font-size:32px;margin:8px 0}
+.stdcard .dt{font-family:Georgia,serif;font-size:19px}
+.stdimg{display:block;max-width:360px;width:100%;margin:0 auto;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.seatgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.seat{border:1px dashed var(--line);border-radius:12px;padding:8px 10px;font-size:14px;background:#fff;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.seat.full{border-style:solid;background:var(--rose)}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+.spinner{width:34px;height:34px;border:3px solid var(--rose);border-top-color:var(--berry);border-radius:50%;animation:sp 1s linear infinite;margin:30vh auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"><div class="spinner"></div></div>
+<nav class="tabs hide" id="tabs"><div class="in"></div></nav>
+<div id="sheet"><div class="panel" id="panel"></div></div>
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, OAuthProvider, signOut, reauthenticateWithPopup, deleteUser, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, onSnapshot, query, where, setDoc, updateDoc, deleteDoc, getDoc, getDocs, writeBatch, Timestamp, arrayUnion, arrayRemove, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCPar7YluKTiTkBtsdyOhzGRS5ula8QOsU",
+  authDomain: "ja-wort-hochzeitsplaner.firebaseapp.com",
+  projectId: "ja-wort-hochzeitsplaner",
+  storageBucket: "ja-wort-hochzeitsplaner.firebasestorage.app",
+  messagingSenderId: "304656573983",
+  appId: "1:304656573983:web:c95307dbf64e530076572a"
+});
+const auth = getAuth(app);
+auth.languageCode = "de";
+const db = getFirestore(app);
+
+// ---------------- Konstanten (wie in der iPhone-App) ----------------
+const O = {
+  rsvp: ["offen", "zugesagt", "abgesagt"],
+  groups: ["Familie", "Freunde", "Kollegen", "Nachbarn", "Sonstige"],
+  menus: ["Fleisch", "Fisch", "Vegetarisch", "Vegan", "Kindermenü"],
+  cardStyles: ["klassisch", "romantisch", "modern"],
+  chairs: ["Normaler Stuhl", "Stuhl mit Sitzerhöhung / Polster", "Hochstuhl"],
+  shapes: ["rund", "oval", "eckig", "quadratisch", "lange Tafel"],
+  vendorStatus: ["Idee", "angefragt", "Angebot erhalten", "gebucht", "verworfen"],
+  vendorCategories: ["Location", "Catering", "Fotograf/in", "Videograf/in", "DJ / Band", "Trauredner/in", "Standesamt / Kirche", "Floristik & Deko", "Hochzeitstorte", "Brautkleid & Accessoires", "Anzug", "Ringe", "Haare & Make-up", "Papeterie", "Transport", "Unterkunft", "Sonstiges"],
+  budgetCategories: ["Location & Miete", "Essen & Getränke", "Kleidung & Styling", "Ringe", "Fotos & Video", "Musik", "Blumen & Deko", "Papeterie", "Torte", "Trauung", "Transport", "Flitterwochen", "Sonstiges"],
+  phases: ["12+ Monate vorher", "9–12 Monate vorher", "6–9 Monate vorher", "3–6 Monate vorher", "1–3 Monate vorher", "Letzte Woche", "Hochzeitstag", "Nach der Hochzeit"]
+};
+const SEED_TASKS = [[0,"Budget gemeinsam festlegen","Brautpaar"],[0,"Grobe Gästezahl überlegen","Brautpaar"],[0,"Wunschdatum und Alternativen festlegen","Brautpaar"],[0,"Trauzeugen fragen","Brautpaar"],[0,"Location besichtigen und buchen","Brautpaar"],[0,"Standesamt-Termin reservieren","Brautpaar"],[0,"Kirche / freie Trauung klären","Brautpaar"],[1,"Fotograf/in buchen","Brautpaar"],[1,"DJ oder Band buchen","Brautpaar"],[1,"Catering festlegen (falls nicht über Location)","Brautpaar"],[1,"Trauredner/in buchen","Brautpaar"],[1,"Save-the-Date-Karten verschicken","Brautpaar"],[1,"Hochzeitswebseite / Gästeinfos anlegen","Trauzeugen"],[2,"Brautkleid aussuchen","Brautpaar"],[2,"Anzug aussuchen","Brautpaar"],[2,"Floristik & Deko anfragen","Brautpaar"],[2,"Hotelkontingent für Gäste reservieren","Brautpaar"],[2,"Flitterwochen planen","Brautpaar"],[2,"Junggesell(inn)enabschied planen","Trauzeugen"],[3,"Einladungen gestalten und verschicken","Brautpaar"],[3,"Eheringe aussuchen","Brautpaar"],[3,"Hochzeitstorte bestellen","Brautpaar"],[3,"Haare & Make-up Probetermin","Brautpaar"],[3,"Transport (Hochzeitsauto, Shuttle) buchen","Brautpaar"],[3,"Unterlagen fürs Standesamt besorgen (Geburtsurkunden etc.)","Brautpaar"],[3,"Spiele, Reden & Überraschungen koordinieren","Trauzeugen"],[4,"Zu- und Absagen nachhalten","Trauzeugen"],[4,"Menü und Getränke final festlegen","Brautpaar"],[4,"Tischplan erstellen","Brautpaar"],[4,"Tischkarten, Menükarten, Kirchenhefte drucken","Brautpaar"],[4,"Musikwünsche an DJ/Band geben","Brautpaar"],[4,"Ablaufplan mit allen Dienstleistern abstimmen","Trauzeugen"],[4,"Anprobe Kleid & Anzug","Brautpaar"],[4,"Gastgeschenke besorgen","Brautpaar"],[4,"Hochstühle & Sitzerhöhungen bei der Location bestellen","Brautpaar"],[5,"Finale Gästezahl an Location/Catering","Brautpaar"],[5,"Notfallkoffer packen (Pflaster, Nähset, Taschentücher …)","Trauzeugen"],[5,"Restzahlungen vorbereiten (Umschläge)","Brautpaar"],[5,"Ringe abholen","Brautpaar"],[5,"Deko-Aufbau organisieren","Trauzeugen"],[6,"Ringe mitnehmen!","Trauzeugen"],[6,"Zeitplan im Blick behalten","Trauzeugen"],[6,"Dienstleister bezahlen","Trauzeugen"],[6,"Geschenke & Karten einsammeln","Trauzeugen"],[7,"Dankeskarten verschicken","Brautpaar"],[7,"Namensänderung (Ausweis, Bank, Versicherungen)","Brautpaar"],[7,"Kleid / Anzug reinigen lassen","Brautpaar"],[7,"Geliehene Deko zurückgeben","Trauzeugen"]];
+const SEED_SCHEDULE = [["09:00","Getting Ready – Haare & Make-up","Trauzeugen","Vorlage – Zeiten anpassen"],["12:00","First Look & Paarfotos","Fotograf/in",""],["13:30","Ankunft der Gäste","Trauzeugen",""],["14:00","Trauung","","Ringe nicht vergessen!"],["15:00","Sektempfang & Gratulation","",""],["16:00","Gruppenfotos","Trauzeugen","Liste der Gruppen vorher an Fotograf/in"],["16:30","Kaffee & Hochzeitstorte","",""],["18:30","Abendessen","Catering",""],["20:00","Reden & Spiele","Trauzeugen",""],["21:00","Eröffnungstanz","DJ / Band",""],["21:15","Party","DJ / Band",""],["23:59","Mitternachtssnack","Catering",""]];
+const CARD_BASE = "https://marco25692-mika.github.io/Datenschutz-/karte.html";
+const INVITE_BASE = "https://marco25692-mika.github.io/Datenschutz-/einladung.html?code=";
+const APP_URL = "https://marco25692-mika.github.io/Datenschutz-/app/";
+const STORE_URL = "https://apps.apple.com/de/app/ja-wort-hochzeitsplaner/id6840119452";
+const CODE_ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const APPLE_WEB = false; // „Mit Apple anmelden“ im Browser, sobald in Firebase eingerichtet
+const DEFAULT_TEXT = "Wir heiraten! Wir würden uns riesig freuen, wenn du diesen Tag mit uns feierst.";
+
+// ---------------- Hilfen ----------------
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const blank = s => !String(s ?? "").trim();
+const eur = n => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: n % 1 ? 2 : 0 }).format(n || 0);
+const toDate = v => v && typeof v.toDate === "function" ? v.toDate() : (v instanceof Date ? v : null);
+const ts = d => d ? Timestamp.fromDate(d) : null;
+const dLong = d => d ? d.toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }) : "";
+const dShort = d => d ? d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
+const hhmm = d => d ? d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "";
+const isoDay = d => d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` : "";
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).toUpperCase();
+const rnd = (alpha, n) => { const a = new Uint32Array(n); crypto.getRandomValues(a); return Array.from(a, x => alpha[x % alpha.length]).join(""); };
+const newToken = () => rnd("abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789", 22);
+const prettyCode = c => c.length === 8 ? c.slice(0, 4) + "-" + c.slice(4) : c;
+const normCode = s => String(s || "").toUpperCase().split("").filter(c => CODE_ALPHA.includes(c)).join("");
+const initials = n => String(n || "").trim().split(/\s+/).slice(0, 2).map(x => x[0] || "").join("").toUpperCase() || "?";
+const firstName = n => String(n || "").trim().split(/\s+/)[0] || "";
+const collator = new Intl.Collator("de", { numeric: true, sensitivity: "base" });
+const byName = k => (a, b) => collator.compare(a[k] || "", b[k] || "");
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", 3200); }
+function friendly(e) {
+  const c = e?.code || "";
+  if (c.includes("permission-denied")) return "Dafür fehlt dir die Berechtigung – oder der Code ist nicht mehr gültig.";
+  if (c.includes("unavailable")) return "Keine Verbindung. Bitte prüfe dein Internet.";
+  if (c.includes("popup-closed") || c.includes("cancelled-popup")) return "Abgebrochen.";
+  if (c.includes("popup-blocked")) return "Das Anmeldefenster wurde blockiert. Bitte Pop-ups erlauben.";
+  if (c.includes("operation-not-allowed") || c.includes("invalid-oauth")) return "Diese Anmeldung ist im Browser noch nicht freigeschaltet.";
+  if (c.includes("account-exists-with-different-credential")) return "Zu dieser E-Mail gibt es schon ein Konto mit einer anderen Anmeldung. Bitte melde dich damit an.";
+  return e?.message || "Etwas ist schiefgelaufen.";
+}
+const report = e => { if (e) { console.error(e); toast(friendly(e)); } };
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+
+// ---------------- Zustand ----------------
+const S = { user: null, authReady: false, weddings: [], loaded: false, wid: store.get("wid") || "", w: null,
+  guests: [], tables: [], vendors: [], tasks: [], budget: [], schedule: [], notes: [], cards: [],
+  tab: "uebersicht", page: null, guestFilter: "Alle", guestSearch: "", stdFilter: "Alle" };
+let unsubW = null, unsubData = [];
+const pending = normCode(new URLSearchParams(location.search).get("code"));
+if (pending.length === 8) store.set("pendingCode", pending);
+
+const myName = () => store.get("myName") || S.user?.displayName || "";
+const W = () => S.w;
+const role = () => (W()?.roles || {})[S.user?.uid] || "viewer";
+const canEdit = () => ["owner", "partner", "trauzeuge"].includes(role());
+const canManage = () => ["owner", "partner"].includes(role());
+const wref = () => doc(db, "weddings", S.wid);
+const col = c => collection(db, "weddings", S.wid, c);
+const name1 = w => blank(w.partner1) ? "Partner/in 1" : w.partner1.trim();
+const name2 = w => blank(w.partner2) ? "Partner/in 2" : w.partner2.trim();
+const hasNames = w => !blank(w.partner1) && !blank(w.partner2);
+const coupleTitle = w => hasNames(w) ? `${name1(w)} & ${name2(w)}` : "Unsere Hochzeit";
+const people = w => ["Brautpaar", name1(w), name2(w), "Trauzeugen", "Alle"];
+const roleLabel = r => ({ owner: "Brautpaar", partner: "Brautpaar", trauzeuge: "Trauzeuge/in", viewer: "Nur lesen" }[r] || r);
+const inviteLabel = r => ({ partner: "Partner/in", trauzeuge: "Trauzeuge/in" }[r] || "Familie & Freunde (nur lesen)");
+const daysLeft = w => { const d = toDate(w.date); if (!d) return null; const a = new Date(); a.setHours(0, 0, 0, 0); const b = new Date(d); b.setHours(0, 0, 0, 0); return Math.round((b - a) / 864e5); };
+
+// ---------------- Auth ----------------
+onAuthStateChanged(auth, user => {
+  S.user = user; S.authReady = true;
+  if (user && !store.get("myName") && user.displayName) store.set("myName", user.displayName);
+  listenWeddings();
+  render();
+});
+
+function listenWeddings() {
+  unsubW?.(); unsubW = null; S.weddings = []; S.loaded = false; stopData();
+  if (!S.user) return;
+  unsubW = onSnapshot(query(collection(db, "weddings"), where("memberIds", "array-contains", S.user.uid)), snap => {
+    S.weddings = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (toDate(a.createdAt) || 0) - (toDate(b.createdAt) || 0));
+    S.loaded = true;
+    if (!S.weddings.find(w => w.id === S.wid)) S.wid = S.weddings[0]?.id || "";
+    store.set("wid", S.wid);
+    const w = S.weddings.find(x => x.id === S.wid) || null;
+    const changed = (S.w?.id) !== (w?.id);
+    S.w = w;
+    if (changed) startData();
+    tryPendingCode();
+    render();
+  }, e => { S.loaded = true; report(e); render(); });
+}
+
+function stopData() { unsubData.forEach(u => u()); unsubData = []; ["guests", "tables", "vendors", "tasks", "budget", "schedule", "notes", "cards"].forEach(k => S[k] = []); }
+function startData() {
+  stopData();
+  if (!S.wid) return;
+  const L = (c, key, sort) => unsubData.push(onSnapshot(col(c), snap => {
+    S[key] = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort(sort);
+    if (key === "guests" || key === "cards") applyAnswers();
+    render();
+  }, () => {}));
+  L("guests", "guests", byName("name"));
+  L("tables", "tables", byName("name"));
+  L("vendors", "vendors", byName("name"));
+  L("tasks", "tasks", (a, b) => (a.sortIndex || 0) - (b.sortIndex || 0));
+  L("budget", "budget", byName("label"));
+  L("schedule", "schedule", (a, b) => (a.time || "").localeCompare(b.time || ""));
+  L("notes", "notes", (a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
+  L("rsvp", "cards", () => 0);
+}
+
+async function login(kind) {
+  try {
+    let provider;
+    if (kind === "apple") { provider = new OAuthProvider("apple.com"); provider.addScope("email"); provider.addScope("name"); provider.setCustomParameters({ locale: "de_DE" }); }
+    else { provider = new GoogleAuthProvider(); provider.setCustomParameters({ prompt: "select_account" }); }
+    const res = await signInWithPopup(auth, provider);
+    if (res.user.displayName && !store.get("myName")) store.set("myName", res.user.displayName);
+  } catch (e) { if (!String(e.code).includes("popup-closed")) toast(friendly(e)); }
+}
+
+// ---------------- Hochzeit anlegen / beitreten ----------------
+function editableDefaults() {
+  return { partner1: "", partner2: "", date: null, ceremonyTime: null, place: "", address: "", motto: "", budgetTotal: 0,
+    cardStyle: "klassisch", cardTitle: "Save the Date", cardText: DEFAULT_TEXT, rsvpUntil: null, cardImageParts: 0, cardImageVersion: "" };
+}
+async function createWedding() {
+  const uid = S.user.uid;
+  const ref = doc(collection(db, "weddings"));
+  try {
+    await setDoc(ref, { ...editableDefaults(), ownerId: uid, memberIds: [uid], roles: { [uid]: "owner" }, names: { [uid]: myName() || "Brautpaar" }, createdAt: Timestamp.now() });
+    const b = writeBatch(db);
+    SEED_TASKS.forEach(([p, title, who], i) => { const id = uuid(); b.set(doc(db, "weddings", ref.id, "tasks", id), { title, phase: O.phases[p], assignee: who, dueDate: null, isDone: false, note: "", sortIndex: i }); });
+    SEED_SCHEDULE.forEach(([time, title, responsible, note]) => { const id = uuid(); b.set(doc(db, "weddings", ref.id, "schedule", id), { time, title, place: "", responsible, note }); });
+    await b.commit();
+    S.wid = ref.id; store.set("wid", ref.id); S.tab = "uebersicht"; S.page = null;
+    closeSheet(); toast("Eure Hochzeit ist angelegt 💍");
+  } catch (e) { report(e); }
+}
+async function join(raw) {
+  const code = normCode(raw);
+  if (code.length !== 8) throw new Error("Bitte gib den 8-stelligen Code ein.");
+  const snap = await getDoc(doc(db, "invites", code));
+  if (!snap.exists()) throw new Error("Diesen Einladungscode gibt es nicht. Prüfe bitte die Schreibweise.");
+  const d = snap.data();
+  if (!(toDate(d.expiresAt) > new Date())) throw new Error("Diese Einladung ist abgelaufen. Bitte lass dir eine neue schicken.");
+  const wid = d.weddingId, r = d.role || "viewer";
+  if (!S.weddings.find(w => w.id === wid)) {
+    await updateDoc(doc(db, "weddings", wid), { memberIds: arrayUnion(S.user.uid), [`roles.${S.user.uid}`]: r, [`names.${S.user.uid}`]: myName() || inviteLabel(r), joinCode: code });
+  }
+  S.wid = wid; store.set("wid", wid); S.tab = "uebersicht"; S.page = null;
+  return r;
+}
+let joiningPending = false;
+async function tryPendingCode() {
+  const code = store.get("pendingCode");
+  if (!code || !S.user || !S.loaded || joiningPending) return;
+  joiningPending = true;
+  try { const r = await join(code); toast(`Willkommen im Team – als ${inviteLabel(r)} 🎉`); }
+  catch (e) { toast(e.message?.startsWith("Diese") || e.message?.startsWith("Bitte") ? e.message : friendly(e)); }
+  store.set("pendingCode", null); joiningPending = false;
+}
+
+// ---------------- Speichern ----------------
+const save = (c, item) => { const { id, ...data } = item; return setDoc(doc(col(c), id), data).catch(report); };
+const remove = (c, id) => deleteDoc(doc(col(c), id)).catch(report);
+const saveWedding = data => updateDoc(wref(), data).catch(report);
+
+// ---------------- Budget ----------------
+const vendorPaid = v => v.isPaid ? Math.max(v.price || 0, v.deposit || 0) : (v.deposit || 0);
+const itemPaid = b => b.isPaid ? Math.max(b.actual || 0, b.planned || 0) : (b.deposit || 0);
+function budgetSummary() {
+  const booked = S.vendors.filter(v => v.status === "gebucht");
+  const vC = booked.reduce((s, v) => s + (v.price || 0), 0);
+  const planned = S.budget.reduce((s, b) => s + (b.planned || 0), 0) + vC;
+  const committed = S.budget.reduce((s, b) => s + (b.actual || 0), 0) + vC;
+  const paid = S.budget.reduce((s, b) => s + itemPaid(b), 0) + booked.reduce((s, v) => s + vendorPaid(v), 0);
+  const total = W().budgetTotal || 0, used = Math.max(planned, committed);
+  return { total, planned, committed, paid, used, open: Math.max(committed - paid, 0), left: total - used, booked };
+}
+
+// ---------------- Save-the-Date ----------------
+const cardLink = g => g.inviteToken ? `${CARD_BASE}?w=${S.wid}&t=${g.inviteToken}` : null;
+const hasCardImage = w => (w.cardImageParts || 0) > 0 && !!w.cardImageVersion;
+const placeOf = w => [w.place, w.address].filter(x => !blank(x)).map(x => x.trim()).join(", ");
+function cardFS(g, token, w = W()) {
+  return { guestId: g.id, guestName: g.name || "", couple: coupleTitle(w), date: w.date || null, place: placeOf(w), style: w.cardStyle || "klassisch",
+    title: w.cardTitle || "", text: w.cardText || "", rsvpUntil: w.rsvpUntil || null, imageParts: hasCardImage(w) ? w.cardImageParts : 0, imageVersion: w.cardImageVersion || "" };
+}
+function cardMessage(g, link) {
+  const w = W(); const lines = [`${blank(w.cardTitle) ? "Save the Date" : w.cardTitle.trim()} 💍`];
+  const who = firstName(g.name) ? `Liebe/r ${firstName(g.name)}, ` : "";
+  const d = toDate(w.date);
+  lines.push(d ? `${who}${coupleTitle(w)} heiraten am ${dLong(d)}!` : `${who}${coupleTitle(w)} heiraten!`);
+  const r = toDate(w.rsvpUntil);
+  lines.push(r ? `Hier ist deine persönliche Karte – bitte gib uns bis zum ${dLong(r)} Bescheid:` : "Hier ist deine persönliche Karte – bitte gib uns kurz Bescheid:");
+  lines.push(link);
+  return lines.join("\n");
+}
+/** Bereitet die Karte vor (sofort, damit das WhatsApp-Fenster nicht blockiert wird) und speichert im Hintergrund. */
+function prepareCard(g) {
+  const token = g.inviteToken || newToken();
+  const invitedAt = toDate(g.invitedAt) || new Date();
+  const b = writeBatch(db);
+  b.set(doc(col("rsvp"), token), cardFS(g, token), { merge: true });
+  b.update(doc(col("guests"), g.id), { inviteToken: token, invitedAt: ts(invitedAt) });
+  b.commit().catch(report);
+  g.inviteToken = token;
+  return `${CARD_BASE}?w=${S.wid}&t=${token}`;
+}
+function waNumber(raw) {
+  const t = String(raw || "").trim(); let d = t.replace(/\D/g, "");
+  if (t.startsWith("+")) {} else if (d.startsWith("00")) d = d.slice(2); else if (d.startsWith("0")) d = "49" + d.slice(1);
+  return d.length >= 8 ? d : null;
+}
+const waLink = (phone, text) => { const n = waNumber(phone); return n ? `https://wa.me/${n}?text=${encodeURIComponent(text)}` : null; };
+async function shareText(text) {
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(text); toast("Text mit Link kopiert – jetzt einfügen und senden."); } catch { prompt("Kopieren und senden:", text); }
+}
+function sendCard(g) {
+  const link = prepareCard(g); const text = cardMessage(g, link); const wa = waLink(g.phone, text);
+  if (wa) window.open(wa, "_blank"); else shareText(text);
+}
+async function saveCard(fields) {
+  const w = { ...W(), ...fields };
+  await saveWedding(fields);
+  const b = writeBatch(db); let n = 0;
+  S.guests.filter(g => g.inviteToken).forEach(g => { b.set(doc(col("rsvp"), g.inviteToken), cardFS(g, g.inviteToken, w), { merge: true }); n++; });
+  if (n) await b.commit().catch(report);
+}
+let applying = new Set();
+function applyAnswers() {
+  if (!canEdit()) return;
+  for (const c of S.cards) {
+    const answered = toDate(c.answeredAt);
+    if (!answered || !c.response) continue;
+    const g = S.guests.find(x => x.id === c.guestId || x.inviteToken === c.id);
+    if (!g) continue;
+    const known = toDate(g.answeredAt);
+    if (known && Math.abs(known - answered) < 1000) continue;
+    const key = g.id + answered.getTime(); if (applying.has(key)) continue; applying.add(key);
+    const data = { rsvp: c.response, answeredAt: ts(answered), answerMessage: c.message || "" };
+    if (c.menu) data.menu = c.menu; if (c.allergies) data.allergies = c.allergies;
+    updateDoc(doc(col("guests"), g.id), data).catch(report);
+  }
+}
+// eigenes Kartenbild
+let cardImg = { version: "", src: "" };
+async function loadCardImage() {
+  const w = W(); if (!hasCardImage(w)) return "";
+  if (cardImg.version === w.cardImageVersion) return cardImg.src;
+  const snap = await getDocs(col("cardImage"));
+  const parts = snap.docs.map(d => d.data()).filter(d => d.version === w.cardImageVersion).sort((a, b) => a.index - b.index);
+  if (parts.length !== w.cardImageParts) return "";
+  cardImg = { version: w.cardImageVersion, src: "data:image/jpeg;base64," + parts.map(p => p.data).join("") };
+  return cardImg.src;
+}
+async function uploadCardImage(file) {
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+  const scale = Math.min(1, 2048 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas"); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+  let q = 0.9, url = c.toDataURL("image/jpeg", q);
+  while (url.length * 0.75 > 3e6 && q > 0.6) { q -= 0.1; url = c.toDataURL("image/jpeg", q); }
+  const b64 = url.split(",")[1]; const parts = [];
+  for (let i = 0; i < b64.length; i += 700000) parts.push(b64.slice(i, i + 700000));
+  const version = newToken();
+  for (let i = 0; i < parts.length; i++) await setDoc(doc(col("cardImage"), String(i)), { data: parts[i], version, index: i, count: parts.length });
+  for (let i = parts.length; i < Math.max(parts.length, W().cardImageParts || 0); i++) await deleteDoc(doc(col("cardImage"), String(i))).catch(() => {});
+  cardImg = { version, src: url };
+  await saveCard({ cardImageParts: parts.length, cardImageVersion: version, cardStyle: "bild" });
+}
+async function removeCardImage() {
+  for (let i = 0; i < (W().cardImageParts || 0); i++) deleteDoc(doc(col("cardImage"), String(i))).catch(() => {});
+  cardImg = { version: "", src: "" };
+  await saveCard({ cardImageParts: 0, cardImageVersion: "", cardStyle: W().cardStyle === "bild" ? "klassisch" : W().cardStyle });
+}
+
+// ---------------- Sitzplätze ----------------
+const seated = t => S.guests.filter(g => g.tableId === t.id);
+function seatSlots(t) {
+  const list = seated(t), n = Math.max(t.seats || 0, list.length); const slots = Array(n).fill(null), rest = [];
+  list.forEach(g => { const s = g.seatNumber ?? -1; if (s >= 0 && s < n && !slots[s]) slots[s] = g; else rest.push(g); });
+  rest.forEach(g => { const i = slots.indexOf(null); if (i >= 0) slots[i] = g; });
+  return slots;
+}
+async function seatGuest(gid, t, index) {
+  const b = writeBatch(db);
+  seatSlots(t).forEach((g, i) => { if (g && g.seatNumber !== i) b.update(doc(col("guests"), g.id), { seatNumber: i }); });
+  b.update(doc(col("guests"), gid), { tableId: t.id, seatNumber: index });
+  await b.commit().catch(report);
+}
+async function unseat(gid) { await updateDoc(doc(col("guests"), gid), { tableId: "", seatNumber: -1 }).catch(report); }
+async function deleteTable(t) {
+  const b = writeBatch(db);
+  seated(t).forEach(g => b.update(doc(col("guests"), g.id), { tableId: "", seatNumber: -1 }));
+  b.delete(doc(col("tables"), t.id)); await b.commit().catch(report);
+}
+async function chooseVendor(v) {
+  const b = writeBatch(db);
+  S.vendors.filter(o => o.id !== v.id && o.category === v.category && !["verworfen", "abgesagt"].includes(o.status)).forEach(o => b.update(doc(col("vendors"), o.id), { status: "verworfen" }));
+  const { id, ...data } = v; b.set(doc(col("vendors"), id), { ...data, status: "gebucht" });
+  await b.commit().catch(report);
+}
+
+// ---------------- Konto löschen ----------------
+async function deleteWeddingCompletely(id) {
+  for (const c of ["guests", "tables", "vendors", "tasks", "budget", "schedule", "notes", "rsvp", "cardImage"]) {
+    const docs = (await getDocs(collection(db, "weddings", id, c))).docs;
+    for (let i = 0; i < docs.length; i += 400) { const b = writeBatch(db); docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); }
+  }
+  await deleteDoc(doc(db, "weddings", id));
+}
+async function deleteAccount() {
+  const user = auth.currentUser; const uid = user.uid;
+  const pid = user.providerData[0]?.providerId;
+  const provider = pid === "apple.com" ? new OAuthProvider("apple.com") : new GoogleAuthProvider();
+  await reauthenticateWithPopup(user, provider);
+  for (const w of S.weddings) {
+    const ref = doc(db, "weddings", w.id);
+    if (w.ownerId === uid) {
+      const heir = (w.memberIds || []).find(m => m !== uid && (w.roles || {})[m] === "partner");
+      if (heir) await updateDoc(ref, { ownerId: heir, memberIds: arrayRemove(uid), [`roles.${heir}`]: "owner", [`roles.${uid}`]: deleteField(), [`names.${uid}`]: deleteField() });
+      else await deleteWeddingCompletely(w.id);
+    } else {
+      await updateDoc(ref, { memberIds: arrayRemove(uid), [`roles.${uid}`]: deleteField(), [`names.${uid}`]: deleteField() });
+    }
+  }
+  const inv = await getDocs(query(collection(db, "invites"), where("createdBy", "==", uid)));
+  for (const d of inv.docs) await deleteDoc(d.ref);
+  unsubW?.(); stopData();
+  await deleteUser(user);
+  store.set("wid", null); store.set("myName", null);
+}
+
+// ---------------- Formulare ----------------
+let sheetSave = null;
+function openSheet(title, html, { onSave = null, saveLabel = "Fertig", readOnly = false } = {}) {
+  sheetSave = onSave;
+  $("#panel").innerHTML = `<div class="sheet-head"><button class="btn ghost" data-act="closeSheet">${onSave && !readOnly ? "Abbrechen" : "Schließen"}</button><h2>${esc(title)}</h2>${onSave && !readOnly ? `<button class="btn ghost" data-act="sheetSave"><b>${saveLabel}</b></button>` : `<span style="width:70px"></span>`}</div>${html}`;
+  $("#sheet").classList.add("open"); document.body.style.overflow = "hidden";
+}
+function closeSheet() { $("#sheet").classList.remove("open"); document.body.style.overflow = ""; sheetSave = null; }
+$("#sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeSheet(); });
+
+function fieldHTML(f, v) {
+  const id = "f_" + f.k, dis = f.disabled ? "disabled" : "";
+  if (f.type === "toggle") return `<div class="field toggle"><label for="${id}">${esc(f.label)}</label><input type="checkbox" class="sw" id="${id}" ${v ? "checked" : ""} ${dis}></div>`;
+  let input;
+  if (f.type === "select") input = `<select id="${id}" ${dis}>${f.options.map(o => { const [val, lab] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}" ${String(val) === String(v ?? "") ? "selected" : ""}>${esc(lab)}</option>`; }).join("")}</select>`;
+  else if (f.type === "textarea") input = `<textarea id="${id}" placeholder="${esc(f.ph || "")}" ${dis}>${esc(v)}</textarea>`;
+  else if (f.type === "date") input = `<input type="date" id="${id}" value="${isoDay(toDate(v))}" ${dis}>`;
+  else if (f.type === "time") input = `<input type="time" id="${id}" value="${esc(v || "")}" ${dis}>`;
+  else if (f.type === "money") input = `<input type="number" inputmode="decimal" step="0.01" min="0" id="${id}" value="${v ? v : ""}" placeholder="0 €" ${dis}>`;
+  else if (f.type === "number") input = `<input type="number" inputmode="numeric" id="${id}" value="${v ?? ""}" min="${f.min ?? 0}" ${dis}>`;
+  else input = `<input type="${f.type || "text"}" id="${id}" value="${esc(v)}" placeholder="${esc(f.ph || "")}" ${f.type === "tel" ? 'inputmode="tel"' : ""} ${dis}>`;
+  return `<div class="field"><label for="${id}">${esc(f.label)}</label>${input}</div>`;
+}
+function readFields(fields) {
+  const out = {};
+  fields.forEach(f => {
+    const el = $("#f_" + f.k); if (!el) return;
+    if (f.type === "toggle") out[f.k] = el.checked;
+    else if (f.type === "money" || f.type === "number") out[f.k] = el.value === "" ? 0 : Number(el.value);
+    else if (f.type === "date") out[f.k] = el.value ? ts(new Date(el.value + "T12:00:00")) : null;
+    else out[f.k] = el.value;
+  });
+  return out;
+}
+function formHTML(groups, data) {
+  return groups.map(g => `${g.title ? `<div class="sec">${esc(g.title)}</div>` : ""}${g.fields.map(f => fieldHTML(f, data[f.k])).join("")}${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}`).join("");
+}
+function editForm({ title, groups, data, onSave, onDelete, extra = "" }) {
+  const ro = !canEdit();
+  const fields = groups.flatMap(g => g.fields).map(f => ro ? { ...f, disabled: true } : f);
+  const gs = groups.map(g => ({ ...g, fields: g.fields.map(f => ro ? { ...f, disabled: true } : f) }));
+  openSheet(title, `${ro ? `<p class="note">Du hast nur Leserechte für diese Hochzeit.</p>` : ""}${formHTML(gs, data)}${extra}${onDelete && !ro ? `<button class="btn danger block" data-act="sheetDelete">Löschen</button>` : ""}`,
+    { onSave: () => onSave({ ...data, ...readFields(fields) }), readOnly: ro });
+  sheetDelete = onDelete ? async () => { if (confirm("Wirklich löschen?")) { await onDelete(); closeSheet(); } } : null;
+}
+let sheetDelete = null;
+
+// ---------------- Icons ----------------
+const IC = {
+  heart: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-10-9.2C.3 8.4 2.4 4 6.4 4c2.2 0 3.6 1.2 4.6 2.6h2C14 5.2 15.4 4 17.6 4c4 0 6.1 4.4 4.4 7.8C19.5 16.4 12 21 12 21z"/></svg>',
+  people: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="3.6"/><circle cx="17" cy="9" r="2.8"/><path d="M2 19c0-3.6 3.1-6 7-6s7 2.4 7 6v1H2zM15.5 13.2c3.6-.4 6.5 1.6 6.5 4.8v1h-4.5c0-2.3-.7-4.3-2-5.8z"/></svg>',
+  table: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/><circle cx="12" cy="3.2" r="1.9"/><circle cx="12" cy="20.8" r="1.9"/><circle cx="3.2" cy="12" r="1.9"/><circle cx="20.8" cy="12" r="1.9"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5l2 2 3.5-4M4 13.5l2 2 3.5-4M13 7h7M13 14h7M5 20h15"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>',
+  rings: '<svg viewBox="0 0 100 100" width="64" height="64"><circle cx="39" cy="56" r="25" fill="none" stroke="#c9a253" stroke-width="5"/><circle cx="61" cy="45" r="25" fill="none" stroke="#6b1f3f" stroke-width="5"/></svg>',
+  ringsW: '<svg viewBox="0 0 100 100" width="58" height="58"><circle cx="39" cy="56" r="25" fill="none" stroke="#d8b46a" stroke-width="5"/><circle cx="61" cy="45" r="25" fill="none" stroke="#fdf0f3" stroke-width="5"/></svg>',
+  google: '<svg viewBox="0 0 48 48" width="22" height="22"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>',
+  apple: '<svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>'
+};
+const TABS = [["uebersicht", "Übersicht", IC.heart], ["gaeste", "Gäste", IC.people], ["tische", "Tischplan", IC.table], ["aufgaben", "Aufgaben", IC.check], ["mehr", "Mehr", IC.more]];
+
+// ---------------- Rendern ----------------
+let raf = 0;
+function render() { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; draw(); }); }
+function draw() {
+  const app = $("#app"), tabs = $("#tabs");
+  if (!S.authReady) { app.innerHTML = `<div class="spinner"></div>`; return; }
+  if (!S.user) { tabs.classList.add("hide"); app.innerHTML = viewLogin(); return; }
+  if (!S.loaded) { tabs.classList.add("hide"); app.innerHTML = `<div class="spinner"></div>`; return; }
+  if (!S.w) { tabs.classList.add("hide"); app.innerHTML = viewOnboarding(); return; }
+  tabs.classList.remove("hide");
+  tabs.firstElementChild.innerHTML = TABS.map(([k, l, i]) => `<button data-act="tab" data-k="${k}" class="${S.tab === k ? "on" : ""}">${i}<span>${l}</span></button>`).join("");
+  const y = window.scrollY;
+  const v = { uebersicht: viewOverview, gaeste: viewGuests, tische: viewTables, aufgaben: viewTasks, mehr: viewMore }[S.tab] || viewOverview;
+  const sub = { budget: viewBudget, dienstleister: viewVendors, ablauf: viewSchedule, pinnwand: viewNotes, std: viewSTD, team: viewTeam };
+  const active = document.activeElement?.id;
+  const kept = {}; app.querySelectorAll("input[id],textarea[id]").forEach(el => { if (el.type !== "checkbox" && el.id !== "guestSearch") kept[el.id] = el.value; });
+  app.innerHTML = (S.tab === "mehr" && S.page && sub[S.page]) ? sub[S.page]() : v();
+  Object.entries(kept).forEach(([id, val]) => { const el = document.getElementById(id); if (el && val) el.value = val; });
+  if (active && app.querySelector("#" + active)) { const el = $("#" + active); el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch {} }
+  window.scrollTo(0, y);
+  if (S.tab === "mehr" && S.page === "std") fillCardImage();
+}
+
+function viewLogin() {
+  const code = store.get("pendingCode");
+  return `<div class="login">${IC.rings}<h1>Ja-Wort</h1><p class="muted">Eure Hochzeit gemeinsam planen – Gäste, Tischplan, Budget, Dienstleister, Checkliste und Save-the-Date.</p>
+  ${code ? `<div class="card"><b>Du wurdest eingeladen 🎉</b><div class="code">${prettyCode(code)}</div><span class="small muted">Melde dich an – danach bist du automatisch im Team.</span></div>` : ""}
+  <button class="gbtn" data-act="login" data-k="google">${IC.google} Mit Google anmelden</button>
+  ${APPLE_WEB ? `<button class="gbtn apple" data-act="login" data-k="apple">${IC.apple} Mit Apple anmelden</button>
+  <p class="small muted">Plant ihr schon in der iPhone-App? Meldet euch hier mit demselben Konto an, dann seht ihr sofort eure Hochzeit.</p>` : `<p class="small muted">Plant ihr in der iPhone-App? Ladet eure Partnerin, euren Partner oder die Trauzeugen einfach mit einem Einladungscode ein – sie können hier im Browser mit Google mitplanen.</p>`}
+  <p class="small muted" style="margin-top:28px">Auch als App für iPhone: <a href="${STORE_URL}" target="_blank" rel="noopener">im App Store</a><br><a href="../hochzeitsplaner-datenschutz.html">Datenschutz</a> · <a href="../hochzeitsplaner-support.html">Hilfe & Impressum</a></p></div>`;
+}
+
+function viewOnboarding() {
+  return `<div class="login">${IC.rings}<h1>Willkommen${myName() ? ", " + esc(firstName(myName())) : ""}!</h1><p class="muted">Legt eure Hochzeit an oder tretet mit einem Einladungscode bei.</p>
+  <button class="btn primary block" data-act="createWedding">💍 Unsere Hochzeit anlegen</button>
+  <div class="card" style="text-align:left;margin-top:18px"><b>Ich habe einen Einladungscode</b><p class="small muted">Von eurem Brautpaar – für Partner/in, Trauzeugen, Familie & Freunde.</p>
+  <input class="search" id="joinCode" placeholder="z. B. ABCD-EF23" autocapitalize="characters" style="text-transform:uppercase;font:600 20px ui-monospace,Menlo,monospace;letter-spacing:2px;text-align:center">
+  <button class="btn block" data-act="joinCode">Beitreten</button></div>
+  <button class="btn ghost" data-act="logout">Abmelden</button></div>`;
+}
+
+function header(title, right = "") { return `<header class="top"><h1>${title}</h1><div class="row">${right}</div></header>`; }
+const addBtn = (act, label = "Hinzufügen") => canEdit() ? `<button class="icon-btn" data-act="${act}" aria-label="${label}" title="${label}">+</button>` : "";
+
+function viewOverview() {
+  const w = W(), d = toDate(w.date), dl = daysLeft(w), ct = toDate(w.ceremonyTime);
+  const g = S.guests, yes = g.filter(x => x.rsvp === "zugesagt").length, no = g.filter(x => x.rsvp === "abgesagt").length;
+  const kids = g.filter(x => x.isChild && x.rsvp !== "abgesagt").length;
+  const done = S.tasks.filter(t => t.isDone).length, b = budgetSummary();
+  const booked = b.booked.length, needed = 13;
+  const nextTasks = S.tasks.filter(t => !t.isDone).slice(0, 4);
+  return `${header("Übersicht", canEdit() ? `<button class="btn sm" data-act="editWedding">Bearbeiten</button>` : "")}
+  <div class="card hero"><div class="row between"><div class="grow"><div class="names">${esc(coupleTitle(w))}</div><div class="muted">${d ? dLong(d) + (ct ? " · " + hhmm(ct) + " Uhr" : "") : "Datum noch offen"}${blank(w.place) ? "" : " · " + esc(w.place)}</div></div>${IC.ringsW}</div>
+  ${dl != null ? `<div style="margin-top:14px"><span class="big">${dl >= 0 ? dl : 0}</span> <span class="muted">${dl > 0 ? (dl === 1 ? "Tag" : "Tage") + " bis zum großen Tag" : dl === 0 ? "Heute ist euer Tag! 💍" : "Tage – ihr seid verheiratet 🎉"}</span></div>` : ""}</div>
+  ${canEdit() && (!hasNames(w) || !d) ? `<button class="btn primary block" data-act="editWedding">✏️ Namen, Datum und Ort eintragen</button>` : ""}
+  ${canManage() ? `<div class="list">${!Object.values(w.roles || {}).includes("partner") ? `<div class="item" data-act="invite" data-k="partner"><div class="avatar">💞</div><div class="grow"><div class="t">Partner/in einladen</div><div class="small muted">Plant gemeinsam mit gleichen Rechten – jede/r mit eigenem Login.</div></div>›</div>` : ""}
+  <div class="item" data-act="invite" data-k="trauzeuge"><div class="avatar">👯</div><div class="grow"><div class="t">Trauzeugen einladen</div><div class="small muted">Euer persönlicher Code – nur wer ihn bekommt, kommt in eure Planung.</div></div>›</div></div>` : ""}
+  <div class="grid2">
+   <div class="card" data-act="tab" data-k="gaeste" style="cursor:pointer"><h3>Gäste</h3><div><span class="big">${yes}</span> <span class="muted">von ${g.length} zugesagt</span></div><div class="bar"><i style="width:${g.length ? yes / g.length * 100 : 0}%"></i></div>
+   <div class="stats"><div class="stat"><b>${g.length - yes - no}</b><span class="small muted">offen</span></div><div class="stat"><b>${no}</b><span class="small muted">abgesagt</span></div><div class="stat"><b>${kids}</b><span class="small muted">Kinder</span></div></div></div>
+   <div class="card" data-act="page" data-k="budget" style="cursor:pointer"><h3>Budget</h3>${b.total ? `<div><span class="big" style="font-size:34px">${eur(b.left)}</span> <span class="muted">noch frei</span></div><div class="bar"><i style="width:${Math.min(100, b.used / b.total * 100)}%"></i></div><div class="small muted">${eur(b.used)} von ${eur(b.total)} verplant · ${eur(b.paid)} bezahlt</div>` : `<p class="muted">Noch kein Gesamtbudget festgelegt.</p><div class="small muted">${eur(b.used)} verplant · ${eur(b.paid)} bezahlt</div>`}</div>
+   <div class="card" data-act="tab" data-k="aufgaben" style="cursor:pointer"><h3>Aufgaben</h3><div><span class="big">${done}</span> <span class="muted">von ${S.tasks.length} erledigt</span></div><div class="bar"><i style="width:${S.tasks.length ? done / S.tasks.length * 100 : 0}%"></i></div>
+   ${nextTasks.map(t => `<div class="small" style="padding:3px 0">○ ${esc(t.title)}</div>`).join("")}</div>
+   <div class="card" data-act="page" data-k="dienstleister" style="cursor:pointer"><h3>Dienstleister</h3><div><span class="big">${booked}</span> <span class="muted">gebucht</span></div><div class="bar"><i style="width:${Math.min(100, booked / needed * 100)}%"></i></div><div class="small muted">${S.vendors.filter(v => !["verworfen", "abgesagt", "gebucht"].includes(v.status)).length} Angebote in Prüfung</div></div>
+  </div>`;
+}
+
+// Gäste
+function guestStatus(g) { return g.rsvp === "zugesagt" ? `<span class="pill ok">zugesagt</span>` : g.rsvp === "abgesagt" ? `<span class="pill no">abgesagt</span>` : `<span class="pill">offen</span>`; }
+function viewGuests() {
+  const f = S.guestFilter, q = S.guestSearch.trim().toLowerCase();
+  let list = S.guests.filter(g => f === "Alle" || g.rsvp === f.toLowerCase() || (f === "Kinder" && g.isChild));
+  if (q) list = list.filter(g => [g.name, g.group, g.invite, g.side].join(" ").toLowerCase().includes(q));
+  const tName = id => S.tables.find(t => t.id === id)?.name;
+  return `${header("Gäste", `${S.guests.length ? `<button class="icon-btn" data-act="exportCSV" title="Als Tabelle exportieren">⇩</button>` : ""}${addBtn("addGuest", "Gast hinzufügen")}`)}
+  <div class="seg">${["Alle", "Zugesagt", "Offen", "Abgesagt", "Kinder"].map(x => `<button class="${f === x ? "on" : ""}" data-act="guestFilter" data-k="${x}">${x}</button>`).join("")}</div>
+  <input class="search" id="guestSearch" placeholder="Gäste suchen" value="${esc(S.guestSearch)}">
+  ${list.length ? `<div class="list">${list.map(g => `<div class="item" data-act="editGuest" data-id="${g.id}"><div class="avatar">${esc(initials(g.name))}</div><div class="grow"><div class="t">${esc(g.name || "Ohne Namen")}</div><div class="small muted">${[g.group, g.menu, g.isChild ? "Kind" : "", tName(g.tableId) ? "🪑 " + tName(g.tableId) : ""].filter(Boolean).map(esc).join(" · ")}</div></div>${guestStatus(g)}</div>`).join("")}</div>` :
+  `<div class="card empty">${S.guests.length ? "Keine Gäste für diesen Filter." : "Noch keine Gäste. Tippe auf +, um den ersten Gast anzulegen."}</div>`}
+  <p class="note">${S.guests.length} Gäste · Mit Handynummer könnt ihr die Save-the-Date-Karte direkt per WhatsApp schicken (Mehr → Save-the-Date).</p>`;
+}
+function guestForm(g, isNew) {
+  const w = W();
+  const tables = [["", "Noch kein Tisch"], ...S.tables.map(t => [t.id, t.name || "Tisch"])];
+  editForm({ title: isNew ? "Gast hinzufügen" : "Gast", data: g,
+    groups: [{ fields: [{ k: "name", label: "Name", ph: "Vor- und Nachname" }, { k: "rsvp", label: "Rückmeldung", type: "select", options: O.rsvp }] },
+      { title: "Details", fields: [{ k: "group", label: "Gruppe", type: "select", options: O.groups }, { k: "side", label: "Gast von", type: "select", options: [["", "–"], name1(w), name2(w), "Beiden"] }, { k: "menu", label: "Essen", type: "select", options: O.menus }, { k: "allergies", label: "Allergien / Unverträglichkeiten" }] },
+      { title: "Kind", fields: [{ k: "isChild", label: "Ist ein Kind", type: "toggle" }, { k: "chair", label: "Sitzplatz", type: "select", options: O.chairs }] },
+      { title: "Tisch", fields: [{ k: "tableId", label: "Tisch", type: "select", options: tables }] },
+      { title: "Kontakt", fields: [{ k: "phone", label: "Handynummer (für WhatsApp)", type: "tel", ph: "0171 1234567" }, { k: "email", label: "E-Mail", type: "email" }, { k: "address", label: "Adresse" }, { k: "invite", label: "Einladung / Haushalt", ph: "z. B. Familie Müller" }, { k: "note", label: "Notiz", type: "textarea" }],
+        note: g.answeredAt ? `Antwort über die Karte am ${dShort(toDate(g.answeredAt))}${g.answerMessage ? ": „" + g.answerMessage + "“" : ""}` : "" }],
+    onSave: async v => {
+      if (v.tableId !== (g.tableId || "")) { const t = S.tables.find(x => x.id === v.tableId); if (t) { const sl = seatSlots(t); const i = sl.indexOf(null); v.seatNumber = i >= 0 ? i : sl.length; } else v.seatNumber = -1; }
+      await save("guests", { ...v, createdAt: g.createdAt || Timestamp.now() }); closeSheet();
+    },
+    onDelete: isNew ? null : async () => { const b = writeBatch(db); b.delete(doc(col("guests"), g.id)); if (g.inviteToken) b.delete(doc(col("rsvp"), g.inviteToken)); await b.commit().catch(report); } });
+}
+const newGuest = () => ({ id: uuid(), name: "", rsvp: "offen", group: "Familie", side: "", menu: "Fleisch", isChild: false, chair: O.chairs[0], allergies: "", invite: "", address: "", note: "", tableId: "", seatNumber: -1, phone: "", email: "", inviteToken: "", invitedAt: null, answeredAt: null, answerMessage: "", createdAt: Timestamp.now() });
+function exportCSV() {
+  const rows = [["Name", "Rückmeldung", "Gruppe", "Gast von", "Essen", "Allergien", "Kind", "Sitzplatz", "Tisch", "Handy", "E-Mail", "Adresse", "Einladung", "Notiz"]];
+  S.guests.forEach(g => rows.push([g.name, g.rsvp, g.group, g.side, g.menu, g.allergies, g.isChild ? "ja" : "nein", g.isChild ? g.chair : "", S.tables.find(t => t.id === g.tableId)?.name || "", g.phone, g.email, g.address, g.invite, g.note]));
+  const csv = "﻿" + rows.map(r => r.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = "Gaesteliste.csv"; a.click();
+}
+
+// Tische
+function viewTables() {
+  const coming = S.guests.filter(g => g.rsvp !== "abgesagt");
+  const unseated = coming.filter(g => !g.tableId || !S.tables.find(t => t.id === g.tableId));
+  const seats = S.tables.reduce((s, t) => s + (t.seats || 0), 0);
+  return `${header("Tischplan", addBtn("addTable", "Tisch hinzufügen"))}
+  <div class="stats" style="margin-bottom:14px"><div class="stat"><b>${S.tables.length}</b><span class="small muted">Tische</span></div><div class="stat"><b>${seats}</b><span class="small muted">Plätze</span></div><div class="stat"><b>${unseated.length}</b><span class="small muted">noch ohne Platz</span></div></div>
+  ${S.tables.length ? S.tables.map(t => { const s = seated(t); return `<div class="card" data-act="openTable" data-id="${t.id}" style="cursor:pointer"><div class="row between"><h3 style="margin:0">${esc(t.name || "Tisch")}</h3><span class="pill ${s.length >= t.seats ? "ok" : ""}">${s.length} / ${t.seats}</span></div><div class="small muted" style="margin:4px 0 8px">${esc(t.shape)}${t.note ? " · " + esc(t.note) : ""}</div><div class="chips">${s.map(g => `<span class="chip">${esc(g.name)}</span>`).join("") || `<span class="small muted">Noch niemand – tippen, um Gäste zu setzen.</span>`}</div></div>`; }).join("") :
+  `<div class="card empty">Noch keine Tische. Tippe auf +, um den ersten Tisch anzulegen.</div>`}
+  ${unseated.length ? `<div class="sec">Noch ohne Platz</div><div class="card"><div class="chips">${unseated.map(g => `<span class="chip">${esc(g.name)}</span>`).join("")}</div></div>` : ""}
+  <p class="note">Die Raumansicht mit verschiebbaren Tischen gibt es in der iPhone-App.</p>`;
+}
+function tableSheet(t) {
+  const slots = seatSlots(t);
+  const free = S.guests.filter(g => g.rsvp !== "abgesagt" && (!g.tableId || !S.tables.find(x => x.id === g.tableId)));
+  openSheet(t.name || "Tisch", `<div class="row between" style="margin-bottom:10px"><span class="muted">${esc(t.shape)} · ${slots.filter(Boolean).length} von ${t.seats} Plätzen</span>${canEdit() ? `<button class="btn sm" data-act="editTable" data-id="${t.id}">Bearbeiten</button>` : ""}</div>
+  <div class="seatgrid">${slots.map((g, i) => g ? `<div class="seat full"><span>${i + 1}. ${esc(g.name)}</span>${canEdit() ? `<button class="btn ghost sm" data-act="unseat" data-id="${g.id}" data-t="${t.id}" title="Entfernen">✕</button>` : ""}</div>` : `<div class="seat"><span class="muted">${i + 1}. frei</span></div>`).join("")}</div>
+  ${canEdit() ? `<div class="sec">Gast setzen</div>${free.length ? `<div class="field"><label>Gast</label><select id="seatGuest">${free.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select></div><button class="btn primary block" data-act="seatGuest" data-t="${t.id}">Auf den nächsten freien Platz setzen</button>` : `<p class="note">Alle Gäste mit Zusage oder offener Antwort haben schon einen Platz.</p>`}` : ""}`);
+}
+function tableForm(t, isNew) {
+  editForm({ title: isNew ? "Tisch hinzufügen" : "Tisch bearbeiten", data: t,
+    groups: [{ fields: [{ k: "name", label: "Name", ph: "z. B. Tisch 1 oder Brautpaar" }, { k: "shape", label: "Form", type: "select", options: O.shapes }, { k: "seats", label: "Plätze", type: "number", min: 1 }, { k: "note", label: "Notiz" }] }],
+    onSave: async v => { v.seats = Math.max(1, Math.round(v.seats || 8)); await save("tables", { ...v, createdAt: t.createdAt || Timestamp.now() }); closeSheet(); },
+    onDelete: isNew ? null : () => deleteTable(t) });
+}
+
+// Aufgaben
+function viewTasks() {
+  const done = S.tasks.filter(t => t.isDone).length;
+  return `${header("Aufgaben", addBtn("addTask", "Aufgabe hinzufügen"))}
+  <div class="card"><div class="row between"><b>${done} von ${S.tasks.length} erledigt</b><span class="muted">${S.tasks.length ? Math.round(done / S.tasks.length * 100) : 0} %</span></div><div class="bar"><i style="width:${S.tasks.length ? done / S.tasks.length * 100 : 0}%"></i></div></div>
+  ${O.phases.map(p => { const list = S.tasks.filter(t => t.phase === p); if (!list.length) return ""; return `<div class="sec">${esc(p)}</div><div class="list">${list.map(t => `<div class="item" data-act="editTask" data-id="${t.id}"><div class="check ${t.isDone ? "on" : ""}" data-act="toggleTask" data-id="${t.id}">${t.isDone ? "✓" : ""}</div><div class="grow"><div class="${t.isDone ? "strike" : ""}">${esc(t.title)}</div><div class="small muted">${[t.assignee, toDate(t.dueDate) ? "bis " + dShort(toDate(t.dueDate)) : ""].filter(Boolean).map(esc).join(" · ")}</div></div></div>`).join("")}</div>`; }).join("")}
+  ${S.tasks.filter(t => !O.phases.includes(t.phase)).length ? `<div class="sec">Sonstige</div><div class="list">${S.tasks.filter(t => !O.phases.includes(t.phase)).map(t => `<div class="item" data-act="editTask" data-id="${t.id}"><div class="check ${t.isDone ? "on" : ""}" data-act="toggleTask" data-id="${t.id}">${t.isDone ? "✓" : ""}</div><div class="grow ${t.isDone ? "strike" : ""}">${esc(t.title)}</div></div>`).join("")}</div>` : ""}`;
+}
+function taskForm(t, isNew) {
+  editForm({ title: isNew ? "Aufgabe hinzufügen" : "Aufgabe", data: t,
+    groups: [{ fields: [{ k: "title", label: "Aufgabe" }, { k: "phase", label: "Zeitraum", type: "select", options: O.phases }, { k: "assignee", label: "Wer kümmert sich?", type: "select", options: people(W()) }, { k: "dueDate", label: "Fällig am", type: "date" }, { k: "isDone", label: "Erledigt", type: "toggle" }, { k: "note", label: "Notiz", type: "textarea" }] }],
+    onSave: async v => { await save("tasks", v); closeSheet(); }, onDelete: isNew ? null : () => remove("tasks", t.id) });
+}
+
+// Mehr
+function viewMore() {
+  const b = budgetSummary();
+  const it = (k, icon, t, s) => `<div class="item" data-act="page" data-k="${k}"><div class="avatar">${icon}</div><div class="grow"><div class="t">${t}</div><div class="small muted">${s}</div></div>›</div>`;
+  return `${header("Mehr")}<div class="list">
+  ${it("std", "💌", "Save-the-Date & Antworten", `${S.guests.filter(g => g.invitedAt).length} von ${S.guests.length} verschickt`)}
+  ${it("budget", "💶", "Budget", b.total ? eur(b.left) + " noch frei" : eur(b.used) + " verplant")}
+  ${it("dienstleister", "📸", "Dienstleister", `${b.booked.length} gebucht`)}
+  ${it("ablauf", "🕑", "Tagesablauf", `${S.schedule.length} Programmpunkte`)}
+  ${it("pinnwand", "📌", "Pinnwand", `${S.notes.length} Notizen`)}
+  ${it("team", "👥", "Hochzeit, Team & Konto", esc(coupleTitle(W())))}</div>
+  <p class="note center">Ja-Wort gibt es auch als <a href="${STORE_URL}" target="_blank" rel="noopener">App fürs iPhone</a>.</p>`;
+}
+const back = t => `<button class="btn ghost" data-act="page" data-k="" style="padding-left:0">‹ Mehr</button>${t}`;
+
+// Budget
+function viewBudget() {
+  const b = budgetSummary();
+  const cats = O.budgetCategories.concat(S.budget.map(x => x.category).filter(c => !O.budgetCategories.includes(c)));
+  return `${back(header("Budget", addBtn("addBudget", "Posten hinzufügen")))}
+  <div class="card">${b.total ? `<div class="row between"><div><span class="big" style="font-size:34px">${eur(b.left)}</span> <span class="muted">noch frei</span></div><button class="btn sm" data-act="editWedding">Gesamt: ${eur(b.total)}</button></div><div class="bar"><i style="width:${Math.min(100, b.used / b.total * 100)}%"></i></div>` : `<div class="row between"><span class="muted">Noch kein Gesamtbudget</span>${canEdit() ? `<button class="btn sm" data-act="editWedding">Festlegen</button>` : ""}</div>`}
+  <div class="stats" style="margin-top:10px"><div class="stat"><b>${eur(b.planned)}</b><span class="small muted">geplant</span></div><div class="stat"><b>${eur(b.committed)}</b><span class="small muted">gebucht</span></div><div class="stat"><b>${eur(b.paid)}</b><span class="small muted">angezahlt / bezahlt</span></div><div class="stat"><b>${eur(b.open)}</b><span class="small muted">noch zu zahlen</span></div></div></div>
+  ${b.booked.length ? `<div class="sec">Gebuchte Dienstleister</div><div class="list">${b.booked.map(v => `<div class="item" data-act="editVendor" data-id="${v.id}"><div class="grow"><div class="t">${esc(v.name || v.category)}</div><div class="small muted">${esc(v.category)}${vendorPaid(v) ? " · " + eur(vendorPaid(v)) + " bezahlt" : ""}</div></div><b>${eur(v.price)}</b></div>`).join("")}</div>` : ""}
+  ${cats.map(c => { const l = S.budget.filter(x => x.category === c); if (!l.length) return ""; return `<div class="sec">${esc(c)}</div><div class="list">${l.map(x => `<div class="item" data-act="editBudget" data-id="${x.id}"><div class="grow"><div class="t">${esc(x.label || c)}</div><div class="small muted">geplant ${eur(x.planned)}${x.actual ? " · gebucht " + eur(x.actual) : ""}${itemPaid(x) ? " · bezahlt " + eur(itemPaid(x)) : ""}</div></div>${x.isPaid ? `<span class="pill ok">bezahlt</span>` : ""}</div>`).join("")}</div>`; }).join("")}
+  ${!S.budget.length && !b.booked.length ? `<div class="card empty">Noch keine Posten. Gebuchte Dienstleister landen automatisch hier.</div>` : ""}`;
+}
+function budgetForm(x, isNew) {
+  editForm({ title: isNew ? "Posten hinzufügen" : "Budgetposten", data: x,
+    groups: [{ fields: [{ k: "label", label: "Bezeichnung" }, { k: "category", label: "Kategorie", type: "select", options: O.budgetCategories }, { k: "planned", label: "Geplant (€)", type: "money" }, { k: "actual", label: "Tatsächlich / gebucht (€)", type: "money" }, { k: "deposit", label: "Angezahlt (€)", type: "money" }, { k: "isPaid", label: "Komplett bezahlt", type: "toggle" }, { k: "note", label: "Notiz", type: "textarea" }] }],
+    onSave: async v => { await save("budget", v); closeSheet(); }, onDelete: isNew ? null : () => remove("budget", x.id) });
+}
+
+// Dienstleister
+function vendorPill(v) { const s = v.status; return `<span class="pill ${s === "gebucht" ? "ok" : s === "verworfen" ? "no" : s === "Angebot erhalten" ? "gold" : ""}">${esc(s)}</span>`; }
+function viewVendors() {
+  const cats = O.vendorCategories.concat(S.vendors.map(v => v.category).filter(c => !O.vendorCategories.includes(c)));
+  return `${back(header("Dienstleister", addBtn("addVendor", "Dienstleister hinzufügen")))}
+  ${S.vendors.length ? cats.map(c => { const l = S.vendors.filter(v => v.category === c).sort((a, b) => (a.status === "gebucht" ? -1 : 0) - (b.status === "gebucht" ? -1 : 0)); if (!l.length) return ""; return `<div class="sec">${esc(c)}</div><div class="list">${l.map(v => `<div class="item" data-act="editVendor" data-id="${v.id}"><div class="grow"><div class="t ${v.status === "verworfen" ? "strike" : ""}">${esc(v.name || "Ohne Namen")}</div><div class="small muted">${[v.price ? eur(v.price) : "", v.deposit ? "Anzahlung " + eur(v.deposit) : "", toDate(v.dueDate) ? "fällig " + dShort(toDate(v.dueDate)) : ""].filter(Boolean).join(" · ")}</div></div>${vendorPill(v)}</div>`).join("")}</div>`; }).join("") :
+  `<div class="card empty">Noch keine Dienstleister. Legt pro Bereich mehrere Angebote an, vergleicht sie und entscheidet euch für eines.</div>`}`;
+}
+function vendorForm(v, isNew) {
+  const extra = !isNew && canEdit() && v.status !== "gebucht" ? `<button class="btn primary block" data-act="chooseVendor" data-id="${v.id}">✓ Für diesen entscheiden</button><p class="note">Alle anderen offenen Angebote in „${esc(v.category)}“ werden dann als verworfen markiert.</p>` : "";
+  const links = !isNew ? `<div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">${v.phone ? `<a class="btn sm" href="tel:${esc(v.phone)}">📞 Anrufen</a>` : ""}${v.email ? `<a class="btn sm" href="mailto:${esc(v.email)}">✉️ E-Mail</a>` : ""}${v.website ? `<a class="btn sm" href="${esc(/^https?:/.test(v.website) ? v.website : "https://" + v.website)}" target="_blank" rel="noopener">🌐 Webseite</a>` : ""}</div>` : "";
+  editForm({ title: isNew ? "Dienstleister hinzufügen" : (v.name || "Dienstleister"), data: v,
+    groups: [{ fields: [{ k: "category", label: "Bereich", type: "select", options: O.vendorCategories }, { k: "name", label: "Name / Firma" }, { k: "status", label: "Status", type: "select", options: O.vendorStatus }] },
+      { title: "Kosten", fields: [{ k: "price", label: "Preis (€)", type: "money" }, { k: "deposit", label: "Anzahlung (€)", type: "money" }, { k: "dueDate", label: "Fällig am", type: "date" }, { k: "isPaid", label: "Komplett bezahlt", type: "toggle" }] },
+      { title: "Kontakt", fields: [{ k: "contact", label: "Ansprechpartner/in" }, { k: "phone", label: "Telefon", type: "tel" }, { k: "email", label: "E-Mail", type: "email" }, { k: "website", label: "Webseite" }, { k: "note", label: "Notiz", type: "textarea" }] }],
+    extra: links + extra,
+    onSave: async x => { await save("vendors", { ...x, createdAt: v.createdAt || Timestamp.now() }); closeSheet(); }, onDelete: isNew ? null : () => remove("vendors", v.id) });
+}
+
+// Ablauf
+function viewSchedule() {
+  return `${back(header("Tagesablauf", addBtn("addSchedule", "Programmpunkt hinzufügen")))}
+  ${S.schedule.length ? `<div class="list">${S.schedule.map(s => `<div class="item" data-act="editSchedule" data-id="${s.id}"><div style="width:58px;font-weight:700;color:var(--berry)">${esc(s.time)}</div><div class="grow"><div class="t">${esc(s.title)}</div><div class="small muted">${[s.place, s.responsible, s.note].filter(x => !blank(x)).map(esc).join(" · ")}</div></div></div>`).join("")}</div>` : `<div class="card empty">Noch kein Ablauf.</div>`}`;
+}
+function scheduleForm(s, isNew) {
+  editForm({ title: isNew ? "Programmpunkt" : s.title || "Programmpunkt", data: s,
+    groups: [{ fields: [{ k: "time", label: "Uhrzeit", type: "time" }, { k: "title", label: "Was passiert?" }, { k: "place", label: "Ort" }, { k: "responsible", label: "Verantwortlich" }, { k: "note", label: "Notiz", type: "textarea" }] }],
+    onSave: async v => { await save("schedule", v); closeSheet(); }, onDelete: isNew ? null : () => remove("schedule", s.id) });
+}
+
+// Pinnwand
+function viewNotes() {
+  return `${back(header("Pinnwand"))}
+  ${canEdit() ? `<div class="card"><textarea id="noteText" class="search" style="min-height:80px;margin-bottom:8px" placeholder="Idee, Absprache, Link …"></textarea><button class="btn primary" data-act="addNote">Anpinnen</button></div>` : ""}
+  ${S.notes.map(n => `<div class="card"><div style="white-space:pre-wrap">${esc(n.text)}</div><div class="row between" style="margin-top:8px"><span class="small muted">${esc(n.author)} · ${dShort(toDate(n.createdAt))}</span>${canEdit() ? `<button class="btn ghost sm" data-act="delNote" data-id="${n.id}">Löschen</button>` : ""}</div></div>`).join("") || `<div class="card empty">Noch nichts angepinnt.</div>`}`;
+}
+
+// Save-the-Date
+function cardPreviewHTML(guestName) {
+  const w = W();
+  if (w.cardStyle === "bild" && hasCardImage(w)) return `<img class="stdimg" id="cardImg" alt="Eure Save-the-Date-Karte" src="${cardImg.version === w.cardImageVersion ? cardImg.src : ""}">`;
+  const st = O.cardStyles.includes(w.cardStyle) ? w.cardStyle : "klassisch", d = toDate(w.date), r = toDate(w.rsvpUntil);
+  return `<div class="stdcard ${st}">${guestName ? `<div class="small" style="opacity:.75">Liebe/r ${esc(guestName)}</div>` : ""}<div class="tt">${esc(blank(w.cardTitle) ? "Save the Date" : w.cardTitle)}</div><div class="cp">${esc(coupleTitle(w))}</div><div style="width:60px;height:1px;background:#bf9959;margin:8px auto"></div><div class="dt">${d ? dLong(d) : "Datum folgt"}</div>${placeOf(w) ? `<div class="small" style="opacity:.8;margin-top:6px">${esc(placeOf(w))}</div>` : ""}${blank(w.cardText) ? "" : `<p class="small" style="opacity:.85">${esc(w.cardText)}</p>`}${r ? `<div class="tiny" style="opacity:.65">Bitte antworte bis ${dLong(r)}</div>` : ""}</div>`;
+}
+async function fillCardImage() { const el = $("#cardImg"); if (el && !el.getAttribute("src")) { const src = await loadCardImage(); if (src) { const e2 = $("#cardImg"); if (e2) e2.src = src; } } }
+function viewSTD() {
+  const w = W(), f = S.stdFilter;
+  const list = S.guests.filter(g => f === "Alle" || (f === "Offen" && !g.invitedAt) || (f === "Verschickt" && g.invitedAt && !g.answeredAt) || (f === "Beantwortet" && g.answeredAt));
+  const open = S.guests.filter(g => !g.invitedAt).length;
+  const status = g => g.answeredAt ? (g.rsvp === "zugesagt" ? `<span class="pill ok">Zugesagt · ${esc(g.menu)}</span>` : `<span class="pill no">Abgesagt</span>`) : g.invitedAt ? `<span class="pill gold">verschickt ${dShort(toDate(g.invitedAt))}</span>` : `<span class="pill">offen</span>`;
+  return `${back(header("Save-the-Date"))}
+  <div class="card">${cardPreviewHTML(null)}${canEdit() ? `<button class="btn block" data-act="editCard" style="margin-top:14px">🎨 Karte gestalten</button>` : ""}<p class="note">Jeder Gast bekommt einen persönlichen Link. Die Karte öffnet sich ohne App im Browser – mit Zusage, Absage und Essenswahl. Antworten landen automatisch in eurer Gästeliste.</p></div>
+  ${!toDate(w.date) ? `<div class="card" style="color:var(--warn)">📅 Tragt zuerst euer Hochzeitsdatum ein (Übersicht → Bearbeiten).</div>` : ""}
+  ${canEdit() && S.guests.length ? `<button class="btn wa block" data-act="bulkSend" ${toDate(w.date) ? "" : "disabled"}>➤ Allen Gästen senden${open ? ` (${open} offen)` : ""}</button>` : ""}
+  <div class="seg" style="margin-top:12px">${["Alle", "Offen", "Verschickt", "Beantwortet"].map(x => `<button class="${f === x ? "on" : ""}" data-act="stdFilter" data-k="${x}">${x}</button>`).join("")}</div>
+  ${list.length ? `<div class="list">${list.map(g => `<div class="item" data-act="editGuest" data-id="${g.id}"><div class="grow"><div class="t">${esc(g.name || "Ohne Namen")}</div><div class="small">${status(g)} ${waNumber(g.phone) ? "" : `<span class="tiny muted">keine Handynummer</span>`}</div></div>${canEdit() ? `<button class="btn sm ${waNumber(g.phone) ? "wa" : ""}" data-act="sendCard" data-id="${g.id}" ${toDate(w.date) ? "" : "disabled"}>${g.invitedAt ? "Erneut" : waNumber(g.phone) ? "WhatsApp" : "Teilen"}</button>` : ""}</div>`).join("")}</div>` : `<div class="card empty">${S.guests.length ? "Keine Gäste für diesen Filter." : "Legt zuerst Gäste an – im Reiter Gäste."}</div>`}
+  <p class="note">Gesendet wird per WhatsApp an die Handynummer des Gasts. Gäste ohne Nummer ladet ihr über „Teilen“ ein.</p>`;
+}
+function cardEditor() {
+  const w = W();
+  const styles = O.cardStyles.map(s => [s, s[0].toUpperCase() + s.slice(1)]); if (hasCardImage(w)) styles.push(["bild", "Eigenes Bild"]);
+  const groups = [{ title: "Design", fields: [{ k: "cardStyle", label: "Design", type: "select", options: styles }] },
+    { title: "Text", fields: [{ k: "cardTitle", label: "Überschrift" }, { k: "cardText", label: "Text", type: "textarea" }, { k: "rsvpUntil", label: "Antwort bis", type: "date" }], note: "Datum und Ort kommen aus euren Hochzeitsdaten. Änderungen gelten auch für bereits verschickte Karten." }];
+  openSheet("Karte gestalten", `${formHTML(groups, w)}
+  <div class="sec">Eigenes Kartenbild</div><div class="card"><p class="small muted" style="margin-top:0">Eure Karte schon gestaltet, z. B. in Canva? Ladet sie als Bild hoch (Hochformat, z. B. 1080 × 1920). Name, Datum und Ort sollten dann auf eurem Bild stehen.</p>
+  <label class="btn block" style="cursor:pointer">🖼️ ${hasCardImage(w) ? "Anderes Bild wählen" : "Eigene Karte hochladen"}<input type="file" accept="image/*" id="cardFile" hidden></label>
+  ${hasCardImage(w) ? `<button class="btn danger block" data-act="removeCardImage">Eigenes Bild entfernen</button>` : ""}<div id="uploadState" class="small muted"></div></div>`,
+  { onSave: async () => { const v = readFields(groups.flatMap(g => g.fields)); await saveCard(v); closeSheet(); } });
+  $("#cardFile").addEventListener("change", async e => {
+    const file = e.target.files[0]; if (!file) return;
+    $("#uploadState").textContent = "Bild wird hochgeladen …";
+    try { await uploadCardImage(file); closeSheet(); toast("Eure Karte ist hochgeladen ✨"); } catch (err) { $("#uploadState").textContent = "Hochladen fehlgeschlagen: " + friendly(err); }
+  });
+}
+let bulk = null;
+function bulkSheet() {
+  if (!bulk) {
+    const inc = $("#bulkInc")?.checked || false;
+    const cand = S.guests.filter(g => waNumber(g.phone) && (inc || !g.invitedAt));
+    const noPhone = S.guests.filter(g => !waNumber(g.phone) && (inc || !g.invitedAt));
+    openSheet("Allen Gästen senden", `<div class="field toggle"><label for="bulkInc">Auch an Gäste, die schon eine Karte haben</label><input type="checkbox" class="sw" id="bulkInc" ${inc ? "checked" : ""}></div>
+    <p class="note">WhatsApp öffnet sich für jeden Gast mit fertigem Text und persönlichem Link. Ihr tippt nur auf Senden und kommt zurück – dann ist der nächste Gast dran. (WhatsApp erlaubt kein automatisches Senden an viele auf einmal.)</p>
+    <div class="sec">${cand.length} Gäste mit Handynummer</div><div class="card"><div class="chips">${cand.map(g => `<span class="chip">${esc(g.name)}</span>`).join("") || `<span class="muted small">Keine</span>`}</div></div>
+    ${noPhone.length ? `<div class="sec">Ohne Handynummer (${noPhone.length})</div><div class="card"><div class="chips">${noPhone.map(g => `<span class="chip">${esc(g.name)}</span>`).join("")}</div><p class="small muted">Nummer im Reiter Gäste eintragen oder einzeln über „Teilen“ einladen.</p></div>` : ""}
+    <button class="btn wa block" data-act="bulkStart" ${cand.length ? "" : "disabled"}>Starten</button>`);
+    $("#bulkInc").addEventListener("change", () => bulkSheet());
+    return;
+  }
+  const next = bulk.queue.find(g => !bulk.done.has(g.id));
+  openSheet("Allen Gästen senden", `<div class="card"><div class="bar"><i style="width:${bulk.done.size / bulk.queue.length * 100}%;background:var(--wa)"></i></div><b>${bulk.done.size} von ${bulk.queue.length} verschickt</b></div>
+  ${next ? `<button class="btn wa block" data-act="bulkNext">➤ Weiter an ${esc(next.name || "Gast")}</button><button class="btn ghost block" data-act="bulkSkip">Diesen Gast überspringen</button>` : `<div class="card center"><b style="color:var(--ok)">✓ Alle Karten sind unterwegs!</b></div><button class="btn block" data-act="closeSheet">Fertig</button>`}`);
+}
+
+// Team & Konto
+function viewTeam() {
+  const w = W(), uid = S.user.uid;
+  const order = r => ({ owner: 0, partner: 1, trauzeuge: 2, viewer: 3 }[r] ?? 4);
+  const members = (w.memberIds || []).map(id => ({ id, name: (w.names || {})[id] || "Unbekannt", role: (w.roles || {})[id] || "viewer" })).sort((a, b) => order(a.role) - order(b.role));
+  return `${back(header("Hochzeit & Team"))}
+  <div class="card" ${canEdit() ? `data-act="editWedding" style="cursor:pointer"` : ""}><div class="serif" style="font-size:26px;color:var(--berry)">${esc(coupleTitle(w))}</div><div class="muted">${toDate(w.date) ? dLong(toDate(w.date)) : "Datum noch offen"}</div></div>
+  <div class="sec">Team</div><div class="list">${members.map(m => `<div class="item" style="cursor:default"><div class="avatar">${esc(initials(m.name))}</div><div class="grow"><div class="t">${esc(m.name)}${m.id === uid ? " (du)" : ""} ${m.role === "owner" ? "👑" : ""}</div><div class="small muted">${roleLabel(m.role)}</div></div>
+   ${canManage() && m.id !== uid && m.role !== "owner" ? `<select data-act="setRole" data-id="${m.id}" class="btn sm" style="border:0"><option value="partner" ${m.role === "partner" ? "selected" : ""}>Brautpaar</option><option value="trauzeuge" ${m.role === "trauzeuge" ? "selected" : ""}>Darf bearbeiten</option><option value="viewer" ${m.role === "viewer" ? "selected" : ""}>Nur lesen</option></select><button class="btn ghost sm" data-act="removeMember" data-id="${m.id}" title="Entfernen">✕</button>` : ""}</div>`).join("")}
+  ${canManage() ? `${!Object.values(w.roles || {}).includes("partner") ? `<div class="item" data-act="invite" data-k="partner"><div class="avatar">💞</div><div class="grow t">Partner/in einladen</div>›</div>` : ""}<div class="item" data-act="invite" data-k="trauzeuge"><div class="avatar">👯</div><div class="grow t">Trauzeugen einladen</div>›</div><div class="item" data-act="invite" data-k="viewer"><div class="avatar">👀</div><div class="grow t">Familie & Freunde (nur lesen)</div>›</div>` : ""}</div>
+  <p class="note">${canManage() ? "Trauzeugen dürfen alles mitplanen, aber niemanden einladen oder entfernen." : `Du planst als ${roleLabel(role())} mit.`}</p>
+  <div class="sec">Ich</div><div class="card"><div class="field"><label for="myNameIn">Dein Name im Team</label><input id="myNameIn" value="${esc(myName())}"></div><button class="btn sm" data-act="saveMyName">Speichern</button><p class="small muted">Angemeldet als ${esc(S.user.email || S.user.displayName || "")}</p></div>
+  ${S.weddings.length > 1 ? `<div class="sec">Hochzeit wechseln</div><div class="list">${S.weddings.map(x => `<div class="item" data-act="switchWedding" data-id="${x.id}"><div class="grow">${esc(coupleTitle(x))}</div>${x.id === w.id ? "✓" : ""}</div>`).join("")}</div>` : ""}
+  <div class="list" style="margin-top:14px"><div class="item" data-act="joinSheet"><div class="grow">✉️ Mit Einladungscode beitreten</div></div><div class="item" data-act="createWedding"><div class="grow">➕ Weitere Hochzeit anlegen</div></div>${w.ownerId !== uid ? `<div class="item" data-act="leave" style="color:var(--warn)"><div class="grow">Diese Hochzeit verlassen</div></div>` : ""}</div>
+  <div class="sec">Konto</div><div class="list"><a class="item" href="../hochzeitsplaner-datenschutz.html" style="text-decoration:none;color:inherit"><div class="grow">Datenschutz</div>›</a><a class="item" href="../hochzeitsplaner-support.html" style="text-decoration:none;color:inherit"><div class="grow">Hilfe & Kontakt</div>›</a><div class="item" data-act="logout"><div class="grow">Abmelden</div></div><div class="item" data-act="deleteAccount" style="color:var(--warn)"><div class="grow">Konto löschen</div></div></div>
+  <p class="note">Eure Daten liegen in Google Firebase (Rechenzentrum Frankfurt, EU). Beim Löschen des Kontos werden deine Daten entfernt; eigene Hochzeiten gehen an deine Partnerin bzw. deinen Partner über – ohne Partner/in werden sie komplett gelöscht.</p>`;
+}
+async function inviteSheet(r) {
+  openSheet(inviteLabel(r) + " einladen", `<div class="spinner" style="margin:40px auto"></div>`);
+  try {
+    let code = "";
+    for (let i = 0; i < 4 && !code; i++) {
+      const c = rnd(CODE_ALPHA, 8);
+      try { await setDoc(doc(db, "invites", c), { weddingId: S.wid, role: r, createdBy: S.user.uid, createdAt: Timestamp.now(), expiresAt: Timestamp.fromDate(new Date(Date.now() + 14 * 864e5)) }); code = c; } catch (e) { if (i === 3) throw e; }
+    }
+    const link = INVITE_BASE + code;
+    const text = `💍 Du bist eingeladen, ${coupleTitle(W()) === "Unsere Hochzeit" ? "unsere Hochzeit" : "die Hochzeit von " + coupleTitle(W())} mitzuplanen – mit der App Ja-Wort!\n\nDein Einladungscode: ${prettyCode(code)}\n\niPhone oder Browser: ${link}`;
+    openSheet(inviteLabel(r) + " einladen", `<p class="muted center">${r === "partner" ? "Deine Partnerin bzw. dein Partner plant mit gleichen Rechten." : r === "trauzeuge" ? "Trauzeugen dürfen alles mitplanen, aber niemanden einladen." : "Familie & Freunde sehen alles, können aber nichts ändern."}</p>
+    <div class="code">${prettyCode(code)}</div><p class="small muted center">14 Tage gültig · Der Link funktioniert auf dem iPhone (App) und im Browser.</p>
+    <a class="btn wa block" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Per WhatsApp schicken</a>
+    <button class="btn block" data-act="shareInvite">Teilen / Kopieren</button>`);
+    window.__inviteText = text;
+  } catch (e) { closeSheet(); report(e); }
+}
+function joinSheet() {
+  openSheet("Mit Code beitreten", `<p class="muted">Gib den Einladungscode ein, den du bekommen hast.</p><input class="search" id="joinCode" placeholder="ABCD-EF23" style="text-transform:uppercase;font:600 22px ui-monospace,Menlo,monospace;letter-spacing:2px;text-align:center"><button class="btn primary block" data-act="joinCode">Beitreten</button>`);
+}
+function weddingForm() {
+  const w = W();
+  const ct = toDate(w.ceremonyTime);
+  const data = { ...w, ceremonyTimeStr: ct ? hhmm(ct) : "" };
+  editForm({ title: "Eure Hochzeit", data,
+    groups: [{ title: "Brautpaar", fields: [{ k: "partner1", label: "Name Partner/in 1" }, { k: "partner2", label: "Name Partner/in 2" }] },
+      { title: "Termin & Ort", fields: [{ k: "date", label: "Datum", type: "date" }, { k: "ceremonyTimeStr", label: "Uhrzeit Trauung", type: "time" }, { k: "place", label: "Location" }, { k: "address", label: "Adresse" }] },
+      { title: "Sonstiges", fields: [{ k: "budgetTotal", label: "Gesamtbudget (€)", type: "money" }, { k: "motto", label: "Motto / Farben" }] }],
+    onSave: async v => {
+      let ctime = null;
+      if (v.ceremonyTimeStr) { const [h, m] = v.ceremonyTimeStr.split(":").map(Number); const base = toDate(v.date) || new Date(); ctime = new Date(base); ctime.setHours(h, m, 0, 0); }
+      const data = { partner1: v.partner1.trim(), partner2: v.partner2.trim(), date: v.date, ceremonyTime: ts(ctime), place: v.place, address: v.address, budgetTotal: v.budgetTotal || 0, motto: v.motto };
+      await saveWedding(data);
+      // bereits verschickte Karten aktualisieren
+      const w2 = { ...W(), ...data }; const b = writeBatch(db); let n = 0;
+      S.guests.filter(g => g.inviteToken).forEach(g => { b.set(doc(col("rsvp"), g.inviteToken), cardFS(g, g.inviteToken, w2), { merge: true }); n++; });
+      if (n) b.commit().catch(report);
+      closeSheet();
+    } });
+}
+
+// ---------------- Ereignisse ----------------
+const byId = (arr, id) => S[arr].find(x => x.id === id);
+const A = {
+  login: d => login(d.k),
+  logout: () => { signOut(auth); store.set("wid", null); S.tab = "uebersicht"; S.page = null; },
+  tab: d => { S.tab = d.k; S.page = null; history.replaceState(null, "", "#" + d.k); window.scrollTo(0, 0); render(); },
+  page: d => { S.tab = "mehr"; S.page = d.k || null; history.replaceState(null, "", "#" + (d.k || "mehr")); window.scrollTo(0, 0); render(); },
+  closeSheet: () => { closeSheet(); if (bulk) { bulk = null; } },
+  sheetSave: () => sheetSave?.(),
+  sheetDelete: () => sheetDelete?.(),
+  createWedding: () => { if (S.weddings.length && !confirm("Eine weitere Hochzeit anlegen?")) return; createWedding(); },
+  joinSheet: () => joinSheet(),
+  joinCode: async () => { const v = $("#joinCode")?.value; try { const r = await join(v); closeSheet(); toast(`Willkommen im Team – als ${inviteLabel(r)} 🎉`); render(); } catch (e) { toast(e.code ? friendly(e) : e.message); } },
+  editWedding: () => canEdit() && weddingForm(),
+  invite: d => inviteSheet(d.k),
+  shareInvite: () => shareText(window.__inviteText || ""),
+  guestFilter: d => { S.guestFilter = d.k; render(); },
+  addGuest: () => guestForm(newGuest(), true),
+  editGuest: d => guestForm({ ...byId("guests", d.id) }, false),
+  exportCSV: () => exportCSV(),
+  addTable: () => tableForm({ id: uuid(), name: `Tisch ${S.tables.length + 1}`, seats: 8, shape: "rund", note: "", posX: -1, posY: -1, createdAt: Timestamp.now() }, true),
+  openTable: d => tableSheet(byId("tables", d.id)),
+  editTable: d => tableForm({ ...byId("tables", d.id) }, false),
+  seatGuest: async d => { const t = byId("tables", d.t), gid = $("#seatGuest")?.value; if (!gid) return; const slots = seatSlots(t); let i = slots.indexOf(null); if (i < 0) i = slots.length; await seatGuest(gid, t, i); setTimeout(() => tableSheet(byId("tables", d.t)), 250); },
+  unseat: async d => { await unseat(d.id); setTimeout(() => tableSheet(byId("tables", d.t)), 250); },
+  addTask: () => taskForm({ id: uuid(), title: "", phase: O.phases[3], assignee: "Brautpaar", dueDate: null, isDone: false, note: "", sortIndex: (Math.max(0, ...S.tasks.map(t => t.sortIndex || 0)) + 1) }, true),
+  editTask: d => taskForm({ ...byId("tasks", d.id) }, false),
+  toggleTask: d => { if (!canEdit()) return; const t = byId("tasks", d.id); updateDoc(doc(col("tasks"), t.id), { isDone: !t.isDone }).catch(report); },
+  addBudget: () => budgetForm({ id: uuid(), category: O.budgetCategories[0], label: "", planned: 0, actual: 0, deposit: 0, isPaid: false, note: "" }, true),
+  editBudget: d => budgetForm({ ...byId("budget", d.id) }, false),
+  addVendor: () => vendorForm({ id: uuid(), category: O.vendorCategories[0], status: "Idee", name: "", contact: "", phone: "", email: "", website: "", price: 0, deposit: 0, dueDate: null, isPaid: false, note: "", createdAt: Timestamp.now() }, true),
+  editVendor: d => vendorForm({ ...byId("vendors", d.id) }, false),
+  chooseVendor: async d => { const v = { ...byId("vendors", d.id), ...readFields([{ k: "price", type: "money" }, { k: "deposit", type: "money" }, { k: "isPaid", type: "toggle" }]) }; await chooseVendor(v); closeSheet(); toast("Gebucht – steht jetzt im Budget ✓"); },
+  addSchedule: () => scheduleForm({ id: uuid(), time: "12:00", title: "", place: "", responsible: "", note: "" }, true),
+  editSchedule: d => scheduleForm({ ...byId("schedule", d.id) }, false),
+  addNote: async () => { const t = $("#noteText")?.value.trim(); if (!t) return; $("#noteText").value = ""; await save("notes", { id: uuid(), text: t, author: myName() || "Ich", authorId: S.user.uid, createdAt: Timestamp.now() }); },
+  delNote: d => confirm("Notiz löschen?") && remove("notes", d.id),
+  stdFilter: d => { S.stdFilter = d.k; render(); },
+  editCard: () => cardEditor(),
+  removeCardImage: async () => { if (!confirm("Eigenes Kartenbild entfernen?")) return; await removeCardImage(); closeSheet(); },
+  sendCard: (d, e) => { e.stopPropagation(); sendCard(byId("guests", d.id)); },
+  bulkSend: () => { bulk = null; bulkSheet(); },
+  bulkStart: () => { const inc = $("#bulkInc")?.checked; bulk = { queue: S.guests.filter(g => waNumber(g.phone) && (inc || !g.invitedAt)).map(g => ({ ...g })), done: new Set() }; A.bulkNext(); },
+  bulkNext: () => { const g = bulk.queue.find(x => !bulk.done.has(x.id)); if (!g) return bulkSheet(); const link = prepareCard(g); window.open(waLink(g.phone, cardMessage(g, link)), "_blank"); bulk.done.add(g.id); bulkSheet(); },
+  bulkSkip: () => { const g = bulk.queue.find(x => !bulk.done.has(x.id)); if (g) bulk.done.add(g.id); bulkSheet(); },
+  saveMyName: async () => { const n = $("#myNameIn").value.trim(); if (!n) return; store.set("myName", n); if (S.user) updateProfile(S.user, { displayName: n }).catch(() => {}); await updateDoc(wref(), { [`names.${S.user.uid}`]: n }).catch(report); toast("Gespeichert"); },
+  switchWedding: d => { S.wid = d.id; store.set("wid", d.id); S.w = S.weddings.find(w => w.id === d.id); startData(); S.tab = "uebersicht"; S.page = null; render(); },
+  removeMember: d => { if (!confirm("Aus dem Team entfernen?")) return; updateDoc(wref(), { memberIds: arrayRemove(d.id), [`roles.${d.id}`]: deleteField(), [`names.${d.id}`]: deleteField() }).catch(report); },
+  leave: async () => { if (!confirm("Diese Hochzeit verlassen? Du siehst sie danach nicht mehr.")) return; const uid = S.user.uid; await updateDoc(wref(), { memberIds: arrayRemove(uid), [`roles.${uid}`]: deleteField(), [`names.${uid}`]: deleteField() }).catch(report); S.page = null; S.tab = "uebersicht"; },
+  deleteAccount: async () => {
+    if (!confirm("Konto wirklich löschen?\n\nDeine Daten werden entfernt. Eigene Hochzeiten gehen an deine Partnerin bzw. deinen Partner über – ohne Partner/in werden sie komplett gelöscht. Das kann nicht rückgängig gemacht werden.")) return;
+    try { toast("Bitte bestätige die Anmeldung noch einmal …"); await deleteAccount(); toast("Dein Konto wurde gelöscht."); } catch (e) { report(e); }
+  }
+};
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el || el.tagName === "SELECT") return;
+  const act = el.dataset.act; if (!A[act]) return;
+  if (el.classList.contains("check")) e.stopPropagation();
+  A[act](el.dataset, e);
+});
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.dataset?.act === "setRole") updateDoc(wref(), { [`roles.${el.dataset.id}`]: el.value }).catch(report);
+});
+document.addEventListener("input", e => { if (e.target.id === "guestSearch") { S.guestSearch = e.target.value; render(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); if (e.key === "Enter" && e.target.id === "joinCode") A.joinCode(); });
+
+// Startseite aus der Adresse
+const h = location.hash.slice(1);
+if (["uebersicht", "gaeste", "tische", "aufgaben", "mehr"].includes(h)) S.tab = h;
+else if (["budget", "dienstleister", "ablauf", "pinnwand", "std", "team"].includes(h)) { S.tab = "mehr"; S.page = h; }
+if (pending.length === 8) history.replaceState(null, "", location.pathname + location.hash);
+</script>
+</body>
+</html>
