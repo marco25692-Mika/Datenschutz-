@@ -22,11 +22,11 @@ small{color:#9a8890}
   <div class="code" id="code">––––-––––</div>
   <small>Dein Einladungscode · 14 Tage gültig</small>
   <a class="btn primary" id="open" href="jawort://join">In der App öffnen</a>
-  <a class="btn secondary" href="https://apps.apple.com/app/id6840119452">App im App Store laden</a>
+  <a class="btn secondary" href="https://apps.apple.com/de/app/ja-wort-hochzeitsplaner/id6840119452">App im App Store laden</a>
+  <a class="btn secondary" id="web" href="app/">Im Browser mitplanen (Android & PC)</a>
   <ol>
-    <li>App „Ja-Wort – Hochzeitsplaner“ laden</li>
-    <li>Mit Apple anmelden</li>
-    <li>„Ich habe einen Einladungscode“ tippen und den Code oben eingeben – oder diesen Link danach erneut öffnen</li>
+    <li><b>iPhone:</b> App „Ja-Wort – Hochzeitsplaner“ laden, mit Apple anmelden, „Ich habe einen Einladungscode“ tippen und den Code eingeben – oder diesen Link danach erneut öffnen</li>
+    <li><b>Android oder PC:</b> „Im Browser mitplanen“ tippen und mit Google anmelden – der Code wird automatisch eingelöst</li>
   </ol>
   <small><a href="hochzeitsplaner-datenschutz.html">Datenschutz</a> · <a href="hochzeitsplaner-support.html">Hilfe</a></small>
 </div>
@@ -35,6 +35,7 @@ small{color:#9a8890}
   if (raw.length === 8) {
     document.getElementById('code').textContent = raw.slice(0, 4) + '-' + raw.slice(4);
     document.getElementById('open').href = 'jawort://join?code=' + raw;
+    document.getElementById('web').href = 'app/?code=' + raw;
   } else {
     document.getElementById('code').textContent = 'Code fehlt';
   }
