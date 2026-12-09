@@ -1,0 +1,12 @@
+{
+  "name": "Ja-Wort – Hochzeitsplaner",
+  "short_name": "Ja-Wort",
+  "description": "Eure Hochzeit gemeinsam planen.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf6f5",
+  "theme_color": "#6b1f3f",
+  "lang": "de",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
