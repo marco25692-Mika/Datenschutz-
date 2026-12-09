@@ -13,12 +13,14 @@ def call(method, url, body=None, ctype="application/json"):
             t = r.read().decode(); return json.loads(t) if t else {}
     except urllib.error.HTTPError as e:
         print("HTTP", e.code, e.read().decode()[:800]); raise
-v = call("POST", API + "sites/" + SITE + "/versions", {"config": {"headers": [{"glob": "**/*.html", "headers": {"Cache-Control": "no-cache"}}]}})["name"]
+v = call("POST", API + "sites/" + SITE + "/versions", {"config": {"headers": [{"glob": "**/*.html", "headers": {"Cache-Control": "no-cache"}}, {"glob": "/.well-known/assetlinks.json", "headers": {"Content-Type": "application/json"}}]}})["name"]
 print("version", v)
 root = os.path.expanduser("~/jw/public"); files = {}; blobs = {}
-for f in os.listdir(root):
-    raw = open(os.path.join(root, f), "rb").read(); gz = gzip.compress(raw, mtime=0)
-    h = hashlib.sha256(gz).hexdigest(); files["/" + f] = h; blobs[h] = gz
+for dp, dn, fn in os.walk(root):
+    for f in fn:
+        p = os.path.join(dp, f); rel = "/" + os.path.relpath(p, root).replace(os.sep, "/")
+        raw = open(p, "rb").read(); gz = gzip.compress(raw, mtime=0)
+        h = hashlib.sha256(gz).hexdigest(); files[rel] = h; blobs[h] = gz
 r = call("POST", API + v + ":populateFiles", {"files": files})
 for h in r.get("uploadRequiredHashes", []):
     call("POST", r["uploadUrl"] + "/" + h, blobs[h], "application/octet-stream"); print("upload", h[:10])
