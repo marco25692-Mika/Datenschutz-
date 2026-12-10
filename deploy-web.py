@@ -13,7 +13,7 @@ def call(method, url, body=None, ctype="application/json"):
             t = r.read().decode(); return json.loads(t) if t else {}
     except urllib.error.HTTPError as e:
         print("HTTP", e.code, e.read().decode()[:800]); raise
-v = call("POST", API + "sites/" + SITE + "/versions", {"config": {"headers": [{"glob": "**/*.html", "headers": {"Cache-Control": "no-cache"}}, {"glob": "/.well-known/assetlinks.json", "headers": {"Content-Type": "application/json"}}]}})["name"]
+v = call("POST", API + "sites/" + SITE + "/versions", {"config": {"headers": [{"glob": "**/*.html", "headers": {"Cache-Control": "no-cache"}}, {"glob": "/.well-known/assetlinks.json", "headers": {"Content-Type": "application/json"}}, {"glob": "/android/**", "headers": {"Access-Control-Allow-Origin": "*", "Cache-Control": "no-cache"}}]}})["name"]
 print("version", v)
 root = os.path.expanduser("~/jw/public"); files = {}; blobs = {}
 for dp, dn, fn in os.walk(root):
