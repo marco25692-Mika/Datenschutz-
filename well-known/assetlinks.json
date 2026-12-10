@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "de.marcohaas.hochzeitsplaner",
+      "sha256_cert_fingerprints": [
+        "AE:15:9A:36:DB:79:3F:7C:01:8E:92:4D:EF:79:F7:24:69:49:00:D9:5F:D3:07:97:4D:2E:96:B0:D9:4F:25:C2"
+      ]
+    }
+  }
+]
