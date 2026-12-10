@@ -8,6 +8,8 @@ cp hochzeitsplaner-datenschutz.html public/datenschutz.html
 cp hochzeitsplaner-support.html public/hilfe.html
 if [ -f well-known/assetlinks.json ]; then cp well-known/assetlinks.json public/.well-known/assetlinks.json; fi
 python3 make-icons.py public
+mkdir -p public/android
+for f in ~/jawort-android/*.aab; do if [ -f "$f" ]; then cp "$f" public/android/JaWort-Hochzeitsplaner.aab; fi; done
 sed -i -e 's#href="app/?code=#href="/?code=#g' -e "s#'app/?code=' + raw#'/?code=' + raw#" -e 's#href="app/"#href="/"#g' \
   -e 's#marco25692-mika.github.io/Datenschutz-/app#ja-wort-hochzeitsplaner.web.app#g' \
   -e 's#hochzeitsplaner-datenschutz.html#datenschutz.html#g' -e 's#hochzeitsplaner-support.html#hilfe.html#g' public/*.html
