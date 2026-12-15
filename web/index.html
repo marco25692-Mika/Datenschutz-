@@ -214,6 +214,76 @@ const W = () => S.w;
 const role = () => (W()?.roles || {})[S.user?.uid] || "viewer";
 const canEdit = () => ["owner", "partner", "trauzeuge"].includes(role());
 const canManage = () => ["owner", "partner"].includes(role());
+// ---- Ja-Wort Premium (Web: Bezahlung über Stripe) ----
+const PAYPAL_CLIENT_ID = "BAA_pJcEX8Kr-THvUSsFwl_HXaCWkhAy7aW0wFhS1tusTXqZvMX6r5vCr6b74xvqJxhXWkpR596rGxuz1I";       // PayPal Live Client-ID (öffentlich) – solange leer, ist im Browser alles frei
+const PREMIUM_PRICE = "9.99";
+const FREE_GUESTS = 30;
+const FREE_TABLES = 2;
+const PREMIUM_SINCE = new Date("2026-12-13T20:00:00Z");
+const isPremium = (w = W()) => !PAYPAL_CLIENT_ID || !w || Object.keys(w.premium || {}).length > 0 || (toDate(w.createdAt) || new Date()) < PREMIUM_SINCE;
+const PREMIUM_FEATURES = { guests: `Mehr als ${30} Gäste`, tables: `Mehr als ${2} Tische`, bulkSend: "An alle Gäste senden", cardImage: "Eigenes Kartenbild", trauzeugen: "Trauzeugen einladen", export: "Gästeliste exportieren" };
+function needPremium(feature) { if (isPremium()) return false; paywall(feature); return true; }
+function paywall(feature) {
+  const li = ["👥 Unbegrenzt Gäste", "🪑 Tischplan mit beliebig vielen Tischen", "💌 Save-the-Date an alle Gäste per WhatsApp", "🖼️ Eigenes Bild als Save-the-Date-Karte", "👯 Trauzeugen planen mit", "📤 Gästeliste als Tabelle exportieren"];
+  openSheet("Ja-Wort Premium", `<div class="center" style="font-size:44px">💍</div>
+  ${feature ? `<p class="center muted">„${PREMIUM_FEATURES[feature]}“ ist Teil von Premium.</p>` : ""}
+  <div class="card">${li.map(x => `<div style="padding:6px 0">${x}</div>`).join("")}</div>
+  <p class="small muted center">Einmal kaufen – kein Abo. Gilt für eure ganze Hochzeit: für euch beide und eure Trauzeugen, auf iPhone, Android und im Browser.</p>
+  ${canManage() ? `<div class="sec center" style="margin-top:6px">Premium freischalten · 9,99 €</div>
+  <label class="small" style="display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer"><input type="checkbox" id="ppConsent" style="margin-top:3px;width:20px;height:20px;flex:none"><span>Ich stimme den <a href="/agb.html" target="_blank">AGB</a> zu und verlange ausdrücklich, dass Premium sofort freigeschaltet wird. Mir ist bekannt, dass ich dadurch mein <a href="/agb.html#widerruf" target="_blank">Widerrufsrecht</a> verliere.</span></label>
+  <div id="ppMsg" class="small" style="color:var(--warn,#c0392b);min-height:1em"></div>
+  <div id="ppButtons" style="min-height:50px"><p class="small muted center">PayPal wird geladen …</p></div>
+  <p class="small muted center">Sichere Zahlung über PayPal – auch mit Kredit- oder Debitkarte ohne PayPal-Konto. Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</p>`
+  : `<div class="card center">Premium kann das Brautpaar freischalten – danach habt ihr es alle.</div>`}`, { readOnly: true });
+  if (canManage()) renderPayPal();
+}
+let ppSdk = null;
+function loadPayPal() {
+  if (window.paypal) return Promise.resolve(window.paypal);
+  if (!ppSdk) ppSdk = new Promise((ok, fail) => {
+    const sc = document.createElement("script");
+    sc.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(PAYPAL_CLIENT_ID)}&currency=EUR&intent=capture&locale=de_DE&components=buttons`;
+    sc.onload = () => ok(window.paypal); sc.onerror = () => { ppSdk = null; fail(new Error("PayPal konnte nicht geladen werden")); };
+    document.head.appendChild(sc);
+  });
+  return ppSdk;
+}
+async function renderPayPal() {
+  const box = $("#ppButtons"); if (!box) return;
+  const wid = S.wid;
+  try {
+    const pp = await loadPayPal();
+    if (!$("#ppButtons")) return;
+    box.innerHTML = "";
+    await pp.Buttons({
+      style: { layout: "vertical", shape: "pill", label: "pay", height: 45 },
+      onClick: (data, actions) => {
+        if (!$("#ppConsent")?.checked) { $("#ppMsg").textContent = "Bitte zuerst das Häkchen bei AGB & Widerruf setzen."; return actions.reject(); }
+        $("#ppMsg").textContent = ""; return actions.resolve();
+      },
+      createOrder: (data, actions) => actions.order.create({
+        intent: "CAPTURE",
+        purchase_units: [{ description: "Ja-Wort Premium (Einmalkauf)", custom_id: wid, amount: { currency_code: "EUR", value: PREMIUM_PRICE } }],
+        application_context: { brand_name: "Ja-Wort", shipping_preference: "NO_SHIPPING", user_action: "PAY_NOW" }
+      }),
+      onApprove: async (data, actions) => {
+        const order = await actions.order.capture();
+        if (order.status !== "COMPLETED") { $("#ppMsg").textContent = "Die Zahlung wurde nicht abgeschlossen."; return; }
+        await updateDoc(doc(db, "weddings", wid), { "premium.web": Timestamp.now(), "premium.webOrder": order.id });
+        closeSheet(); toast("Danke! Ja-Wort Premium ist freigeschaltet 💍");
+      },
+      onCancel: () => { if ($("#ppMsg")) $("#ppMsg").textContent = "Zahlung abgebrochen – es wurde nichts abgebucht."; },
+      onError: e => { report(e); if ($("#ppMsg")) $("#ppMsg").textContent = "Bei PayPal ist ein Fehler aufgetreten. Bitte versuch es noch einmal."; }
+    }).render("#ppButtons");
+  } catch (e) { box.innerHTML = `<p class="small center" style="color:var(--warn,#c0392b)">PayPal konnte nicht geladen werden. Bitte Seite neu laden oder Werbeblocker für diese Seite ausschalten.</p>`; }
+}
+async function premiumReturn() {
+  const q = new URLSearchParams(location.search); if (q.get("premium") !== "success") return;
+  const wid = store.get("premiumWid"); if (!wid || !S.user) return;
+  try { await updateDoc(doc(db, "weddings", wid), { "premium.web": Timestamp.now() }); store.set("premiumWid", null); toast("Danke! Ja-Wort Premium ist freigeschaltet 💍"); }
+  catch (e) { report(e); }
+  history.replaceState(null, "", location.pathname + location.hash);
+}
 const wref = () => doc(db, "weddings", S.wid);
 const col = c => collection(db, "weddings", S.wid, c);
 const name1 = w => blank(w.partner1) ? "Partner/in 1" : w.partner1.trim();
@@ -238,6 +308,7 @@ function listenWeddings() {
   if (!S.user) return;
   unsubW = onSnapshot(query(collection(db, "weddings"), where("memberIds", "array-contains", S.user.uid)), snap => {
     S.weddings = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (toDate(a.createdAt) || 0) - (toDate(b.createdAt) || 0));
+    if (!S.loaded) setTimeout(premiumReturn, 0);
     S.loaded = true;
     if (!S.weddings.find(w => w.id === S.wid)) S.wid = S.weddings[0]?.id || "";
     store.set("wid", S.wid);
@@ -612,7 +683,7 @@ function viewLogin() {
    <div class="row between">${loginMode === "register" ? `<button class="btn ghost sm" data-act="loginMode" data-k="login">Ich habe schon ein Konto</button>` : `<button class="btn ghost sm" data-act="loginMode" data-k="register">Konto erstellen</button><button class="btn ghost sm" data-act="emailReset">Passwort vergessen?</button>`}</div></div>`}
   ${APPLE_WEB ? `<button class="gbtn apple" data-act="login" data-k="apple">${IC.apple} Mit Apple anmelden</button>
   <p class="small muted">Plant ihr schon in der iPhone-App? Meldet euch hier mit demselben Konto an, dann seht ihr sofort eure Hochzeit.</p>` : `<p class="small muted">Plant ihr in der iPhone-App? Ladet eure Partnerin, euren Partner oder die Trauzeugen einfach mit einem Einladungscode ein – sie können hier im Browser mit Google oder E-Mail mitplanen.</p>`}
-  <p class="small muted" style="margin-top:28px">Auch als App für iPhone: <a href="${STORE_URL}" target="_blank" rel="noopener">im App Store</a><br><a href="datenschutz.html">Datenschutz</a> · <a href="hilfe.html">Hilfe & Impressum</a></p></div>`;
+  <p class="small muted" style="margin-top:28px">Auch als App für iPhone: <a href="${STORE_URL}" target="_blank" rel="noopener">im App Store</a><br><a href="datenschutz.html">Datenschutz</a> · <a href="impressum.html">Impressum</a> · <a href="agb.html">AGB</a> · <a href="hilfe.html">Hilfe</a></p></div>`;
 }
 
 function viewOnboarding() {
@@ -694,6 +765,7 @@ function viewTables() {
   const unseated = coming.filter(g => !g.tableId || !S.tables.find(t => t.id === g.tableId));
   const seats = S.tables.reduce((s, t) => s + (t.seats || 0), 0);
   return `${header("Tischplan", addBtn("addTable", "Tisch hinzufügen"))}
+  ${isPremium() ? "" : `<div class="card small" style="margin-bottom:12px;background:var(--rose,#fbe9ef);color:var(--berry)">✨ Gratis-Version: ${FREE_TABLES} Tische zum Ausprobieren – Gäste setzen, verschieben und Save-the-Date an den Tisch senden. Mehr Tische mit Premium.</div>`}
   <div class="stats" style="margin-bottom:14px"><div class="stat"><b>${S.tables.length}</b><span class="small muted">Tische</span></div><div class="stat"><b>${seats}</b><span class="small muted">Plätze</span></div><div class="stat"><b>${unseated.length}</b><span class="small muted">noch ohne Platz</span></div></div>
   ${S.tables.length ? S.tables.map(t => { const s = seated(t); return `<div class="card" data-act="openTable" data-id="${t.id}" style="cursor:pointer"><div class="row between"><h3 style="margin:0">${esc(t.name || "Tisch")}</h3><span class="pill ${s.length >= t.seats ? "ok" : ""}">${s.length} / ${t.seats}</span></div><div class="small muted" style="margin:4px 0 8px">${esc(t.shape)}${t.note ? " · " + esc(t.note) : ""}</div><div class="chips">${s.map(g => `<span class="chip">${esc(g.name)}</span>`).join("") || `<span class="small muted">Noch niemand – tippen, um Gäste zu setzen.</span>`}</div></div>`; }).join("") :
   `<div class="card empty">Noch keine Tische. Tippe auf +, um den ersten Tisch anzulegen.</div>`}
@@ -705,6 +777,7 @@ function tableSheet(t) {
   const free = S.guests.filter(g => g.rsvp !== "abgesagt" && (!g.tableId || !S.tables.find(x => x.id === g.tableId)));
   openSheet(t.name || "Tisch", `<div class="row between" style="margin-bottom:10px"><span class="muted">${esc(t.shape)} · ${slots.filter(Boolean).length} von ${t.seats} Plätzen</span>${canEdit() ? `<button class="btn sm" data-act="editTable" data-id="${t.id}">Bearbeiten</button>` : ""}</div>
   <div class="seatgrid">${slots.map((g, i) => g ? `<div class="seat full"><span>${i + 1}. ${esc(g.name)}</span>${canEdit() ? `<button class="btn ghost sm" data-act="unseat" data-id="${g.id}" data-t="${t.id}" title="Entfernen">✕</button>` : ""}</div>` : `<div class="seat"><span class="muted">${i + 1}. frei</span></div>`).join("")}</div>
+  ${canEdit() && slots.some(Boolean) ? `<button class="btn wa block" style="margin:12px 0" data-act="tableSend" data-id="${t.id}" ${toDate(W().date) ? "" : "disabled"}>➤ Save-the-Date an diesen Tisch senden</button>${toDate(W().date) ? "" : `<p class="small muted">Tragt zuerst euer Hochzeitsdatum ein.</p>`}` : ""}
   ${canEdit() ? `<div class="sec">Gast setzen</div>${free.length ? `<div class="field"><label>Gast</label><select id="seatGuest">${free.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select></div><button class="btn primary block" data-act="seatGuest" data-t="${t.id}">Auf den nächsten freien Platz setzen</button>` : `<p class="note">Alle Gäste mit Zusage oder offener Antwort haben schon einen Platz.</p>`}` : ""}`);
 }
 function tableForm(t, isNew) {
@@ -732,7 +805,7 @@ function taskForm(t, isNew) {
 function viewMore() {
   const b = budgetSummary();
   const it = (k, icon, t, s) => `<div class="item" data-act="page" data-k="${k}"><div class="avatar">${icon}</div><div class="grow"><div class="t">${t}</div><div class="small muted">${s}</div></div>›</div>`;
-  return `${header("Mehr")}<div class="list">
+  return `${header("Mehr")}${PAYPAL_CLIENT_ID ? (isPremium() ? `<div class="card small" style="margin-bottom:12px">✅ Ja-Wort Premium ist aktiv</div>` : `<div class="list" style="margin-bottom:12px"><div class="item" data-act="premium"><div class="avatar">✨</div><div class="grow t">Ja-Wort Premium freischalten</div>›</div></div>`) : ""}<div class="list">
   ${it("std", "💌", "Save-the-Date & Antworten", `${S.guests.filter(g => g.invitedAt).length} von ${S.guests.length} verschickt`)}
   ${it("budget", "💶", "Budget", b.total ? eur(b.left) + " noch frei" : eur(b.used) + " verplant")}
   ${it("dienstleister", "📸", "Dienstleister", `${b.booked.length} gebucht`)}
@@ -825,22 +898,23 @@ function cardEditor() {
     { title: "Text", fields: [{ k: "cardTitle", label: "Überschrift" }, { k: "cardText", label: "Text", type: "textarea" }, { k: "rsvpUntil", label: "Antwort bis", type: "date" }], note: "Datum und Ort kommen aus euren Hochzeitsdaten. Änderungen gelten auch für bereits verschickte Karten." }];
   openSheet("Karte gestalten", `${formHTML(groups, w)}
   <div class="sec">Eigenes Kartenbild</div><div class="card"><p class="small muted" style="margin-top:0">Eure Karte schon gestaltet, z. B. in Canva? Ladet sie als Bild hoch (Hochformat, z. B. 1080 × 1920). Name, Datum und Ort sollten dann auf eurem Bild stehen.</p>
-  <label class="btn block" style="cursor:pointer">🖼️ ${hasCardImage(w) ? "Anderes Bild wählen" : "Eigene Karte hochladen"}<input type="file" accept="image/*" id="cardFile" hidden></label>
+  ${isPremium() ? `<label class="btn block" style="cursor:pointer">🖼️ ${hasCardImage(w) ? "Anderes Bild wählen" : "Eigene Karte hochladen"}<input type="file" accept="image/*" id="cardFile" hidden></label>` : `<button class="btn block" data-act="premium">🖼️ Eigene Karte hochladen (Premium)</button>`}
   ${hasCardImage(w) ? `<button class="btn danger block" data-act="removeCardImage">Eigenes Bild entfernen</button>` : ""}<div id="uploadState" class="small muted"></div></div>`,
   { onSave: async () => { const v = readFields(groups.flatMap(g => g.fields)); await saveCard(v); closeSheet(); } });
-  $("#cardFile").addEventListener("change", async e => {
+  $("#cardFile")?.addEventListener("change", async e => {
     const file = e.target.files[0]; if (!file) return;
     $("#uploadState").textContent = "Bild wird hochgeladen …";
     try { await uploadCardImage(file); closeSheet(); toast("Eure Karte ist hochgeladen ✨"); } catch (err) { $("#uploadState").textContent = "Hochladen fehlgeschlagen: " + friendly(err); }
   });
 }
-let bulk = null;
+let bulk = null, bulkOnly = null, bulkTitle = "Allen Gästen senden";
+const bulkPool = () => bulkOnly ? S.guests.filter(g => bulkOnly.has(g.id)) : S.guests;
 function bulkSheet() {
   if (!bulk) {
     const inc = $("#bulkInc")?.checked || false;
-    const cand = S.guests.filter(g => waNumber(g.phone) && (inc || !g.invitedAt));
-    const noPhone = S.guests.filter(g => !waNumber(g.phone) && (inc || !g.invitedAt));
-    openSheet("Allen Gästen senden", `<div class="field toggle"><label for="bulkInc">Auch an Gäste, die schon eine Karte haben</label><input type="checkbox" class="sw" id="bulkInc" ${inc ? "checked" : ""}></div>
+    const cand = bulkPool().filter(g => waNumber(g.phone) && (inc || !g.invitedAt));
+    const noPhone = bulkPool().filter(g => !waNumber(g.phone) && (inc || !g.invitedAt));
+    openSheet(bulkTitle, `<div class="field toggle"><label for="bulkInc">Auch an Gäste, die schon eine Karte haben</label><input type="checkbox" class="sw" id="bulkInc" ${inc ? "checked" : ""}></div>
     <p class="note">WhatsApp öffnet sich für jeden Gast mit fertigem Text und persönlichem Link. Ihr tippt nur auf Senden und kommt zurück – dann ist der nächste Gast dran. (WhatsApp erlaubt kein automatisches Senden an viele auf einmal.)</p>
     <div class="sec">${cand.length} Gäste mit Handynummer</div><div class="card"><div class="chips">${cand.map(g => `<span class="chip">${esc(g.name)}</span>`).join("") || `<span class="muted small">Keine</span>`}</div></div>
     ${noPhone.length ? `<div class="sec">Ohne Handynummer (${noPhone.length})</div><div class="card"><div class="chips">${noPhone.map(g => `<span class="chip">${esc(g.name)}</span>`).join("")}</div><p class="small muted">Nummer im Reiter Gäste eintragen oder einzeln über „Teilen“ einladen.</p></div>` : ""}
@@ -849,7 +923,7 @@ function bulkSheet() {
     return;
   }
   const next = bulk.queue.find(g => !bulk.done.has(g.id));
-  openSheet("Allen Gästen senden", `<div class="card"><div class="bar"><i style="width:${bulk.done.size / bulk.queue.length * 100}%;background:var(--wa)"></i></div><b>${bulk.done.size} von ${bulk.queue.length} verschickt</b></div>
+  openSheet(bulkTitle, `<div class="card"><div class="bar"><i style="width:${bulk.done.size / bulk.queue.length * 100}%;background:var(--wa)"></i></div><b>${bulk.done.size} von ${bulk.queue.length} verschickt</b></div>
   ${next ? `<button class="btn wa block" data-act="bulkNext">➤ Weiter an ${esc(next.name || "Gast")}</button><button class="btn ghost block" data-act="bulkSkip">Diesen Gast überspringen</button>` : `<div class="card center"><b style="color:var(--ok)">✓ Alle Karten sind unterwegs!</b></div><button class="btn block" data-act="closeSheet">Fertig</button>`}`);
 }
 
@@ -867,7 +941,7 @@ function viewTeam() {
   <div class="sec">Ich</div><div class="card"><div class="field"><label for="myNameIn">Dein Name im Team</label><input id="myNameIn" value="${esc(myName())}"></div><button class="btn sm" data-act="saveMyName">Speichern</button><p class="small muted">Angemeldet als ${esc(S.user.email || S.user.displayName || "")}</p>${S.user.providerData[0]?.providerId === "password" ? `<button class="btn sm" data-act="pwReset">Passwort ändern</button>` : ""}</div>
   ${S.weddings.length > 1 ? `<div class="sec">Hochzeit wechseln</div><div class="list">${S.weddings.map(x => `<div class="item" data-act="switchWedding" data-id="${x.id}"><div class="grow">${esc(coupleTitle(x))}</div>${x.id === w.id ? "✓" : ""}</div>`).join("")}</div>` : ""}
   <div class="list" style="margin-top:14px"><div class="item" data-act="joinSheet"><div class="grow">✉️ Mit Einladungscode beitreten</div></div><div class="item" data-act="createWedding"><div class="grow">➕ Weitere Hochzeit anlegen</div></div>${w.ownerId !== uid ? `<div class="item" data-act="leave" style="color:var(--warn)"><div class="grow">Diese Hochzeit verlassen</div></div>` : ""}</div>
-  <div class="sec">Konto</div><div class="list"><a class="item" href="datenschutz.html" style="text-decoration:none;color:inherit"><div class="grow">Datenschutz</div>›</a><a class="item" href="hilfe.html" style="text-decoration:none;color:inherit"><div class="grow">Hilfe & Kontakt</div>›</a><div class="item" data-act="logout"><div class="grow">Abmelden</div></div><div class="item" data-act="deleteAccount" style="color:var(--warn)"><div class="grow">Konto löschen</div></div></div>
+  <div class="sec">Konto</div><div class="list"><a class="item" href="datenschutz.html" style="text-decoration:none;color:inherit"><div class="grow">Datenschutz</div>›</a><a class="item" href="hilfe.html" style="text-decoration:none;color:inherit"><div class="grow">Hilfe & Kontakt</div>›</a><a class="item" href="agb.html" style="text-decoration:none;color:inherit"><div class="grow">AGB & Widerruf</div>›</a><a class="item" href="impressum.html" style="text-decoration:none;color:inherit"><div class="grow">Impressum</div>›</a><div class="item" data-act="logout"><div class="grow">Abmelden</div></div><div class="item" data-act="deleteAccount" style="color:var(--warn)"><div class="grow">Konto löschen</div></div></div>
   <p class="note">Eure Daten liegen in Google Firebase (Rechenzentrum Frankfurt, EU). Beim Löschen des Kontos werden deine Daten entfernt; eigene Hochzeiten gehen an deine Partnerin bzw. deinen Partner über – ohne Partner/in werden sie komplett gelöscht.</p>`;
 }
 async function inviteSheet(r) {
@@ -929,13 +1003,14 @@ const A = {
   joinSheet: () => joinSheet(),
   joinCode: async () => { const v = $("#joinCode")?.value; try { const r = await join(v); closeSheet(); toast(`Willkommen im Team – als ${inviteLabel(r)} 🎉`); render(); } catch (e) { toast(e.code ? friendly(e) : e.message); } },
   editWedding: () => canEdit() && weddingForm(),
-  invite: d => inviteSheet(d.k),
+  invite: d => { if (d.k === "trauzeuge" && needPremium("trauzeugen")) return; inviteSheet(d.k); },
+  premium: () => paywall(null),
   shareInvite: () => shareText(window.__inviteText || ""),
   guestFilter: d => { S.guestFilter = d.k; render(); },
-  addGuest: () => guestForm(newGuest(), true),
+  addGuest: () => { if (S.guests.length >= FREE_GUESTS && needPremium("guests")) return; guestForm(newGuest(), true); },
   editGuest: d => guestForm({ ...byId("guests", d.id) }, false),
-  exportCSV: () => exportCSV(),
-  addTable: () => tableForm({ id: uuid(), name: `Tisch ${S.tables.length + 1}`, seats: 8, shape: "rund", note: "", posX: -1, posY: -1, createdAt: Timestamp.now() }, true),
+  exportCSV: () => { if (needPremium("export")) return; exportCSV(); },
+  addTable: () => (S.tables.length >= FREE_TABLES && needPremium("tables")) ? null : tableForm({ id: uuid(), name: `Tisch ${S.tables.length + 1}`, seats: 8, shape: "rund", note: "", posX: -1, posY: -1, createdAt: Timestamp.now() }, true),
   openTable: d => tableSheet(byId("tables", d.id)),
   editTable: d => tableForm({ ...byId("tables", d.id) }, false),
   seatGuest: async d => { const t = byId("tables", d.t), gid = $("#seatGuest")?.value; if (!gid) return; const slots = seatSlots(t); let i = slots.indexOf(null); if (i < 0) i = slots.length; await seatGuest(gid, t, i); setTimeout(() => tableSheet(byId("tables", d.t)), 250); },
@@ -956,8 +1031,9 @@ const A = {
   editCard: () => cardEditor(),
   removeCardImage: async () => { if (!confirm("Eigenes Kartenbild entfernen?")) return; await removeCardImage(); closeSheet(); },
   sendCard: (d, e) => { e.stopPropagation(); sendCard(byId("guests", d.id)); },
-  bulkSend: () => { bulk = null; bulkSheet(); },
-  bulkStart: () => { const inc = $("#bulkInc")?.checked; bulk = { queue: S.guests.filter(g => waNumber(g.phone) && (inc || !g.invitedAt)).map(g => ({ ...g })), done: new Set() }; A.bulkNext(); },
+  bulkSend: () => { if (needPremium("bulkSend")) return; bulk = null; bulkOnly = null; bulkTitle = "Allen Gästen senden"; bulkSheet(); },
+  tableSend: d => { const t = byId("tables", d.id); bulk = null; bulkOnly = new Set(seatSlots(t).filter(Boolean).map(g => g.id)); bulkTitle = `An ${t.name || "Tisch"} senden`; bulkSheet(); },
+  bulkStart: () => { const inc = $("#bulkInc")?.checked; bulk = { queue: bulkPool().filter(g => waNumber(g.phone) && (inc || !g.invitedAt)).map(g => ({ ...g })), done: new Set() }; A.bulkNext(); },
   bulkNext: () => { const g = bulk.queue.find(x => !bulk.done.has(x.id)); if (!g) return bulkSheet(); const link = prepareCard(g); window.open(waLink(g.phone, cardMessage(g, link)), "_blank"); bulk.done.add(g.id); bulkSheet(); },
   bulkSkip: () => { const g = bulk.queue.find(x => !bulk.done.has(x.id)); if (g) bulk.done.add(g.id); bulkSheet(); },
   pwReset: async () => { try { await sendPasswordResetEmail(auth, S.user.email); toast("Wir haben dir eine E-Mail zum Ändern des Passworts geschickt."); } catch (e) { report(e); } },
