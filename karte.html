@@ -37,53 +37,63 @@ textarea{min-height:80px;resize:vertical}
 .ok{font-size:44px;text-align:center}
 .foot{text-align:center;font-size:12px;color:#a8949b;margin-top:22px}
 .foot a{color:#a8949b}
-.hide{display:none}
+.hide{display:none!important}
 .photo{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 14px 44px rgba(60,20,35,.16)}
 .hello2{text-align:center;color:#6e5a62;margin:0 0 12px}
+.promo{background:linear-gradient(135deg,#933356,#6b1f3f);color:#fdf0f3;border-radius:22px;padding:20px;margin-top:18px;text-align:center}
+.promo b{display:block;font-family:Georgia,serif;font-style:italic;font-weight:normal;font-size:22px;margin-bottom:6px}
+.promo p{margin:0 0 14px;font-size:15px;opacity:.92}
+.promo a{display:inline-block;background:#fdf0f3;color:#6b1f3f;text-decoration:none;font-weight:700;padding:11px 20px;border-radius:999px}
 </style></head>
 <body>
 <div class="wrap">
-  <div id="loading" class="msg">Karte wird geladen …</div>
-  <div id="error" class="msg hide"></div>
+<div id="loading" class="msg">Karte wird geladen …</div>
+<div id="error" class="msg hide"></div>
 
-  <p id="hello2" class="hello2 hide"></p>
-  <img id="photo" class="photo hide" alt="Save the Date">
-  <div id="card" class="card klassisch hide">
-    <div class="hello" id="hello"></div>
-    <div class="title" id="title"></div>
-    <div class="couple" id="couple"></div>
-    <div class="line"></div>
-    <div class="date" id="date"></div>
-    <div class="place" id="place"></div>
-    <div class="text" id="text"></div>
-    <div class="until" id="until"></div>
-  </div>
+<p id="hello2" class="hello2 hide"></p>
+<img id="photo" class="photo hide" alt="Save the Date">
+<div id="card" class="card klassisch hide">
+<div class="hello" id="hello"></div>
+<div class="title" id="title"></div>
+<div class="couple" id="couple"></div>
+<div class="line"></div>
+<div class="date" id="date"></div>
+<div class="place" id="place"></div>
+<div class="text" id="text"></div>
+<div class="until" id="until"></div>
+</div>
 
-  <div id="form" class="box hide">
-    <h2>Bist du dabei?</h2>
-    <div class="row">
-      <button class="opt" data-r="zugesagt">Ich komme 🥂</button>
-      <button class="opt" data-r="abgesagt">Leider nicht</button>
-    </div>
-    <div id="more" class="hide">
-      <label>Was möchtest du essen?</label>
-      <div class="chips" id="menus"></div>
-      <label for="allergies">Allergien oder Unverträglichkeiten</label>
-      <input id="allergies" maxlength="300" placeholder="z. B. Nüsse, Laktose">
-    </div>
-    <label for="message">Nachricht ans Brautpaar (optional)</label>
-    <textarea id="message" maxlength="500"></textarea>
-    <button class="send" id="send" disabled>Antwort senden</button>
-  </div>
+<div id="form" class="box hide">
+<h2>Bist du dabei?</h2>
+<div class="row">
+<button class="opt" data-r="zugesagt">Ich komme 🥂</button>
+<button class="opt" data-r="abgesagt">Leider nicht</button>
+</div>
+<div id="more" class="hide">
+<label>Was möchtest du essen?</label>
+<div class="chips" id="menus"></div>
+<label for="allergies">Allergien oder Unverträglichkeiten</label>
+<input id="allergies" maxlength="300" placeholder="z. B. Nüsse, Laktose">
+</div>
+<label for="message">Nachricht ans Brautpaar (optional)</label>
+<textarea id="message" maxlength="500"></textarea>
+<button class="send" id="send" disabled>Antwort senden</button>
+</div>
 
-  <div id="done" class="box hide">
-    <div class="ok">💌</div>
-    <h2 id="doneTitle">Danke!</h2>
-    <p class="msg" id="doneText"></p>
-    <p class="msg"><a href="#" id="change" style="color:#6b1f3f">Antwort ändern</a></p>
-  </div>
+<div id="done" class="box hide">
+<div class="ok">💌</div>
+<h2 id="doneTitle">Danke!</h2>
+<p class="msg" id="doneText"></p>
+<p class="msg"><a href="#" id="change" style="color:#6b1f3f">Antwort ändern</a></p>
+</div>
 
-  <div class="foot">Erstellt mit Ja-Wort – Hochzeitsplaner · <a href="hochzeitsplaner-datenschutz.html">Datenschutz</a></div>
+<div id="promo" class="promo hide">
+<b>Ihr heiratet bald selbst? 💍</b>
+<p id="promoText">Diese Karte wurde mit Ja-Wort verschickt. Plant Gästeliste, Zusagen, Tischplan und eure eigenen Save-the-Dates – kostenlos.</p>
+<a href="https://ja-wort-hochzeitsplaner.web.app/?ref=karte" target="_blank" rel="noopener">Ja-Wort kostenlos ausprobieren</a>
+</div>
+
+<div class="foot">Erstellt mit <a href="https://ja-wort-hochzeitsplaner.web.app/?ref=karte-fuss" target="_blank" rel="noopener">Ja-Wort – Hochzeitsplaner</a> · <a href="hochzeitsplaner-datenschutz.html">Datenschutz</a></div>
 </div>
 <script>
 var KEY = 'AIzaSyCPar7YluKTiTkBtsdyOhzGRS5ula8QOsU';
@@ -145,6 +155,8 @@ function render(f) {
   var until = fmt(val(f, 'rsvpUntil'));
   $('until').textContent = until ? 'Bitte antworte bis ' + until : '';
   document.title = (val(f, 'title') || 'Save the Date') + ' – ' + val(f, 'couple');
+  var couple = val(f, 'couple');
+  if (couple) $('promoText').textContent = couple + ' planen ihre Hochzeit mit Ja-Wort. Gästeliste, Zusagen, Tischplan und eigene Save-the-Dates – für euch kostenlos.';
   show('loading', false); if (!useImg) show('card', true);
 
   state.response = val(f, 'response');
@@ -163,7 +175,7 @@ function sync() {
 }
 
 function thanks() {
-  show('form', false); show('done', true);
+  show('form', false); show('done', true); show('promo', true);
   if (state.response === 'zugesagt') {
     $('doneTitle').textContent = 'Wie schön, dass du kommst!';
     $('doneText').textContent = 'Deine Antwort ist beim Brautpaar angekommen' + (state.menu ? ' (Essen: ' + state.menu + ').' : '.');
@@ -182,7 +194,7 @@ MENUS.forEach(function (m) {
 document.querySelectorAll('.opt').forEach(function (b) {
   b.onclick = function () { state.response = b.dataset.r; sync(); };
 });
-$('change').onclick = function (e) { e.preventDefault(); show('done', false); show('form', true); sync(); };
+$('change').onclick = function (e) { e.preventDefault(); show('done', false); show('promo', false); show('form', true); sync(); };
 
 $('send').onclick = function () {
   $('send').disabled = true; $('send').textContent = 'Wird gesendet …';
