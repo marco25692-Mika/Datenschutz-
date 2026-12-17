@@ -121,6 +121,139 @@ nav.tabs svg{width:24px;height:24px}
 <div id="toast"></div>
 
 <script type="module">
+// Ja-Wort – englische Oberfläche (wird zur Laufzeit auf den Text angewendet)
+const EN = {
+"AGB":"Terms","AGB & Widerruf":"Terms & cancellation","Abbrechen":"Cancel","Abendessen":"Dinner","Abgebrochen.":"Cancelled.","Abgesagt":"Declined","abgesagt":"declined",
+"Ablaufplan mit allen Dienstleistern abstimmen":"Agree the schedule with all vendors","Abmelden":"Sign out","Adresse":"Address","Alle":"All",
+"Allergien / Unverträglichkeiten":"Allergies / intolerances","Allergien":"Allergies","Als Tabelle exportieren":"Export as spreadsheet","Angebot erhalten":"Quote received",
+"Angezahlt (€)":"Deposit paid (€)","Ankunft der Gäste":"Guests arrive","Anpinnen":"Pin","Anprobe Kleid & Anzug":"Dress & suit fitting","Ansprechpartner/in":"Contact person",
+"Antwort bis":"Reply by","Anzahlung (€)":"Deposit (€)","Anzug":"Suit","Anzug aussuchen":"Choose the suit","App fürs iPhone":"iPhone app","Auch als App für iPhone:":"Also available for iPhone:",
+"Auf den nächsten freien Platz setzen":"Seat at the next free place","Aufgabe":"Task","Aufgabe hinzufügen":"Add task","Aufgaben":"Tasks","Beantwortet":"Answered","Bearbeiten":"Edit",
+"Bei PayPal ist ein Fehler aufgetreten. Bitte versuch es noch einmal.":"Something went wrong at PayPal. Please try again.","Beiden":"Both","Beitreten":"Join","Bereich":"Category",
+"Bezeichnung":"Description","Bild wird hochgeladen …":"Uploading image …","Bitte bestätige die Anmeldung noch einmal …":"Please confirm your sign-in again …",
+"Bitte gib dein Passwort ein.":"Please enter your password.","Bitte gib deinen Namen ein.":"Please enter your name.","Bitte gib den 8-stelligen Code ein.":"Please enter the 8-character code.",
+"Bitte gib eine gültige E-Mail-Adresse ein.":"Please enter a valid email address.","Bitte gib zuerst deine E-Mail-Adresse ein.":"Please enter your email address first.",
+"Bitte zuerst das Häkchen bei AGB & Widerruf setzen.":"Please tick the box for terms & cancellation first.","Blumen & Deko":"Flowers & decor","Brautkleid":"Wedding dress",
+"Brautkleid & Accessoires":"Wedding dress & accessories","Brautkleid aussuchen":"Choose the wedding dress","Brautpaar":"Couple","Budget":"Budget","Budget gemeinsam festlegen":"Agree on a budget together",
+"Budgetposten":"Budget item","Catering":"Catering","Catering festlegen (falls nicht über Location)":"Choose catering (if not via the venue)","DJ / Band":"DJ / band","DJ oder Band buchen":"Book a DJ or band",
+"Dafür fehlt dir die Berechtigung – oder der Code ist nicht mehr gültig.":"You don't have permission for this – or the code is no longer valid.",
+"Danke! Ja-Wort Premium ist freigeschaltet 💍":"Thank you! Ja-Wort Premium is unlocked 💍","Dankeskarten verschicken":"Send thank-you cards",
+"Das Anmeldefenster wurde blockiert. Bitte Pop-ups erlauben.":"The sign-in window was blocked. Please allow pop-ups.","Das Passwort ist zu kurz – bitte mindestens 6 Zeichen.":"The password is too short – please use at least 6 characters.",
+"Datenschutz":"Privacy","Datum":"Date","Datum und Ort kommen aus euren Hochzeitsdaten. Änderungen gelten auch für bereits verschickte Karten.":"Date and venue come from your wedding details. Changes also apply to cards already sent.",
+"Dein Konto wurde gelöscht.":"Your account has been deleted.","Dein Name im Team":"Your name in the team","Deine Partnerin bzw. dein Partner plant mit gleichen Rechten.":"Your partner plans with equal rights.",
+"Deko-Aufbau organisieren":"Organise decor set-up","Design":"Design","Details":"Details","Die Raumansicht mit verschiebbaren Tischen gibt es in der iPhone-App.":"The room view with movable tables is available in the iPhone app.",
+"Die Zahlung wurde nicht abgeschlossen.":"The payment was not completed.","Dienstleister":"Vendors","Dienstleister bezahlen":"Pay the vendors","Dienstleister hinzufügen":"Add vendor",
+"Diese Anmeldung ist im Browser noch nicht freigeschaltet.":"This sign-in method isn't enabled in the browser yet.","Diese Einladung ist abgelaufen. Bitte lass dir eine neue schicken.":"This invitation has expired. Please ask for a new one.",
+"Diesen Einladungscode gibt es nicht. Prüfe bitte die Schreibweise.":"This invitation code doesn't exist. Please check the spelling.","E-Mail":"Email","E-Mail oder Passwort stimmt nicht.":"Email or password is incorrect.",
+"Eheringe":"Wedding rings","Eheringe aussuchen":"Choose the wedding rings","Eigenes Kartenbild":"Your own card image","Einladung / Haushalt":"Invitation / household","Einladungen gestalten und verschicken":"Design and send the invitations",
+"Einmal kaufen – kein Abo. Gilt für eure ganze Hochzeit: für euch beide und eure Trauzeugen, auf iPhone, Android und im Browser.":"Buy once – no subscription. Valid for your whole wedding: for both of you and your best man / maid of honour, on iPhone, Android and in the browser.",
+"Einmalig 9,99 € – kein Abo":"One-time €9.99 – no subscription","Entfernen":"Remove","Erledigt":"Done","Erneut":"Again","Eröffnungstanz":"First dance","Essen":"Meal","Essen & Getränke":"Food & drinks",
+"Euer persönlicher Code – nur wer ihn bekommt, kommt in eure Planung.":"Your personal code – only people who get it can join your planning.","Eure Hochzeit":"Your wedding",
+"Eure Hochzeit gemeinsam planen – Gäste, Tischplan, Budget, Dienstleister, Checkliste und Save-the-Date.":"Plan your wedding together – guests, seating plan, budget, vendors, checklist and save-the-dates.",
+"Eure Hochzeit ist angelegt 💍":"Your wedding has been created 💍","Eure Karte ist hochgeladen ✨":"Your card has been uploaded ✨",
+"Eure Karte schon gestaltet, z. B. in Canva? Ladet sie als Bild hoch (Hochformat, z. B. 1080 × 1920). Name, Datum und Ort sollten dann auf eurem Bild stehen.":"Already designed your card, e.g. in Canva? Upload it as an image (portrait, e.g. 1080 × 1920). Names, date and venue should then be on your image.",
+"Familie":"Family","Familie & Freunde (nur lesen)":"Family & friends (read only)","Fertig":"Done","Finale Gästezahl an Location/Catering":"Final guest count to venue/catering","First Look & Paarfotos":"First look & couple photos",
+"Fisch":"Fish","Fleisch":"Meat","Flitterwochen":"Honeymoon","Flitterwochen planen":"Plan the honeymoon","Floristik & Deko":"Florist & decor","Floristik & Deko anfragen":"Request florist & decor quotes","Form":"Shape",
+"Fotograf/in":"Photographer","Fotograf/in buchen":"Book a photographer","Fotos & Video":"Photo & video","Freunde":"Friends","Fällig am":"Due on","Gast":"Guest","Gast hinzufügen":"Add guest","Gast setzen":"Seat guest",
+"Gast von":"Guest of","Gastgeschenke besorgen":"Get guest favours","Gebucht – steht jetzt im Budget ✓":"Booked – now included in the budget ✓","Geliehene Deko zurückgeben":"Return borrowed decor","Geplant (€)":"Planned (€)",
+"Gesamtbudget (€)":"Total budget (€)","Geschenke & Karten einsammeln":"Collect gifts & cards","Gesendet wird per WhatsApp an die Handynummer des Gasts. Gäste ohne Nummer ladet ihr über „Teilen“ ein.":"Cards are sent via WhatsApp to the guest's mobile number. Invite guests without a number via “Share”.",
+"Gespeichert":"Saved","Getting Ready – Haare & Make-up":"Getting ready – hair & make-up","Gib den Einladungscode ein, den du bekommen hast.":"Enter the invitation code you received.","Grobe Gästezahl überlegen":"Estimate the number of guests",
+"Gruppe":"Group","Gruppenfotos":"Group photos","Gäste":"Guests","Gäste suchen":"Search guests","Haare & Make-up":"Hair & make-up","Haare & Make-up Probetermin":"Hair & make-up trial","Handynummer (für WhatsApp)":"Mobile number (for WhatsApp)",
+"Hilfe":"Help","Hilfe & Kontakt":"Help & contact","Hochladen fehlgeschlagen:":"Upload failed:","Hochstuhl":"High chair","Hochstühle & Sitzerhöhungen bei der Location bestellen":"Order high chairs & booster seats from the venue","Hochzeit & Team":"Wedding & team",
+"Hochzeit, Team & Konto":"Wedding, team & account","Hochzeitstag":"Wedding day","Hochzeitstorte":"Wedding cake","Hochzeitstorte bestellen":"Order the wedding cake","Hochzeitswebseite / Gästeinfos anlegen":"Set up wedding website / guest info",
+"Hotelkontingent für Gäste reservieren":"Reserve hotel rooms for guests","Ich":"Me","Ich stimme den":"I agree to the","Idee":"Idea","Idee, Absprache, Link …":"Idea, agreement, link …","Impressum":"Legal notice","Ist ein Kind":"Is a child",
+"Ja-Wort Premium freischalten":"Unlock Ja-Wort Premium","Ja-Wort gibt es auch als":"Ja-Wort is also available as",
+"Jeder Gast bekommt einen persönlichen Link. Die Karte öffnet sich ohne App im Browser – mit Zusage, Absage und Essenswahl. Antworten landen automatisch in eurer Gästeliste.":"Every guest gets a personal link. The card opens in the browser without an app – with yes/no reply and meal choice. Replies land automatically in your guest list.",
+"Junggesell(inn)enabschied planen":"Plan the stag/hen party","Kaffee & Hochzeitstorte":"Coffee & wedding cake","Karte gestalten":"Design card","Kategorie":"Category","Keine Gäste für diesen Filter.":"No guests for this filter.",
+"Keine Verbindung. Bitte prüfe dein Internet.":"No connection. Please check your internet.","Kind":"Child","Kinder":"Children","Kindermenü":"Kids' menu","Kirche / freie Trauung klären":"Arrange church / civil celebrant",
+"Klassisch":"Classic","klassisch":"classic","Kleid / Anzug reinigen lassen":"Have dress / suit cleaned","Kleidung & Styling":"Attire & styling","Kollegen":"Colleagues","Komplett bezahlt":"Fully paid","Kontakt":"Contact","Konto":"Account",
+"Konto löschen":"Delete account","Kosten":"Costs","Letzte Woche":"Last week","Location":"Venue","Location & Miete":"Venue & rental","Location besichtigen und buchen":"Visit and book the venue","Löschen":"Delete","Mehr":"More",
+"Menü und Getränke final festlegen":"Finalise menu and drinks","Mit Code beitreten":"Join with code","Mit Google anmelden":"Sign in with Google","Mit Premium unbegrenzt – einmalig 9,99 € ›":"Unlimited with Premium – one-time €9.99 ›",
+"Mit dieser E-Mail gibt es schon ein Konto. Bitte melde dich an.":"An account with this email already exists. Please sign in.","Mitternachtssnack":"Midnight snack","Modern":"Modern","modern":"modern","Motto / Farben":"Theme / colours",
+"Musik":"Music","Musikwünsche an DJ/Band geben":"Send song requests to DJ/band","Nach der Hochzeit":"After the wedding","Nachbarn":"Neighbours","Name":"Name","Name / Firma":"Name / company","Name Partner/in 1":"Name partner 1",
+"Name Partner/in 2":"Name partner 2","Namensänderung (Ausweis, Bank, Versicherungen)":"Name change (ID, bank, insurance)","Neu hier? Konto mit E-Mail erstellen":"New here? Create an account with email","Noch kein Tisch":"No table yet",
+"Noch keine Dienstleister. Legt pro Bereich mehrere Angebote an, vergleicht sie und entscheidet euch für eines.":"No vendors yet. Add several quotes per category, compare them and choose one.",
+"Noch nichts angepinnt.":"Nothing pinned yet.","Noch niemand – tippen, um Gäste zu setzen.":"Nobody yet – tap to seat guests.","Noch ohne Platz":"Not seated yet","noch ohne Platz":"not seated yet","Normaler Stuhl":"Regular chair",
+"Notfallkoffer packen (Pflaster, Nähset, Taschentücher …)":"Pack an emergency kit (plasters, sewing kit, tissues …)","Notiz":"Note","Offen":"Pending","offen":"pending","Ort":"Venue","Papeterie":"Stationery",
+"Partner/in einladen":"Invite your partner","Party":"Party","Passwort ändern":"Change password","PayPal konnte nicht geladen werden. Bitte Seite neu laden oder Werbeblocker für diese Seite ausschalten.":"PayPal could not be loaded. Please reload the page or turn off your ad blocker for this site.",
+"Per WhatsApp schicken":"Send via WhatsApp","Pinnwand":"Notes board","Plant gemeinsam mit gleichen Rechten – jede/r mit eigenem Login.":"Plan together with equal rights – each with your own login.",
+"Plant ihr in der iPhone-App? Ladet eure Partnerin, euren Partner oder die Trauzeugen einfach mit einem Einladungscode ein – sie können hier im Browser mit Google oder E-Mail mitplanen.":"Planning in the iPhone app? Invite your partner or your best man / maid of honour with an invitation code – they can plan along here in the browser with Google or email.",
+"Plätze":"Seats","Posten hinzufügen":"Add item","Preis (€)":"Price (€)","Programmpunkt":"Programme item","Programmpunkt hinzufügen":"Add programme item","Reden & Spiele":"Speeches & games","Restzahlungen vorbereiten (Umschläge)":"Prepare final payments (envelopes)",
+"Ringe":"Rings","Ringe abholen":"Pick up the rings","Ringe mitnehmen!":"Bring the rings!","Ringe nicht vergessen!":"Don't forget the rings!","Romantisch":"Romantic","romantisch":"romantic","Rückmeldung":"RSVP",
+"Save-the-Date & Antworten":"Save-the-date & replies","Save-the-Date-Karten verschicken":"Send save-the-date cards","Schließen":"Close","Sektempfang & Gratulation":"Champagne reception & congratulations",
+"Sichere Zahlung über PayPal – auch mit Kredit- oder Debitkarte ohne PayPal-Konto. Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.":"Secure payment via PayPal – also by credit or debit card without a PayPal account. No VAT is charged (small business, § 19 UStG).",
+"Sitzplatz":"Seat","Sonstige":"Other","Sonstiges":"Other","Speichern":"Save","Spiele, Reden & Überraschungen koordinieren":"Coordinate games, speeches & surprises","Standesamt / Kirche":"Registry office / church",
+"Standesamt-Termin reservieren":"Book the registry office","Status":"Status","Stuhl mit Sitzerhöhung / Polster":"Chair with booster seat / cushion","Tage bis zum großen Tag":"days until the big day","Tagesablauf":"Day schedule",
+"Tatsächlich / gebucht (€)":"Actual / booked (€)","Team":"Team","Teilen / Kopieren":"Share / copy","Telefon":"Phone","Termin & Ort":"Date & venue","Text":"Text","Tisch":"Table","Tisch bearbeiten":"Edit table","Tisch hinzufügen":"Add table",
+"Tische":"Tables","Tischkarten, Menükarten, Kirchenhefte drucken":"Print place cards, menus, ceremony booklets","Tischplan":"Seating plan","Tischplan erstellen":"Create the seating plan","Torte":"Cake","Transport":"Transport",
+"Transport (Hochzeitsauto, Shuttle) buchen":"Book transport (wedding car, shuttle)","Trauredner/in":"Celebrant","Trauredner/in buchen":"Book a celebrant","Trauung":"Ceremony","Trauzeugen":"Best man & maid of honour",
+"Trauzeugen dürfen alles mitplanen, aber niemanden einladen oder entfernen.":"The best man / maid of honour can plan everything, but can't invite or remove anyone.","Trauzeugen einladen":"Invite best man / maid of honour","Trauzeugen fragen":"Ask your best man / maid of honour",
+"Trauzeuge/in":"Best man / maid of honour","Nur lesen":"Read only","Partner/in":"Partner","Uhrzeit":"Time","Uhrzeit Trauung":"Ceremony time","Unbegrenzt Gäste & Tische, Save-the-Date an alle, eigenes Kartenbild, Trauzeugen & Export.":"Unlimited guests & tables, save-the-date to everyone, your own card image, best man / maid of honour & export.",
+"Unterkunft":"Accommodation","Unterlagen fürs Standesamt besorgen (Geburtsurkunden etc.)":"Get documents for the registry office (birth certificates etc.)","Vegan":"Vegan","Vegetarisch":"Vegetarian","Verantwortlich":"Responsible",
+"Verschickt":"Sent","Videograf/in":"Videographer","Vor- und Nachname":"First and last name","Vorlage – Zeiten anpassen":"Template – adjust times","Was passiert?":"What happens?","Webseite":"Website","Wer kümmert sich?":"Who's in charge?",
+"WhatsApp":"WhatsApp","Widerrufsrecht":"right of withdrawal","Wir haben dir eine E-Mail zum Zurücksetzen geschickt.":"We've sent you an email to reset your password.","Wir haben dir eine E-Mail zum Ändern des Passworts geschickt.":"We've sent you an email to change your password.",
+"Wir heiraten! Wir würden uns riesig freuen, wenn du diesen Tag mit uns feierst.":"We're getting married! We'd love for you to celebrate this day with us.","Wunschdatum und Alternativen festlegen":"Choose your preferred date and alternatives",
+"Zahlung abgebrochen – es wurde nichts abgebucht.":"Payment cancelled – nothing was charged.","Zeitplan im Blick behalten":"Keep an eye on the schedule","Zeitraum":"Timeframe",
+"Zu dieser E-Mail gibt es schon ein Konto mit einer anderen Anmeldung. Bitte melde dich damit an.":"An account with a different sign-in method already exists for this email. Please sign in with it.",
+"Zu viele Versuche. Bitte warte kurz und versuch es noch einmal.":"Too many attempts. Please wait a moment and try again.","Zu- und Absagen nachhalten":"Follow up on replies","Zugesagt":"Attending","zugesagt":"attending",
+"angefragt":"requested","angezahlt / bezahlt":"deposit / paid","bezahlt":"paid","eckig":"rectangular","gebucht":"booked","geplant":"planned","im App Store":"on the App Store","lange Tafel":"long banquet table","noch frei":"left",
+"noch zu zahlen":"still to pay","oval":"oval","quadratisch":"square","rund":"round","verliere.":".","verworfen":"rejected","z. B. Familie Müller":"e.g. the Miller family","z. B. Tisch 1 oder Brautpaar":"e.g. Table 1 or Couple",
+"zu und verlange ausdrücklich, dass Premium sofort freigeschaltet wird. Mir ist bekannt, dass ich dadurch mein":"and expressly request that Premium is unlocked immediately. I understand that I thereby lose my",
+"Überschrift":"Heading","Übersicht":"Overview","‹ Mehr":"‹ More","➕ Weitere Hochzeit anlegen":"➕ Create another wedding","✉️ Mit E-Mail anmelden":"✉️ Sign in with email","✉️ Mit Einladungscode beitreten":"✉️ Join with invitation code",
+"Unbegrenzt Gäste":"Unlimited guests","Trauzeugen planen mit":"Best man / maid of honour plan along","Save-the-Date an alle Gäste per WhatsApp":"Save-the-date to all guests via WhatsApp","Gästeliste als Tabelle exportieren":"Export guest list as a spreadsheet",
+"Eigene Karte hochladen (Premium)":"Upload your own card (Premium)","Eigenes Bild als Save-the-Date-Karte":"Your own image as save-the-date card","Tischplan mit beliebig vielen Tischen":"Seating plan with as many tables as you like",
+"Save-the-Date an diesen Tisch senden":"Send save-the-date to this table","Allen Gästen senden":"Send to all guests","Unsere Hochzeit":"Our wedding","Partner/in 1":"Partner 1","Partner/in 2":"Partner 2",
+"Speichern fehlgeschlagen":"Saving failed","Etwas ist schiefgelaufen.":"Something went wrong.","Passwort":"Password","Anmelden":"Sign in","Registrieren":"Register","Konto erstellen":"Create account","Passwort vergessen?":"Forgot password?",
+"Dein Name":"Your name","Hochzeit anlegen":"Create wedding","Noch keine Gäste":"No guests yet","Noch keine Tische":"No tables yet","Noch keine Aufgaben":"No tasks yet","Noch keine Notizen":"No notes yet","Erledigt ✓":"Done ✓",
+"Antworten":"Replies","Noch nicht verschickt":"Not sent yet","Senden":"Send","Teilen":"Share","Kopieren":"Copy","Link kopiert":"Link copied","Kopiert":"Copied","Sprache":"Language","Mitglieder":"Members","Rolle":"Role",
+"Gästeliste":"Guest list","Checkliste":"Checklist","Als Nächstes":"Up next","Alles erledigt!":"All done!","Tisch löschen":"Delete table","Gast löschen":"Delete guest","Hochzeit verlassen":"Leave wedding",
+"Ja-Wort Premium ist aktiv":"Ja-Wort Premium is active","✅ Ja-Wort Premium ist aktiv":"✅ Ja-Wort Premium is active","Premium kann das Brautpaar freischalten – danach habt ihr es alle.":"The couple can unlock Premium – then all of you have it.",
+"PayPal wird geladen …":"Loading PayPal …","Allergien:":"Allergies:","Notiz:":"Note:","Tag":"day","Tage":"days","Heute ist euer Hochzeitstag":"Today is your wedding day","Ihr seid verheiratet!":"You're married!",
+"Namen, Datum und Ort eintragen":"Enter names, date and venue","✏️ Namen, Datum und Ort eintragen":"✏️ Enter names, date and venue","Datum noch offen":"Date not set yet","Rund":"Round"
+};
+const EN_PAT = [
+  [/^(\d+) von (\d+) zugesagt$/, "$1 of $2 attending"], [/^von (\d+) zugesagt$/, "of $1 attending"], [/^von (\d+) erledigt$/, "of $1 done"], [/^(\d+) von (\d+) erledigt$/, "$1 of $2 done"],
+  [/^(\d+) von (\d+) verschickt$/, "$1 of $2 sent"], [/^(\d+) Gäste$/, "$1 guests"], [/^(\d+) Notizen$/, "$1 notes"], [/^(\d+) Programmpunkte$/, "$1 programme items"], [/^(\d+) gebucht$/, "$1 booked"],
+  [/^(\d+) Angebote in Prüfung$/, "$1 quotes under review"], [/^(\d+)\. frei$/, "$1. free"], [/^Gesamt: (.+)$/, "Total: $1"], [/^(.+) noch frei$/, "$1 left"],
+  [/^(.+) von (.+) verplant · (.+) bezahlt$/, "$1 of $2 allocated · $3 paid"], [/^Angemeldet als (.+)$/, "Signed in as $1"], [/^Antwort über die Karte am (.+)$/, "Replied via card on $1"],
+  [/^verschickt (.+)$/, "sent $1"], [/^„(.+)“ ist Teil von Premium\.$/, (m, a) => `“${tr(a)}” is part of Premium.`], [/^Mehr als (\d+) Gäste$/, "More than $1 guests"], [/^Mehr als (\d+) Tische$/, "More than $1 tables"],
+  [/^An alle Gäste senden$/, "Send to all guests"], [/^➤ Allen Gästen senden \((\d+) offen\)$/, "➤ Send to all guests ($1 pending)"], [/^🔒 Ihr habt alle (\d+) Gratis-Plätze genutzt\.$/, "🔒 You've used all $1 free spots."],
+  [/^💡 Noch (\d+) von (\d+) Gratis-Gästen frei\.$/, "💡 $1 of $2 free guest spots left."], [/^✨ Gratis-Version: (\d+) Tische zum Ausprobieren – Gäste setzen, verschieben und Save-the-Date an den Tisch senden\. Mehr Tische mit Premium\.$/, "✨ Free version: $1 tables to try – seat guests, move them and send save-the-dates to the table. More tables with Premium."],
+  [/^(\d+) \/ (\d+)$/, "$1 / $2"], [/^(.+) · (\d+) von (\d+) Plätzen$/, (m, a, b, c) => `${tr(a)} · ${b} of ${c} seats`], [/^Willkommen im Team – als (.+) 🎉$/, (m, a) => `Welcome to the team – as ${tr(a)} 🎉`],
+  [/^Premium freischalten · (.+)$/, "Unlock Premium · $1"], [/^geplant (.+)$/, (m, a) => "planned " + a.replace(/ · gebucht /, " · booked ").replace(/ · bezahlt /, " · paid ")],
+  [/^(\d+) Gäste · (.+)$/, (m, a, b) => `${a} guests · ${tr(b)}`],
+  [/^42 Gäste · Mit Handynummer könnt ihr die Save-the-Date-Karte direkt per WhatsApp schicken \(Mehr → Save-the-Date\)\.$/, "With a mobile number you can send the save-the-date card straight via WhatsApp (More → Save-the-date)."],
+  [/^Mit Handynummer könnt ihr die Save-the-Date-Karte direkt per WhatsApp schicken \(Mehr → Save-the-Date\)\.$/, "With a mobile number you can send the save-the-date card straight via WhatsApp (More → Save-the-date)."],
+  [/^14 Tage gültig · Der Link funktioniert auf dem iPhone \(App\) und im Browser auf jedem Handy oder PC\.$/, "Valid for 14 days · The link works in the iPhone app and in the browser on any phone or computer."]
+];
+function tr(t) {
+  if (t == null) return t;
+  const raw = String(t), s = raw.trim();
+  if (!s) return raw;
+  if (/ Uhr\b/.test(s)) return tr(raw.replace(/(\d{1,2}:\d{2}) Uhr/g, "$1"));
+  if (EN[s] != null) return raw.replace(s, EN[s]);
+  for (const [re, rep] of EN_PAT) if (re.test(s)) return raw.replace(s, s.replace(re, rep));
+  const m = s.match(/^([^A-Za-zÄÖÜäöüß„]+)(.+)$/); // Emoji / Symbol davor
+  if (m && EN[m[2]] != null) return raw.replace(s, m[1] + EN[m[2]]);
+  if (s.includes(" · ")) { const parts = s.split(" · "); const t2 = parts.map(p => { const q = p.match(/^(🪑 |Kind · )?(.+)$/); return (q[1] || "") + (EN[q[2]] ?? q[2]); }); const out = t2.join(" · "); if (out !== s) return raw.replace(s, out); }
+  return raw;
+}
+function trTree(root) {
+  if (!root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes = []; let n; while ((n = w.nextNode())) nodes.push(n);
+  for (const x of nodes) { const v = tr(x.nodeValue); if (v !== x.nodeValue) x.nodeValue = v; }
+  const els = root.querySelectorAll ? [...(root.matches && root.matches("[placeholder],[title],[aria-label]") ? [root] : []), ...root.querySelectorAll("[placeholder],[title],[aria-label]")] : [];
+  els.forEach(e => ["placeholder", "title", "aria-label"].forEach(a => { const v = e.getAttribute(a); if (v) { const t2 = tr(v); if (t2 !== v) e.setAttribute(a, t2); } }));
+}
+
+const LANG = (() => { try { const l = localStorage.getItem("lang"); if (l) return l; } catch {} return /^de/i.test(navigator.language || "de") ? "de" : "en"; })();
+const LOC = LANG === "en" ? "en-GB" : "de-DE";
+document.documentElement.lang = LANG;
+if (LANG === "en") {
+  const startI18n = () => { trTree(document.body); new MutationObserver(ms => { for (const m of ms) { if (m.type === "characterData") { const v = tr(m.target.nodeValue); if (v !== m.target.nodeValue) m.target.nodeValue = v; } else m.addedNodes.forEach(n => n.nodeType === 3 ? (n.nodeValue = tr(n.nodeValue)) : trTree(n)); } }).observe(document.body, { childList: true, subtree: true, characterData: true }); };
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", startI18n) : startI18n();
+}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, OAuthProvider, signOut, reauthenticateWithPopup, deleteUser, updateProfile, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, doc, onSnapshot, query, where, setDoc, updateDoc, deleteDoc, getDoc, getDocs, writeBatch, Timestamp, arrayUnion, arrayRemove, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -134,7 +267,7 @@ const app = initializeApp({
   appId: "1:304656573983:web:c95307dbf64e530076572a"
 });
 const auth = getAuth(app);
-auth.languageCode = "de";
+auth.languageCode = LANG;
 const db = getFirestore(app);
 
 // ---------------- Konstanten (wie in der iPhone-App) ----------------
@@ -159,18 +292,18 @@ const APP_URL = SITE + "/";
 const STORE_URL = "https://apps.apple.com/de/app/ja-wort-hochzeitsplaner/id6840119452";
 const CODE_ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const APPLE_WEB = false; // „Mit Apple anmelden“ im Browser, sobald in Firebase eingerichtet
-const DEFAULT_TEXT = "Wir heiraten! Wir würden uns riesig freuen, wenn du diesen Tag mit uns feierst.";
+const DEFAULT_TEXT = LANG === "en" ? "We're getting married! We'd love for you to celebrate this day with us." : "Wir heiraten! Wir würden uns riesig freuen, wenn du diesen Tag mit uns feierst.";
 
 // ---------------- Hilfen ----------------
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const blank = s => !String(s ?? "").trim();
-const eur = n => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: n % 1 ? 2 : 0 }).format(n || 0);
+const eur = n => new Intl.NumberFormat(LOC, { style: "currency", currency: "EUR", maximumFractionDigits: n % 1 ? 2 : 0 }).format(n || 0);
 const toDate = v => v && typeof v.toDate === "function" ? v.toDate() : (v instanceof Date ? v : null);
 const ts = d => d ? Timestamp.fromDate(d) : null;
-const dLong = d => d ? d.toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }) : "";
-const dShort = d => d ? d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
-const hhmm = d => d ? d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "";
+const dLong = d => d ? d.toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" }) : "";
+const dShort = d => d ? d.toLocaleDateString(LOC, { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
+const hhmm = d => d ? d.toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit" }) : "";
 const isoDay = d => d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` : "";
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).toUpperCase();
 const rnd = (alpha, n) => { const a = new Uint32Array(n); crypto.getRandomValues(a); return Array.from(a, x => alpha[x % alpha.length]).join(""); };
@@ -242,7 +375,7 @@ function loadPayPal() {
   if (window.paypal) return Promise.resolve(window.paypal);
   if (!ppSdk) ppSdk = new Promise((ok, fail) => {
     const sc = document.createElement("script");
-    sc.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(PAYPAL_CLIENT_ID)}&currency=EUR&intent=capture&locale=de_DE&components=buttons`;
+    sc.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(PAYPAL_CLIENT_ID)}&currency=EUR&intent=capture&locale=${LANG === "en" ? "en_GB" : "de_DE"}&components=buttons`;
     sc.onload = () => ok(window.paypal); sc.onerror = () => { ppSdk = null; fail(new Error("PayPal konnte nicht geladen werden")); };
     document.head.appendChild(sc);
   });
@@ -438,11 +571,12 @@ function cardFS(g, token, w = W()) {
 }
 function cardMessage(g, link) {
   const w = W(); const lines = [`${blank(w.cardTitle) ? "Save the Date" : w.cardTitle.trim()} 💍`];
-  const who = firstName(g.name) ? `Liebe/r ${firstName(g.name)}, ` : "";
+  const EN_ = LANG === "en";
+  const who = firstName(g.name) ? (EN_ ? `Dear ${firstName(g.name)}, ` : `Liebe/r ${firstName(g.name)}, `) : "";
   const d = toDate(w.date);
-  lines.push(d ? `${who}${coupleTitle(w)} heiraten am ${dLong(d)}!` : `${who}${coupleTitle(w)} heiraten!`);
+  lines.push(EN_ ? (d ? `${who}${coupleTitle(w)} are getting married on ${dLong(d)}!` : `${who}${coupleTitle(w)} are getting married!`) : (d ? `${who}${coupleTitle(w)} heiraten am ${dLong(d)}!` : `${who}${coupleTitle(w)} heiraten!`));
   const r = toDate(w.rsvpUntil);
-  lines.push(r ? `Hier ist deine persönliche Karte – bitte gib uns bis zum ${dLong(r)} Bescheid:` : "Hier ist deine persönliche Karte – bitte gib uns kurz Bescheid:");
+  lines.push(EN_ ? (r ? `Here is your personal card – please let us know by ${dLong(r)}:` : "Here is your personal card – please let us know:") : (r ? `Hier ist deine persönliche Karte – bitte gib uns bis zum ${dLong(r)} Bescheid:` : "Hier ist deine persönliche Karte – bitte gib uns kurz Bescheid:"));
   lines.push(link);
   return lines.join("\n");
 }
@@ -877,7 +1011,7 @@ function cardPreviewHTML(guestName) {
   const w = W();
   if (w.cardStyle === "bild" && hasCardImage(w)) return `<img class="stdimg" id="cardImg" alt="Eure Save-the-Date-Karte" src="${cardImg.version === w.cardImageVersion ? cardImg.src : ""}">`;
   const st = O.cardStyles.includes(w.cardStyle) ? w.cardStyle : "klassisch", d = toDate(w.date), r = toDate(w.rsvpUntil);
-  return `<div class="stdcard ${st}">${guestName ? `<div class="small" style="opacity:.75">Liebe/r ${esc(guestName)}</div>` : ""}<div class="tt">${esc(blank(w.cardTitle) ? "Save the Date" : w.cardTitle)}</div><div class="cp">${esc(coupleTitle(w))}</div><div style="width:60px;height:1px;background:#bf9959;margin:8px auto"></div><div class="dt">${d ? dLong(d) : "Datum folgt"}</div>${placeOf(w) ? `<div class="small" style="opacity:.8;margin-top:6px">${esc(placeOf(w))}</div>` : ""}${blank(w.cardText) ? "" : `<p class="small" style="opacity:.85">${esc(w.cardText)}</p>`}${r ? `<div class="tiny" style="opacity:.65">Bitte antworte bis ${dLong(r)}</div>` : ""}</div>`;
+  return `<div class="stdcard ${st}">${guestName ? `<div class="small" style="opacity:.75">${LANG === "en" ? "Dear" : "Liebe/r"} ${esc(guestName)}</div>` : ""}<div class="tt">${esc(blank(w.cardTitle) ? "Save the Date" : w.cardTitle)}</div><div class="cp">${esc(coupleTitle(w))}</div><div style="width:60px;height:1px;background:#bf9959;margin:8px auto"></div><div class="dt">${d ? dLong(d) : "Datum folgt"}</div>${placeOf(w) ? `<div class="small" style="opacity:.8;margin-top:6px">${esc(placeOf(w))}</div>` : ""}${blank(w.cardText) ? "" : `<p class="small" style="opacity:.85">${esc(w.cardText)}</p>`}${r ? `<div class="tiny" style="opacity:.65">Bitte antworte bis ${dLong(r)}</div>` : ""}</div>`;
 }
 async function fillCardImage() { const el = $("#cardImg"); if (el && !el.getAttribute("src")) { const src = await loadCardImage(); if (src) { const e2 = $("#cardImg"); if (e2) e2.src = src; } } }
 function viewSTD() {
@@ -943,7 +1077,7 @@ function viewTeam() {
   <div class="sec">Ich</div><div class="card"><div class="field"><label for="myNameIn">Dein Name im Team</label><input id="myNameIn" value="${esc(myName())}"></div><button class="btn sm" data-act="saveMyName">Speichern</button><p class="small muted">Angemeldet als ${esc(S.user.email || S.user.displayName || "")}</p>${S.user.providerData[0]?.providerId === "password" ? `<button class="btn sm" data-act="pwReset">Passwort ändern</button>` : ""}</div>
   ${S.weddings.length > 1 ? `<div class="sec">Hochzeit wechseln</div><div class="list">${S.weddings.map(x => `<div class="item" data-act="switchWedding" data-id="${x.id}"><div class="grow">${esc(coupleTitle(x))}</div>${x.id === w.id ? "✓" : ""}</div>`).join("")}</div>` : ""}
   <div class="list" style="margin-top:14px"><div class="item" data-act="joinSheet"><div class="grow">✉️ Mit Einladungscode beitreten</div></div><div class="item" data-act="createWedding"><div class="grow">➕ Weitere Hochzeit anlegen</div></div>${w.ownerId !== uid ? `<div class="item" data-act="leave" style="color:var(--warn)"><div class="grow">Diese Hochzeit verlassen</div></div>` : ""}</div>
-  <div class="sec">Konto</div><div class="list"><a class="item" href="datenschutz.html" style="text-decoration:none;color:inherit"><div class="grow">Datenschutz</div>›</a><a class="item" href="hilfe.html" style="text-decoration:none;color:inherit"><div class="grow">Hilfe & Kontakt</div>›</a><a class="item" href="agb.html" style="text-decoration:none;color:inherit"><div class="grow">AGB & Widerruf</div>›</a><a class="item" href="impressum.html" style="text-decoration:none;color:inherit"><div class="grow">Impressum</div>›</a><div class="item" data-act="logout"><div class="grow">Abmelden</div></div><div class="item" data-act="deleteAccount" style="color:var(--warn)"><div class="grow">Konto löschen</div></div></div>
+  <div class="sec">Konto</div><div class="list"><a class="item" href="datenschutz.html" style="text-decoration:none;color:inherit"><div class="grow">Datenschutz</div>›</a><a class="item" href="hilfe.html" style="text-decoration:none;color:inherit"><div class="grow">Hilfe & Kontakt</div>›</a><a class="item" href="agb.html" style="text-decoration:none;color:inherit"><div class="grow">AGB & Widerruf</div>›</a><a class="item" href="impressum.html" style="text-decoration:none;color:inherit"><div class="grow">Impressum</div>›</a><div class="item" data-act="lang"><div class="grow">🌐 Sprache / Language</div><span class="muted">${LANG === "en" ? "English" : "Deutsch"}</span></div><div class="item" data-act="logout"><div class="grow">Abmelden</div></div><div class="item" data-act="deleteAccount" style="color:var(--warn)"><div class="grow">Konto löschen</div></div></div>
   <p class="note">Eure Daten liegen in Google Firebase (Rechenzentrum Frankfurt, EU). Beim Löschen des Kontos werden deine Daten entfernt; eigene Hochzeiten gehen an deine Partnerin bzw. deinen Partner über – ohne Partner/in werden sie komplett gelöscht.</p>`;
 }
 async function inviteSheet(r) {
@@ -1007,6 +1141,7 @@ const A = {
   editWedding: () => canEdit() && weddingForm(),
   invite: d => { if (d.k === "trauzeuge" && needPremium("trauzeugen")) return; inviteSheet(d.k); },
   premium: () => paywall(null),
+  lang: () => { try { localStorage.setItem("lang", LANG === "en" ? "de" : "en"); } catch {} location.reload(); },
   shareInvite: () => shareText(window.__inviteText || ""),
   guestFilter: d => { S.guestFilter = d.k; render(); },
   addGuest: () => { if (S.guests.length >= FREE_GUESTS && needPremium("guests")) return; guestForm(newGuest(), true); },
