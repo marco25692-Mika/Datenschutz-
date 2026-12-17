@@ -718,7 +718,8 @@ function viewOverview() {
    <div class="card" data-act="tab" data-k="aufgaben" style="cursor:pointer"><h3>Aufgaben</h3><div><span class="big">${done}</span> <span class="muted">von ${S.tasks.length} erledigt</span></div><div class="bar"><i style="width:${S.tasks.length ? done / S.tasks.length * 100 : 0}%"></i></div>
    ${nextTasks.map(t => `<div class="small" style="padding:3px 0">○ ${esc(t.title)}</div>`).join("")}</div>
    <div class="card" data-act="page" data-k="dienstleister" style="cursor:pointer"><h3>Dienstleister</h3><div><span class="big">${booked}</span> <span class="muted">gebucht</span></div><div class="bar"><i style="width:${Math.min(100, booked / needed * 100)}%"></i></div><div class="small muted">${S.vendors.filter(v => !["verworfen", "abgesagt", "gebucht"].includes(v.status)).length} Angebote in Prüfung</div></div>
-  </div>`;
+  </div>
+  ${PAYPAL_CLIENT_ID && !isPremium() && canManage() ? `<div class="card" data-act="premium" style="cursor:pointer;margin-top:14px;background:linear-gradient(135deg,#933356,#6b1f3f);color:#fdf0f3"><div class="row between"><div class="grow"><h3 style="margin:0 0 4px;color:#fdf0f3">✨ Ja-Wort Premium</h3><div class="small" style="opacity:.9">Unbegrenzt Gäste & Tische, Save-the-Date an alle, eigenes Kartenbild, Trauzeugen & Export.</div><div style="margin-top:8px;font-weight:700">Einmalig 9,99 € – kein Abo</div></div><div style="font-size:30px">›</div></div></div>` : ""}`;
 }
 
 // Gäste
@@ -730,6 +731,7 @@ function viewGuests() {
   const tName = id => S.tables.find(t => t.id === id)?.name;
   return `${header("Gäste", `${S.guests.length ? `<button class="icon-btn" data-act="exportCSV" title="Als Tabelle exportieren">⇩</button>` : ""}${addBtn("addGuest", "Gast hinzufügen")}`)}
   <div class="seg">${["Alle", "Zugesagt", "Offen", "Abgesagt", "Kinder"].map(x => `<button class="${f === x ? "on" : ""}" data-act="guestFilter" data-k="${x}">${x}</button>`).join("")}</div>
+  ${PAYPAL_CLIENT_ID && !isPremium() && S.guests.length >= FREE_GUESTS - 5 ? `<div class="card small" data-act="premium" style="cursor:pointer;margin-bottom:12px;background:#fbe9ef;color:#6b1f3f">${S.guests.length >= FREE_GUESTS ? `🔒 Ihr habt alle ${FREE_GUESTS} Gratis-Plätze genutzt.` : `💡 Noch ${FREE_GUESTS - S.guests.length} von ${FREE_GUESTS} Gratis-Gästen frei.`} <b>Mit Premium unbegrenzt – einmalig 9,99 € ›</b></div>` : ""}
   <input class="search" id="guestSearch" placeholder="Gäste suchen" value="${esc(S.guestSearch)}">
   ${list.length ? `<div class="list">${list.map(g => `<div class="item" data-act="editGuest" data-id="${g.id}"><div class="avatar">${esc(initials(g.name))}</div><div class="grow"><div class="t">${esc(g.name || "Ohne Namen")}</div><div class="small muted">${[g.group, g.menu, g.isChild ? "Kind" : "", tName(g.tableId) ? "🪑 " + tName(g.tableId) : ""].filter(Boolean).map(esc).join(" · ")}</div></div>${guestStatus(g)}</div>`).join("")}</div>` :
   `<div class="card empty">${S.guests.length ? "Keine Gäste für diesen Filter." : "Noch keine Gäste. Tippe auf +, um den ersten Gast anzulegen."}</div>`}
