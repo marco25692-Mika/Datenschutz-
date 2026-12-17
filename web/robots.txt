@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /karte.html
+Disallow: /einladung.html
+Sitemap: https://ja-wort-hochzeitsplaner.web.app/sitemap.xml
