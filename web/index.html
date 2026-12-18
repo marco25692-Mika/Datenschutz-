@@ -123,6 +123,7 @@ nav.tabs svg{width:24px;height:24px}
 <script type="module">
 // Ja-Wort – englische Oberfläche (wird zur Laufzeit auf den Text angewendet)
 const EN = {
+"Startklar in 3 Schritten":"Get started in 3 steps","Startklar in 2 Schritten":"Get started in 2 steps","Namen, Datum und Ort eintragen":"Enter names, date and place","Dann läuft euer Countdown.":"Then your countdown starts.","Eure ersten Gäste eintragen":"Add your first guests","Erste Gäste eingetragen":"First guests added","Einfach alle Namen auf einmal einfügen – eine Zeile pro Person.":"Just paste all names at once – one line per person.","Zu zweit plant es sich leichter – jede/r mit eigenem Login.":"Planning is easier together – each with your own login.","Ausblenden":"Hide","Gäste eintragen":"Add guests","Eine Person pro Zeile – gerne direkt aus WhatsApp, Notizen oder Excel einfügen. Details wie Essen oder Tisch könnt ihr später ergänzen.":"One person per line – paste straight from WhatsApp, notes or Excel. You can add details like meal or table later.","Gruppe":"Group","Hinzufügen":"Add","Bitte mindestens einen Namen eingeben.":"Please enter at least one name.","Wer soll dabei sein?":"Who should be there?","Tragt alle Namen auf einmal ein – eine Zeile pro Person. Das dauert keine zwei Minuten.":"Add all names at once – one line per person. It takes less than two minutes.","Gäste auf einmal eintragen":"Add guests all at once","Einzeln mit Details anlegen":"Add one by one with details","Mehrere Gäste eintragen":"Add several guests","Noch keine Gäste.":"No guests yet.",
 "AGB":"Terms","AGB & Widerruf":"Terms & cancellation","Abbrechen":"Cancel","Abendessen":"Dinner","Abgebrochen.":"Cancelled.","Abgesagt":"Declined","abgesagt":"declined",
 "Ablaufplan mit allen Dienstleistern abstimmen":"Agree the schedule with all vendors","Abmelden":"Sign out","Adresse":"Address","Alle":"All",
 "Allergien / Unverträglichkeiten":"Allergies / intolerances","Allergien":"Allergies","Als Tabelle exportieren":"Export as spreadsheet","Angebot erhalten":"Quote received",
@@ -212,6 +213,8 @@ const EN = {
 "Namen, Datum und Ort eintragen":"Enter names, date and venue","✏️ Namen, Datum und Ort eintragen":"✏️ Enter names, date and venue","Datum noch offen":"Date not set yet","Rund":"Round"
 };
 const EN_PAT = [
+  [/^🚀 Startklar in (\d+) Schritten$/, "🚀 Get started in $1 steps"], [/^Gäste eintragen \((\d+) von 5\)$/, "Add guests ($1 of 5)"], [/^(\d+) (?:Gast|Gäste) hinzugefügt 🎉$/, "$1 guests added 🎉"],
+  [/^In der Gratis-Version sind noch (\d+) von (\d+) Plätzen frei\.$/, "$1 of $2 free spots left in the free version."],
   [/^(\d+) von (\d+) zugesagt$/, "$1 of $2 attending"], [/^von (\d+) zugesagt$/, "of $1 attending"], [/^von (\d+) erledigt$/, "of $1 done"], [/^(\d+) von (\d+) erledigt$/, "$1 of $2 done"],
   [/^(\d+) von (\d+) verschickt$/, "$1 of $2 sent"], [/^(\d+) Gäste$/, "$1 guests"], [/^(\d+) Notizen$/, "$1 notes"], [/^(\d+) Programmpunkte$/, "$1 programme items"], [/^(\d+) gebucht$/, "$1 booked"],
   [/^(\d+) Angebote in Prüfung$/, "$1 quotes under review"], [/^(\d+)\. frei$/, "$1. free"], [/^Gesamt: (.+)$/, "Total: $1"], [/^(.+) noch frei$/, "$1 left"],
@@ -842,8 +845,8 @@ function viewOverview() {
   return `${header("Übersicht", canEdit() ? `<button class="btn sm" data-act="editWedding">Bearbeiten</button>` : "")}
   <div class="card hero"><div class="row between"><div class="grow"><div class="names">${esc(coupleTitle(w))}</div><div class="muted">${d ? dLong(d) + (ct ? " · " + hhmm(ct) + " Uhr" : "") : "Datum noch offen"}${blank(w.place) ? "" : " · " + esc(w.place)}</div></div>${IC.ringsW}</div>
   ${dl != null ? `<div style="margin-top:14px"><span class="big">${dl >= 0 ? dl : 0}</span> <span class="muted">${dl > 0 ? (dl === 1 ? "Tag" : "Tage") + " bis zum großen Tag" : dl === 0 ? "Heute ist euer Tag! 💍" : "Tage – ihr seid verheiratet 🎉"}</span></div>` : ""}</div>
-  ${canEdit() && (!hasNames(w) || !d) ? `<button class="btn primary block" data-act="editWedding">✏️ Namen, Datum und Ort eintragen</button>` : ""}
-  ${canManage() ? `<div class="list">${!Object.values(w.roles || {}).includes("partner") ? `<div class="item" data-act="invite" data-k="partner"><div class="avatar">💞</div><div class="grow"><div class="t">Partner/in einladen</div><div class="small muted">Plant gemeinsam mit gleichen Rechten – jede/r mit eigenem Login.</div></div>›</div>` : ""}
+  ${onboardingCard(w, d)}
+  ${canManage() ? `<div class="list">${!Object.values(w.roles || {}).includes("partner") && !onboardingCard(w, d) ? `<div class="item" data-act="invite" data-k="partner"><div class="avatar">💞</div><div class="grow"><div class="t">Partner/in einladen</div><div class="small muted">Plant gemeinsam mit gleichen Rechten – jede/r mit eigenem Login.</div></div>›</div>` : ""}
   <div class="item" data-act="invite" data-k="trauzeuge"><div class="avatar">👯</div><div class="grow"><div class="t">Trauzeugen einladen</div><div class="small muted">Euer persönlicher Code – nur wer ihn bekommt, kommt in eure Planung.</div></div>›</div></div>` : ""}
   <div class="grid2">
    <div class="card" data-act="tab" data-k="gaeste" style="cursor:pointer"><h3>Gäste</h3><div><span class="big">${yes}</span> <span class="muted">von ${g.length} zugesagt</span></div><div class="bar"><i style="width:${g.length ? yes / g.length * 100 : 0}%"></i></div>
@@ -856,6 +859,40 @@ function viewOverview() {
   ${PAYPAL_CLIENT_ID && !isPremium() && canManage() ? `<div class="card" data-act="premium" style="cursor:pointer;margin-top:14px;background:linear-gradient(135deg,#933356,#6b1f3f);color:#fdf0f3"><div class="row between"><div class="grow"><h3 style="margin:0 0 4px;color:#fdf0f3">✨ Ja-Wort Premium</h3><div class="small" style="opacity:.9">Unbegrenzt Gäste & Tische, Save-the-Date an alle, eigenes Kartenbild, Trauzeugen & Export.</div><div style="margin-top:8px;font-weight:700">Einmalig 9,99 € – kein Abo</div></div><div style="font-size:30px">›</div></div></div>` : ""}`;
 }
 
+// Erste Schritte
+function onboardingCard(w, d) {
+  if (!canEdit()) return "";
+  const hasPartner = Object.values(w.roles || {}).includes("partner");
+  const steps = [
+    { done: hasNames(w) && !!d, t: "Namen, Datum und Ort eintragen", s: "Dann läuft euer Countdown.", act: "editWedding" },
+    { done: S.guests.length >= 5, t: S.guests.length >= 5 ? "Erste Gäste eingetragen" : S.guests.length ? `Gäste eintragen (${S.guests.length} von 5)` : "Eure ersten Gäste eintragen", s: "Einfach alle Namen auf einmal einfügen – eine Zeile pro Person.", act: "bulkGuests" },
+  ];
+  if (canManage()) steps.push({ done: hasPartner, t: "Partner/in einladen", s: "Zu zweit plant es sich leichter – jede/r mit eigenem Login.", act: "invite", k: "partner" });
+  const n = steps.filter(x => x.done).length;
+  let hidden = false; try { hidden = localStorage.getItem("jw-onb-" + S.wid) === "1"; } catch {}
+  if (n === steps.length || hidden) return "";
+  return `<div class="card" style="border:2px solid #e9c9d3;margin-bottom:14px"><div class="row between"><h3 style="margin:0">🚀 Startklar in ${steps.length} Schritten</h3><span class="small muted">${n}/${steps.length}</span></div>
+  <div class="bar" style="margin:10px 0 6px"><i style="width:${n / steps.length * 100}%"></i></div>
+  <div class="list" style="margin:8px 0 0">${steps.map((x, i) => `<div class="item"${x.done ? "" : ` data-act="${x.act}"${x.k ? ` data-k="${x.k}"` : ""}`} style="${x.done ? "opacity:.55" : "cursor:pointer"}"><div class="avatar" style="${x.done ? "background:#dff3e5;color:#1e7a3c" : ""}">${x.done ? "✓" : i + 1}</div><div class="grow"><div class="t" style="${x.done ? "text-decoration:line-through" : ""}">${x.t}</div>${x.done ? "" : `<div class="small muted">${x.s}</div>`}</div>${x.done ? "" : "›"}</div>`).join("")}</div>
+  <div style="text-align:right;margin-top:6px"><button class="btn ghost sm" data-act="hideOnb">Ausblenden</button></div></div>`;
+}
+function bulkGuestsSheet() {
+  const free = isPremium() ? Infinity : Math.max(0, FREE_GUESTS - S.guests.length);
+  openSheet("Gäste eintragen", `<div class="card"><p class="small muted" style="margin-top:0">Eine Person pro Zeile – gerne direkt aus WhatsApp, Notizen oder Excel einfügen. Details wie Essen oder Tisch könnt ihr später ergänzen.</p>
+  <textarea id="bulkNames" rows="10" style="width:100%;font:inherit;padding:12px;border:1px solid #ead4d6;border-radius:12px" placeholder="Oma Hilde&#10;Anna Weber&#10;Ben Weber&#10;Clara Klein"></textarea>
+  <label class="small muted" style="display:block;margin-top:12px">Gruppe</label><select id="bulkGroup" style="width:100%;font:inherit;padding:10px;border:1px solid #ead4d6;border-radius:12px">${O.groups.map(x => `<option>${x}</option>`).join("")}</select>
+  ${free !== Infinity ? `<p class="small muted">In der Gratis-Version sind noch ${free} von ${FREE_GUESTS} Plätzen frei.</p>` : ""}</div>`, { saveLabel: "Hinzufügen", onSave: async () => {
+    const names = ($("#bulkNames")?.value || "").split(/\n|;/).map(x => x.replace(/^[\s\-•*\d.)]+/, "").trim()).filter(Boolean);
+    if (!names.length) { toast("Bitte mindestens einen Namen eingeben."); return; }
+    const group = $("#bulkGroup")?.value || "Familie";
+    const take = names.slice(0, free === Infinity ? names.length : free);
+    for (let i = 0; i < take.length; i += 400) { const b = writeBatch(db); take.slice(i, i + 400).forEach(name => { const g = { ...newGuest(), name, group }; const { id, ...data } = g; b.set(doc(col("guests"), id), data); }); await b.commit().catch(report); }
+    closeSheet(); toast(`${take.length} ${take.length === 1 ? "Gast" : "Gäste"} hinzugefügt 🎉`);
+    if (take.length < names.length) setTimeout(() => needPremium("guests"), 600);
+  } });
+  setTimeout(() => $("#bulkNames")?.focus(), 300);
+}
+
 // Gäste
 function guestStatus(g) { return g.rsvp === "zugesagt" ? `<span class="pill ok">zugesagt</span>` : g.rsvp === "abgesagt" ? `<span class="pill no">abgesagt</span>` : `<span class="pill">offen</span>`; }
 function viewGuests() {
@@ -863,12 +900,13 @@ function viewGuests() {
   let list = S.guests.filter(g => f === "Alle" || g.rsvp === f.toLowerCase() || (f === "Kinder" && g.isChild));
   if (q) list = list.filter(g => [g.name, g.group, g.invite, g.side].join(" ").toLowerCase().includes(q));
   const tName = id => S.tables.find(t => t.id === id)?.name;
-  return `${header("Gäste", `${S.guests.length ? `<button class="icon-btn" data-act="exportCSV" title="Als Tabelle exportieren">⇩</button>` : ""}${addBtn("addGuest", "Gast hinzufügen")}`)}
+  return `${header("Gäste", `${S.guests.length ? `<button class="icon-btn" data-act="exportCSV" title="Als Tabelle exportieren">⇩</button>` : ""}${canEdit() ? `<button class="icon-btn" data-act="bulkGuests" title="Mehrere Gäste eintragen">☰</button>` : ""}${addBtn("addGuest", "Gast hinzufügen")}`)}
   <div class="seg">${["Alle", "Zugesagt", "Offen", "Abgesagt", "Kinder"].map(x => `<button class="${f === x ? "on" : ""}" data-act="guestFilter" data-k="${x}">${x}</button>`).join("")}</div>
   ${PAYPAL_CLIENT_ID && !isPremium() && S.guests.length >= FREE_GUESTS - 5 ? `<div class="card small" data-act="premium" style="cursor:pointer;margin-bottom:12px;background:#fbe9ef;color:#6b1f3f">${S.guests.length >= FREE_GUESTS ? `🔒 Ihr habt alle ${FREE_GUESTS} Gratis-Plätze genutzt.` : `💡 Noch ${FREE_GUESTS - S.guests.length} von ${FREE_GUESTS} Gratis-Gästen frei.`} <b>Mit Premium unbegrenzt – einmalig 9,99 € ›</b></div>` : ""}
   <input class="search" id="guestSearch" placeholder="Gäste suchen" value="${esc(S.guestSearch)}">
   ${list.length ? `<div class="list">${list.map(g => `<div class="item" data-act="editGuest" data-id="${g.id}"><div class="avatar">${esc(initials(g.name))}</div><div class="grow"><div class="t">${esc(g.name || "Ohne Namen")}</div><div class="small muted">${[g.group, g.menu, g.isChild ? "Kind" : "", tName(g.tableId) ? "🪑 " + tName(g.tableId) : ""].filter(Boolean).map(esc).join(" · ")}</div></div>${guestStatus(g)}</div>`).join("")}</div>` :
-  `<div class="card empty">${S.guests.length ? "Keine Gäste für diesen Filter." : "Noch keine Gäste. Tippe auf +, um den ersten Gast anzulegen."}</div>`}
+  (S.guests.length || !canEdit() ? `<div class="card empty">${S.guests.length ? "Keine Gäste für diesen Filter." : "Noch keine Gäste."}</div>` :
+  `<div class="card" style="text-align:center;padding:28px 18px"><div style="font-size:40px">👋</div><h3>Wer soll dabei sein?</h3><p class="muted">Tragt alle Namen auf einmal ein – eine Zeile pro Person. Das dauert keine zwei Minuten.</p><button class="btn primary block" data-act="bulkGuests">Gäste auf einmal eintragen</button><button class="btn ghost block" data-act="addGuest" style="margin-top:8px">Einzeln mit Details anlegen</button></div>`)}
   <p class="note">${S.guests.length} Gäste · Mit Handynummer könnt ihr die Save-the-Date-Karte direkt per WhatsApp schicken (Mehr → Save-the-Date).</p>`;
 }
 function guestForm(g, isNew) {
@@ -1144,6 +1182,8 @@ const A = {
   lang: () => { try { localStorage.setItem("lang", LANG === "en" ? "de" : "en"); } catch {} location.reload(); },
   shareInvite: () => shareText(window.__inviteText || ""),
   guestFilter: d => { S.guestFilter = d.k; render(); },
+  bulkGuests: () => { if (!canEdit()) return; if (S.guests.length >= FREE_GUESTS && needPremium("guests")) return; bulkGuestsSheet(); },
+  hideOnb: () => { try { localStorage.setItem("jw-onb-" + S.wid, "1"); } catch {} render(); },
   addGuest: () => { if (S.guests.length >= FREE_GUESTS && needPremium("guests")) return; guestForm(newGuest(), true); },
   editGuest: d => guestForm({ ...byId("guests", d.id) }, false),
   exportCSV: () => { if (needPremium("export")) return; exportCSV(); },
