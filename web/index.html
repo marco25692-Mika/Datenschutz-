@@ -336,6 +336,8 @@ function friendly(e) {
 }
 const report = e => { if (e) { console.error(e); toast(friendly(e)); } };
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+// Herkunft merken (z. B. ?ref=google aus der Werbung) – erste Quelle zählt
+try { const _r = new URLSearchParams(location.search).get("ref"); if (_r && !store.get("jw-ref")) store.set("jw-ref", _r.replace(/[^\w-]/g, "").slice(0, 40)); } catch {}
 
 // ---------------- Zustand ----------------
 const S = { user: null, authReady: false, weddings: [], loaded: false, wid: store.get("wid") || "", w: null,
@@ -513,7 +515,7 @@ async function createWedding() {
   const uid = S.user.uid;
   const ref = doc(collection(db, "weddings"));
   try {
-    await setDoc(ref, { ...editableDefaults(), ownerId: uid, memberIds: [uid], roles: { [uid]: "owner" }, names: { [uid]: myName() || "Brautpaar" }, createdAt: Timestamp.now() });
+    await setDoc(ref, { ...editableDefaults(), ownerId: uid, memberIds: [uid], roles: { [uid]: "owner" }, names: { [uid]: myName() || "Brautpaar" }, ref: store.get("jw-ref") || "", createdAt: Timestamp.now() });
     const b = writeBatch(db);
     SEED_TASKS.forEach(([p, title, who], i) => { const id = uuid(); b.set(doc(db, "weddings", ref.id, "tasks", id), { title, phase: O.phases[p], assignee: who, dueDate: null, isDone: false, note: "", sortIndex: i }); });
     SEED_SCHEDULE.forEach(([time, title, responsible, note]) => { const id = uuid(); b.set(doc(db, "weddings", ref.id, "schedule", id), { time, title, place: "", responsible, note }); });
