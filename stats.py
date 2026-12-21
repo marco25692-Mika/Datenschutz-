@@ -36,10 +36,10 @@ for w in lst('weddings'):
     done=sum(1 for x in ts if v(x['fields'],'isDone') is True)
     prem=list(f.get('premium',{}).get('mapValue',{}).get('fields',{}).keys())
     owner=[k for k,r in roles.items() if v({'r':r},'r')=='owner']
-    rows.append((c,len(g),yes,sent,len(tb),done,len(ts),len(bu),len(roles),','.join(prem) or '-',who(owner[0]) if owner else '?',bool(v(f,'date'))))
-print('erstellt          Gäste zug. verschickt Tische Aufg.erl. Budget Team Premium   Datum Besitzer')
+    rows.append((c,len(g),yes,sent,len(tb),done,len(ts),len(bu),len(roles),','.join(prem) or '-',who(owner[0]) if owner else '?',bool(v(f,'date')),v(f,'ref') or ''))
+print('erstellt          Gäste zug. verschickt Tische Aufg.erl. Budget Team Premium   Datum Besitzer      Quelle')
 for r in sorted(rows):
-    print(f'{r[0]:16} {r[1]:5} {r[2]:4} {r[3]:5} {r[4]:6} {r[5]:3}/{r[6]:<3} {r[7]:6} {r[8]:4} {r[9]:9} {"ja" if r[11] else "-":5} {r[10]}')
+    print(f'{r[0]:16} {r[1]:5} {r[2]:4} {r[3]:5} {r[4]:6} {r[5]:3}/{r[6]:<3} {r[7]:6} {r[8]:4} {r[9]:9} {"ja" if r[11] else "-":5} {r[10]:12} {r[12]}')
 print('\nKonten ohne Hochzeit:')
 for uid,a in sorted(users.items(),key=lambda x:x[1].get('createdAt','')):
     if uid not in inwed:
