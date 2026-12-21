@@ -125,4 +125,4 @@ function upd(){var d=0;var ph={};bx.forEach(function(b){var p=b.dataset.ph;ph[p]
 document.getElementById('bar').style.width=(d*100/bx.length)+'%';document.getElementById('prog').textContent=d+' von '+bx.length+' Aufgaben erledigt';
 [].forEach.call(document.querySelectorAll('.count'),function(c){var x=ph[c.dataset.ph];c.textContent=x[0]+'/'+x[1]})}
 bx.forEach(function(b){b.checked=!!st[b.id];b.onchange=function(){st[b.id]=b.checked;try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}upd()}});upd();
-</script></body></html>
+</script><script>(function(){try{var r=new URLSearchParams(location.search).get("ref");if(!r)return;r=r.replace(/[^\w-]/g,"").slice(0,30);[].forEach.call(document.querySelectorAll('a[href^="/?ref="]'),function(a){a.href=a.getAttribute("href").replace(/ref=([\w-]+)/,"ref="+r+"-$1")})}catch(e){}})();</script></body></html>
