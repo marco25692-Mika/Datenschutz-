@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Ja-Wort · Zahlen</title>
+<link rel="icon" href="/icon.svg">
+<style>
+:root{--berry:#6b1f3f;--berry2:#933356;--gold:#d8b46a;--bg:#fbf6f5;--card:#fff;--ink:#2a1520;--muted:#8a7480;--line:#f0e4e8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--berry2),var(--berry));color:#fff;padding:22px 18px 26px}
+header h1{margin:0;font:italic 600 30px Georgia,serif}header p{margin:4px 0 0;opacity:.85;font-size:14px}
+main{max-width:900px;margin:-14px auto 40px;padding:0 14px}
+.card{background:var(--card);border-radius:18px;padding:16px 18px;margin:14px 0;box-shadow:0 1px 4px rgba(60,10,30,.07)}
+h2{font:600 17px/1.2 inherit;margin:0 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.tile{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 1px 4px rgba(60,10,30,.07)}
+.tile b{display:block;font-size:30px;color:var(--berry);line-height:1.1}.tile span{font-size:13px;color:var(--muted)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:150px;border-bottom:1px solid var(--line);padding-top:8px}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
+.col i{display:block;width:100%;background:var(--berry2);border-radius:4px 4px 0 0;min-height:1px}
+.col em{position:absolute;top:-2px;font-style:normal;font-size:10px;color:var(--gold);font-weight:700}
+.col:hover i{background:var(--berry)}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+table{width:100%;border-collapse:collapse}td{padding:7px 4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-weight:600}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:4px}.bar i{display:block;height:100%;background:var(--gold);border-radius:3px}
+.muted{color:var(--muted);font-size:13px}
+.links a{display:block;padding:9px 0;border-bottom:1px solid var(--line);color:var(--berry);text-decoration:none;word-break:break-all}
+.links a small{display:block;color:var(--muted);font-size:12px}
+select{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.legend{font-size:12px;color:var(--muted);margin-top:6px}.legend b{color:var(--gold)}
+</style></head><body>
+<header><h1>Ja-Wort · Zahlen</h1><p id="stand">Lade Daten …</p></header>
+<main>
+<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+  <span class="muted">Zeitraum</span>
+  <select id="range"><option value="7">Letzte 7 Tage</option><option value="30" selected>Letzte 30 Tage</option><option value="90">Letzte 90 Tage</option></select>
+</div>
+<div class="tiles" id="tiles"></div>
+<div class="card"><h2>Besuche pro Tag</h2><div class="chart" id="chart"></div><div class="axis" id="axis"></div>
+<div class="legend">Balken = Besuche · <b>Zahl oben</b> = neue Hochzeiten an dem Tag</div></div>
+<div class="card"><h2>Woher kommen die Besucher?</h2><table id="quellen"></table></div>
+<div class="card"><h2>Neue Hochzeiten nach Herkunft</h2><table id="hochzeiten"></table></div>
+<div class="card"><h2>Welche Seiten?</h2><table id="seiten"></table></div>
+<div class="card links"><h2>Alle Links</h2>
+<a href="/">Web-App<small>ja-wort-hochzeitsplaner.web.app</small></a>
+<a href="https://apps.apple.com/de/app/ja-wort-hochzeitsplaner/id6840119452">iPhone-App im App Store<small>apps.apple.com/de/app/ja-wort-hochzeitsplaner/id6840119452</small></a>
+<a href="/verlobt-was-jetzt.html?ref=instagram">Instagram-Bio-Link<small>/verlobt-was-jetzt.html?ref=instagram</small></a>
+<a href="/verlobt-was-jetzt.html?ref=google">Ziel der Google-Werbung<small>/verlobt-was-jetzt.html?ref=google</small></a>
+<a href="/sitzplan-hochzeit.html">Sitzplan-Rechner (SEO)<small>/sitzplan-hochzeit.html</small></a>
+<a href="/hochzeit-checkliste.html">Hochzeits-Checkliste (SEO)<small>/hochzeit-checkliste.html</small></a>
+<a href="https://ads.google.com/aw/overview?campaignId=24661850099&ocid=8736419446">Google Ads – Kampagne<small>Klicks, Kosten, Laufzeit 26.12.–15.01.</small></a>
+<a href="https://search.google.com/search-console?resource_id=https://ja-wort-hochzeitsplaner.web.app/">Google Search Console<small>Wie oft wir in der Google-Suche erscheinen</small></a>
+<a href="https://appstoreconnect.apple.com/apps/6840119452/distribution">App Store Connect<small>iPhone-App, Downloads, Prüfungen</small></a>
+<a href="https://play.google.com/console">Google Play Console<small>Android-App (geschlossener Test)</small></a>
+</div>
+<p class="muted" style="text-align:center">Gezählt wird ohne Cookies und ohne persönliche Daten – je Besuch und Seite einmal pro Sitzung.<br>Käufe in der iPhone-App erscheinen hier nicht, die stehen in App Store Connect.</p>
+</main>
+<script>
+var NAMES={direkt:"Direkt / Lesezeichen / App",google:"Google-Werbung",google_suche:"Google-Suche (kostenlos)",instagram:"Instagram",facebook:"Facebook",andere_suche:"Andere Suchmaschinen",andere:"Andere Websites",verlobt:"Verlobt-Seite",sitzplan:"Sitzplan-Seite",checkliste:"Checkliste-Seite",
+ app:"Web-App",verlobt_was_jetzt:"Verlobt – was jetzt?",hochzeit_checkliste:"Hochzeits-Checkliste",sitzplan_hochzeit:"Sitzplan-Rechner"};
+function nm(k){return NAMES[k]||k.replace(/_/g," ")}
+var ALL={};
+function load(){
+  var url="https://firestore.googleapis.com/v1/projects/ja-wort-hochzeitsplaner/databases/(default)/documents/visits?pageSize=400&key=AIzaSyCPar7YluKTiTkBtsdyOhzGRS5ula8QOsU";
+  return fetch(url).then(function(r){return r.json()}).then(function(j){
+    (j.documents||[]).forEach(function(d){var id=d.name.split("/").pop(),f={};for(var k in (d.fields||{}))f[k]=+(d.fields[k].integerValue||0);ALL[id]=f});
+  });
+}
+function iso(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function days(n){var a=[],d=new Date();for(var i=n-1;i>=0;i--){var x=new Date(d);x.setDate(d.getDate()-i);a.push(iso(x))}return a}
+function sum(ds,pre){var o={};ds.forEach(function(d){var f=ALL[d]||{};for(var k in f)if(k.indexOf(pre)===0){var s=k.slice(pre.length);o[s]=(o[s]||0)+f[k]}});return o}
+function tot(ds,k){return ds.reduce(function(s,d){return s+((ALL[d]||{})[k]||0)},0)}
+function table(id,o,empty){var e=Object.entries(o).sort(function(a,b){return b[1]-a[1]}),mx=e.length?e[0][1]:1;
+  document.getElementById(id).innerHTML=e.length?e.map(function(x){return '<tr><td>'+nm(x[0])+'<div class="bar"><i style="width:'+(x[1]/mx*100)+'%"></i></div></td><td>'+x[1]+'</td></tr>'}).join(""):'<tr><td class="muted">'+empty+'</td></tr>'}
+function render(){
+  var n=+document.getElementById("range").value,ds=days(n),today=iso(new Date());
+  var t=[["Besuche heute",(ALL[today]||{}).besuche||0],["Besuche ("+n+" Tage)",tot(ds,"besuche")],["Neue Hochzeiten",tot(ds,"neue_hochzeiten")],["Käufe (Web)",tot(ds,"kaeufe_web")]];
+  document.getElementById("tiles").innerHTML=t.map(function(x){return '<div class="tile"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join("");
+  var mx=Math.max(1,Math.max.apply(null,ds.map(function(d){return (ALL[d]||{}).besuche||0})));
+  document.getElementById("chart").innerHTML=ds.map(function(d){var f=ALL[d]||{},v=f.besuche||0,w=f.neue_hochzeiten||0;
+    return '<div class="col" title="'+d.slice(8)+'.'+d.slice(5,7)+'.: '+v+' Besuche, '+w+' neue Hochzeiten"><i style="height:'+(v/mx*100)+'%"></i>'+(w?'<em>'+w+'</em>':'')+'</div>'}).join("");
+  function lab(d){return d.slice(8)+"."+d.slice(5,7)+"."}
+  document.getElementById("axis").innerHTML='<span>'+lab(ds[0])+'</span><span>'+lab(ds[Math.floor(ds.length/2)])+'</span><span>heute</span>';
+  table("quellen",sum(ds,"quelle_"),"Noch keine Besuche gezählt.");
+  table("hochzeiten",sum(ds,"hochzeit_von_"),"Noch keine neuen Hochzeiten gezählt.");
+  table("seiten",sum(ds,"seiten_"),"Noch keine Seitenaufrufe gezählt.");
+  var first=Object.keys(ALL).sort()[0];
+  document.getElementById("stand").textContent="Stand: "+new Date().toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})+(first?" · gezählt seit "+lab(first):" · Zähler läuft ab heute");
+}
+document.getElementById("range").onchange=render;
+load().then(render).catch(function(){document.getElementById("stand").textContent="Daten konnten nicht geladen werden."});
+</script>
+</body></html>

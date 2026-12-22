@@ -113,6 +113,7 @@ nav.tabs svg{width:24px;height:24px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .hide{display:none!important}
 </style>
+<script src="/zaehler.js" defer></script>
 </head>
 <body>
 <div id="app"><div class="spinner"></div></div>
@@ -408,6 +409,7 @@ async function renderPayPal() {
         const order = await actions.order.capture();
         if (order.status !== "COMPLETED") { $("#ppMsg").textContent = "Die Zahlung wurde nicht abgeschlossen."; return; }
         await updateDoc(doc(db, "weddings", wid), { "premium.web": Timestamp.now(), "premium.webOrder": order.id });
+        try { window.jwCount && window.jwCount(["kaeufe_web"]); } catch (e) {}
         closeSheet(); toast("Danke! Ja-Wort Premium ist freigeschaltet 💍");
       },
       onCancel: () => { if ($("#ppMsg")) $("#ppMsg").textContent = "Zahlung abgebrochen – es wurde nichts abgebucht."; },
@@ -520,6 +522,7 @@ async function createWedding() {
     SEED_TASKS.forEach(([p, title, who], i) => { const id = uuid(); b.set(doc(db, "weddings", ref.id, "tasks", id), { title, phase: O.phases[p], assignee: who, dueDate: null, isDone: false, note: "", sortIndex: i }); });
     SEED_SCHEDULE.forEach(([time, title, responsible, note]) => { const id = uuid(); b.set(doc(db, "weddings", ref.id, "schedule", id), { time, title, place: "", responsible, note }); });
     await b.commit();
+    try { window.jwCount && window.jwCount(["neue_hochzeiten", "hochzeit_von_" + (store.get("jw-ref") || "direkt").split("-")[0]]); } catch (e) {}
     S.wid = ref.id; store.set("wid", ref.id); S.tab = "uebersicht"; S.page = null;
     closeSheet(); toast("Eure Hochzeit ist angelegt 💍");
   } catch (e) { report(e); }

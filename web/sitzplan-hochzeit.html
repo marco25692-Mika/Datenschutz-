@@ -73,4 +73,4 @@ function calc(){var g=Math.max(2,+document.getElementById('g').value||0),s=+docu
 var t=Math.ceil(g/s),free=t*s-g;document.getElementById('r').textContent='Ihr braucht '+t+' Tische à '+s+' Plätze';
 document.getElementById('r2').textContent=free?('Dann bleiben '+free+' Plätze frei – praktisch für Kinder, Hochstühle oder Nachzügler.'):'Das geht genau auf.'}
 document.getElementById('g').oninput=calc;document.getElementById('s').onchange=calc;calc();
-</script><script>(function(){try{var r=new URLSearchParams(location.search).get("ref");if(!r)return;r=r.replace(/[^\w-]/g,"").slice(0,30);[].forEach.call(document.querySelectorAll('a[href^="/?ref="]'),function(a){a.href=a.getAttribute("href").replace(/ref=([\w-]+)/,"ref="+r+"-$1")})}catch(e){}})();</script></body></html>
+</script><script>(function(){try{var r=new URLSearchParams(location.search).get("ref");if(!r)return;r=r.replace(/[^\w-]/g,"").slice(0,30);[].forEach.call(document.querySelectorAll('a[href^="/?ref="]'),function(a){a.href=a.getAttribute("href").replace(/ref=([\w-]+)/,"ref="+r+"-$1")})}catch(e){}})();</script><script src="/zaehler.js" defer></script></body></html>
