@@ -10,6 +10,7 @@ cp hochzeitsplaner-datenschutz.html public/datenschutz.html
 cp hochzeitsplaner-support.html public/hilfe.html
 if [ -f well-known/assetlinks.json ]; then cp well-known/assetlinks.json public/.well-known/assetlinks.json; fi
 python3 make-icons.py public
+if [ -d ~/reels ]; then mkdir -p public/r; cp ~/reels/*.mp4 ~/reels/*.jpg public/r/ 2>/dev/null || true; fi
 mkdir -p public/android
 for f in ~/jawort-android/*.aab; do if [ -f "$f" ]; then cp "$f" public/android/JaWort-Hochzeitsplaner.aab; fi; done
 sed -i -e 's#href="app/?code=#href="/?code=#g' -e "s#'app/?code=' + raw#'/?code=' + raw#" -e 's#href="app/"#href="/"#g' \
