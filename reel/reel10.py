@@ -20,8 +20,8 @@ def win(t, a, b, fi=.5, fo=.5): return clamp((t - a) / fi) * clamp((b - t) / fo)
 PHOTOS = {
     "gipfel": ("Mountain High (Unsplash).jpg", .55, .5),
     "paar": ("Backlit by snow (Unsplash).jpg", .5, .55),
-    "ring": ("Engagement ring on Vancouver bride (Unsplash).jpg", .42, .5),
-    "glueck": ("Winter is here 1 (Unsplash).jpg", .58, .45),
+    "ring": ("Engagement ring on Vancouver bride (Unsplash).jpg", .30, .55),
+    "glueck": ("Hugging in the winter (Unsplash).jpg", .5, .45),
     "abend": ("Mountain Sunset (Unsplash).jpg", .5, .5),
     "ende": ("Sunset over a summit in Silverthorne (Unsplash).jpg", .62, .5),
 }
@@ -68,12 +68,12 @@ def to_np(L):
 def shadowed(L, k=.7):
     a = L.split()[3].filter(ImageFilter.GaussianBlur(16)).point(lambda v: int(v * k))
     out = Image.composite(Image.new("RGBA", L.size, (16, 6, 20, 255)), Image.new("RGBA", L.size, (16, 6, 20, 0)), a); out.alpha_composite(L); return out
-def head(lines, sub=None, size=130, y0=250):
+def head(lines, sub=None, size=130, y0=250, subcol=GOLD):
     L = layer(); dd = ImageDraw.Draw(L)
     for i, s in enumerate(lines): dd.text((W / 2, y0 + i * (size + 4)), s, font=serif(size), fill=CREAM + (255,), anchor="mm")
-    if sub: dd.text((W / 2, y0 + len(lines) * (size + 4) + 16), sub, font=sans(42), fill=GOLD + (255,), anchor="mm")
+    if sub: dd.text((W / 2, y0 + len(lines) * (size + 4) + 16), sub, font=sans(42), fill=subcol + (255,), anchor="mm")
     return to_np(shadowed(L))
-T1 = head(["Ganz oben."], "Schnee, Stille – und Herzklopfen.", 150)
+T1 = head(["Ganz oben."], "Schnee, Stille – und Herzklopfen.", 150, subcol=CREAM)
 T2 = head(["Die eine Frage …"], None, 140, 1560)
 def ja():
     L = layer(); ImageDraw.Draw(L).text((W / 2, 600), "JA!", font=serif(340), fill=GOLD + (255,), anchor="mm")
