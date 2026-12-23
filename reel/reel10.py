@@ -20,7 +20,7 @@ def win(t, a, b, fi=.5, fo=.5): return clamp((t - a) / fi) * clamp((b - t) / fo)
 PHOTOS = {
     "gipfel": ("Mountain High (Unsplash).jpg", .55, .5),
     "paar": ("Backlit by snow (Unsplash).jpg", .5, .55),
-    "ring": ("Engagement ring on Vancouver bride (Unsplash).jpg", .30, .55),
+    "ring": ("Engagement ring on Vancouver bride (Unsplash).jpg", .72, .5),
     "glueck": ("Hugging in the winter (Unsplash).jpg", .5, .45),
     "abend": ("Mountain Sunset (Unsplash).jpg", .5, .5),
     "ende": ("Sunset over a summit in Silverthorne (Unsplash).jpg", .62, .5),
