@@ -19,7 +19,7 @@ def win(t, a, b, fi=.5, fo=.5): return clamp((t - a) / fi) * clamp((b - t) / fo)
 # ---------- photos (Unsplash licence: free, also commercial, no attribution required) ----------
 PHOTOS = {
     "ring": ("photo-1550211924-42cfe138f144", .5, .55), "sprung": ("photo-1643231285257-ff5cf9997113", .5, .5),
-    "matterhorn": ("photo-1559435578-231f6137aac5", .45, .5), "huckepack": ("photo-1588887643758-5cc0fea26678", .5, .5),
+    "ringbox": ("photo-1656104749691-c87c8377c967", .5, .45), "huckepack": ("photo-1588887643758-5cc0fea26678", .5, .5),
     "wald": ("photo-1647921670462-07840d25cf76", .55, .5), "berge": ("photo-1523402836894-9451715e9e45", .5, .5),
 }
 def fetch(pid):
@@ -46,7 +46,7 @@ def kb(img, p, z0=1.0, z1=1.08, dx=0, dy=0):
     return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
 
 # hard cuts, slow push-in; first shot starts with a quick punch-in
-SHOTS = [(0.0, 2.2, "ring", 1.0, 1.06, 0, 0), (2.2, 3.8, "sprung", 1.0, 1.05, 0, 0), (3.8, 5.3, "matterhorn", 1.0, 1.05, 0, 10),
+SHOTS = [(0.0, 2.2, "ring", 1.0, 1.06, 0, 0), (2.2, 3.8, "sprung", 1.0, 1.05, 0, 0), (3.8, 5.3, "ringbox", 1.0, 1.05, 0, 0),
          (5.3, 7.2, "huckepack", 1.0, 1.06, 0, 0), (7.2, 10.8, "wald_bg", 1.0, 1.03, 0, 0), (10.8, 13.5, "berge_bg", 1.0, 1.05, 0, 0)]
 TOTAL = 13.5
 
