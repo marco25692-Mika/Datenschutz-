@@ -18,13 +18,14 @@ def win(t, a, b, fi=.5, fo=.5): return clamp((t - a) / fi) * clamp((b - t) / fo)
 
 # ---------- photos (Unsplash licence: free, also commercial, no attribution required) ----------
 PHOTOS = {
-    "ring": ("ST_qBXSzu-k", .5, .55), "sprung": ("O9XYro1xHCI", .5, .5), "matterhorn": ("gWzGqPw2ODY", .45, .5),
-    "huckepack": ("vopqnSkx_ao", .5, .5), "wald": ("2QnuFNlFjRg", .55, .5), "berge": ("LSmzsqnJUmA", .5, .5),
+    "ring": ("photo-1550211924-42cfe138f144", .5, .55), "sprung": ("photo-1643231285257-ff5cf9997113", .5, .5),
+    "matterhorn": ("photo-1559435578-231f6137aac5", .45, .5), "huckepack": ("photo-1588887643758-5cc0fea26678", .5, .5),
+    "wald": ("photo-1647921670462-07840d25cf76", .55, .5), "berge": ("photo-1523402836894-9451715e9e45", .5, .5),
 }
 def fetch(pid):
     fn = CACHE + "unsplash_" + pid + ".jpg"
     if not os.path.exists(fn):
-        req = urllib.request.Request("https://unsplash.com/photos/" + pid + "/download?force=true", headers={"User-Agent": "Mozilla/5.0 JaWortReel"})
+        req = urllib.request.Request("https://images.unsplash.com/" + pid + "?w=2600&q=90&fm=jpg", headers={"User-Agent": "Mozilla/5.0 JaWortReel"})
         with urllib.request.urlopen(req) as r, open(fn, "wb") as f: f.write(r.read())
     return cv2.imread(fn)
 OS = 1.12  # oversize for ken-burns
