@@ -11,12 +11,18 @@ def clamp(x, a=0., b=1.): return max(a, min(b, x))
 def ease(x): x = clamp(x); return 1 - (1 - x) ** 3
 
 # (clip, src_start, src_end, crop-centre-x 0..1, text-key)
-SEGS = [("46810", 1.5, 4.6, .47, [("t1", 0)]), ("46607", 3.6, 6.4, .47, [("t2", 0)]),
-        ("46409", 0.5, 4.3, .43, [("t3", 0), ("t4", 1.4)]), ("5762", 4.0, 6.0, .33, [])]
+SEGS = [("46810", 1.5, 4.6, .55, [("t1", 0)], .56), ("46607", 3.6, 6.4, .45, [("t2", 0)], .6),
+        ("46409", 0.5, 4.3, .42, [("t3", 0), ("t4", 1.4)], .52), ("5762", 4.0, 6.0, .33, [], None)]
 APP_LEN, END_LEN = 3.2, 3.2
 
-def cropv(fr, cx):
-    h, w = fr.shape[:2]; cw = int(h * W / H); x0 = int(clamp(cx * w - cw / 2, 0, w - cw))
+def cropv(fr, cx, wf=None):
+    h, w = fr.shape[:2]
+    if wf:
+        bg = cv2.GaussianBlur(cv2.resize(cropv(fr, cx), (W // 4, H // 4)), (0, 0), 6); bg = cv2.resize(bg, (W, H)) * .55
+        cw = int(wf * w); x0 = int(clamp(cx * w - cw / 2, 0, w - cw)); hh = int(round(W * h / cw))
+        fg = cv2.resize(fr[:, x0:x0 + cw], (W, hh), interpolation=cv2.INTER_CUBIC).astype(np.float32)
+        y0 = (H - hh) // 2 + 60; bg[y0:y0 + hh] = np.clip(fg * 1.06 + 4, 0, 255); return bg
+    cw = int(h * W / H); x0 = int(clamp(cx * w - cw / 2, 0, w - cw))
     c = fr[:, x0:x0 + cw]; c = cv2.resize(c, (W, H), interpolation=cv2.INTER_CUBIC)
     f = c.astype(np.float32); f[..., 2] *= 1.04; f[..., 0] *= .97          # leicht warm
     return np.clip(f * 1.06 + 4, 0, 255)
@@ -70,7 +76,7 @@ END = end_layers()
 def frames():
     """yields (t, frame) for the whole reel in order"""
     t0 = 0.0; last = None
-    for clip, a, b, cx, tk in SEGS:
+    for clip, a, b, cx, tk, wf in SEGS:
         cap = cv2.VideoCapture(V + clip + ".mp4"); sfps = cap.get(5); cap.set(cv2.CAP_PROP_POS_MSEC, a * 1000)
         idx = int(round(a * sfps)); ok, cur = cap.read(); n = int(round((b - a) * FPS))
         for k in range(n):
@@ -79,7 +85,7 @@ def frames():
                 ok2, nx = cap.read()
                 if not ok2: break
                 cur = nx; idx += 1
-            fr = cropv(cur, cx)
+            fr = cropv(cur, cx, wf)
             for key, on in tk:
                 if k / FPS >= on: fr = comp(fr, TX[key], 1.0 if on == 0 else ease((k / FPS - on) / .15))
             last = fr; yield t0 + k / FPS, fr
@@ -100,7 +106,7 @@ def ffmpeg():
     import imageio_ffmpeg; return imageio_ffmpeg.get_ffmpeg_exe()
 
 if __name__ == "__main__":
-    total = sum(int(round((b - a) * FPS)) for _, a, b, _, _ in SEGS) / FPS + APP_LEN + END_LEN
+    total = sum(int(round((b - a) * FPS)) for _, a, b, _, _, _ in SEGS) / FPS + APP_LEN + END_LEN
     if len(sys.argv) > 1 and sys.argv[1] == "stills":
         want = [0.3, 2.5, 3.6, 5.0, 7.2, 9.2, 11.0, 13.5, 16.0]; got = []
         for t, fr in frames():
