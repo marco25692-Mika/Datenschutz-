@@ -55,10 +55,10 @@ select{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--l
 <a href="https://appstoreconnect.apple.com/apps/6840119452/distribution">App Store Connect<small>iPhone-App, Downloads, Prüfungen</small></a>
 <a href="https://play.google.com/console">Google Play Console<small>Android-App (geschlossener Test)</small></a>
 </div>
-<p class="muted" style="text-align:center">Gezählt wird ohne Cookies und ohne persönliche Daten – je Besuch und Seite einmal pro Sitzung.<br>Käufe in der iPhone-App erscheinen hier nicht, die stehen in App Store Connect.</p>
+<p class="muted" style="text-align:center">Gezählt wird ohne Cookies und ohne persönliche Daten – je Besuch und Seite einmal pro Sitzung.<br>iPhone-Zahlen kommen ab App-Version 1.4 dazu. Downloads und Umsatz stehen in App Store Connect.</p>
 </main>
 <script>
-var NAMES={direkt:"Direkt / Lesezeichen / App",google:"Google-Werbung",google_suche:"Google-Suche (kostenlos)",instagram:"Instagram",facebook:"Facebook",andere_suche:"Andere Suchmaschinen",andere:"Andere Websites",verlobt:"Verlobt-Seite",sitzplan:"Sitzplan-Seite",checkliste:"Checkliste-Seite",
+var NAMES={direkt:"Direkt / Lesezeichen / App",google:"Google-Werbung",google_suche:"Google-Suche (kostenlos)",instagram:"Instagram",facebook:"Facebook",andere_suche:"Andere Suchmaschinen",andere:"Andere Websites",verlobt:"Verlobt-Seite",sitzplan:"Sitzplan-Seite",ios:"iPhone-App",checkliste:"Checkliste-Seite",
  app:"Web-App",verlobt_was_jetzt:"Verlobt – was jetzt?",hochzeit_checkliste:"Hochzeits-Checkliste",sitzplan_hochzeit:"Sitzplan-Rechner"};
 function nm(k){return NAMES[k]||k.replace(/_/g," ")}
 var ALL={};
@@ -76,10 +76,10 @@ function table(id,o,empty){var e=Object.entries(o).sort(function(a,b){return b[1
   document.getElementById(id).innerHTML=e.length?e.map(function(x){return '<tr><td>'+nm(x[0])+'<div class="bar"><i style="width:'+(x[1]/mx*100)+'%"></i></div></td><td>'+x[1]+'</td></tr>'}).join(""):'<tr><td class="muted">'+empty+'</td></tr>'}
 function render(){
   var n=+document.getElementById("range").value,ds=days(n),today=iso(new Date());
-  var t=[["Besuche heute",(ALL[today]||{}).besuche||0],["Besuche ("+n+" Tage)",tot(ds,"besuche")],["Neue Hochzeiten",tot(ds,"neue_hochzeiten")],["Käufe (Web)",tot(ds,"kaeufe_web")]];
+  var t=[["Besuche heute",(ALL[today]||{}).besuche||0],["Besuche ("+n+" Tage)",tot(ds,"besuche")],["Neue Hochzeiten (Web)",tot(ds,"neue_hochzeiten")],["Neue Hochzeiten (iPhone)",tot(ds,"neue_hochzeiten_ios")],["Käufe (Web)",tot(ds,"kaeufe_web")],["Käufe (iPhone)",tot(ds,"kaeufe_ios")]];
   document.getElementById("tiles").innerHTML=t.map(function(x){return '<div class="tile"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join("");
   var mx=Math.max(1,Math.max.apply(null,ds.map(function(d){return (ALL[d]||{}).besuche||0})));
-  document.getElementById("chart").innerHTML=ds.map(function(d){var f=ALL[d]||{},v=f.besuche||0,w=f.neue_hochzeiten||0;
+  document.getElementById("chart").innerHTML=ds.map(function(d){var f=ALL[d]||{},v=f.besuche||0,w=(f.neue_hochzeiten||0)+(f.neue_hochzeiten_ios||0);
     return '<div class="col" title="'+d.slice(8)+'.'+d.slice(5,7)+'.: '+v+' Besuche, '+w+' neue Hochzeiten"><i style="height:'+(v/mx*100)+'%"></i>'+(w?'<em>'+w+'</em>':'')+'</div>'}).join("");
   function lab(d){return d.slice(8)+"."+d.slice(5,7)+"."}
   document.getElementById("axis").innerHTML='<span>'+lab(ds[0])+'</span><span>'+lab(ds[Math.floor(ds.length/2)])+'</span><span>heute</span>';
