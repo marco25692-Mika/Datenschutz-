@@ -152,7 +152,7 @@ const EN = {
 "Einmalig 9,99 € – kein Abo":"One-time €9.99 – no subscription","Entfernen":"Remove","Erledigt":"Done","Erneut":"Again","Eröffnungstanz":"First dance","Essen":"Meal","Essen & Getränke":"Food & drinks",
 "Euer persönlicher Code – nur wer ihn bekommt, kommt in eure Planung.":"Your personal code – only people who get it can join your planning.","Eure Hochzeit":"Your wedding",
 "Eure Hochzeit gemeinsam planen – Gäste, Tischplan, Budget, Dienstleister, Checkliste und Save-the-Date.":"Plan your wedding together – guests, seating plan, budget, vendors, checklist and save-the-dates.",
-"Eure Hochzeit ist angelegt 💍":"Your wedding has been created 💍","Eure Karte ist hochgeladen ✨":"Your card has been uploaded ✨",
+"Eure Hochzeit ist angelegt 💍":"Your wedding has been created 💍","Schritt 1: Eure Namen und euer Datum":"Step 1: Your names and your date","Schritt 2: Tragt eure ersten Gäste ein":"Step 2: Add your first guests","Eure Karte ist hochgeladen ✨":"Your card has been uploaded ✨",
 "Eure Karte schon gestaltet, z. B. in Canva? Ladet sie als Bild hoch (Hochformat, z. B. 1080 × 1920). Name, Datum und Ort sollten dann auf eurem Bild stehen.":"Already designed your card, e.g. in Canva? Upload it as an image (portrait, e.g. 1080 × 1920). Names, date and venue should then be on your image.",
 "Familie":"Family","Familie & Freunde (nur lesen)":"Family & friends (read only)","Fertig":"Done","Finale Gästezahl an Location/Catering":"Final guest count to venue/catering","First Look & Paarfotos":"First look & couple photos",
 "Fisch":"Fish","Fleisch":"Meat","Flitterwochen":"Honeymoon","Flitterwochen planen":"Plan the honeymoon","Floristik & Deko":"Florist & decor","Floristik & Deko anfragen":"Request florist & decor quotes","Form":"Shape",
@@ -530,6 +530,7 @@ async function createWedding() {
     try { window.jwCount && window.jwCount(["neue_hochzeiten", "hochzeit_von_" + (store.get("jw-ref") || "direkt").split("-")[0]]); } catch (e) {}
     S.wid = ref.id; store.set("wid", ref.id); S.tab = "uebersicht"; S.page = null;
     closeSheet(); toast("Eure Hochzeit ist angelegt 💍");
+    setTimeout(() => startGuided(), 900);
   } catch (e) { report(e); }
 }
 async function join(raw) {
@@ -898,6 +899,7 @@ function bulkGuestsSheet() {
     const take = names.slice(0, free === Infinity ? names.length : free);
     for (let i = 0; i < take.length; i += 400) { const b = writeBatch(db); take.slice(i, i + 400).forEach(name => { const g = { ...newGuest(), name, group }; const { id, ...data } = g; b.set(doc(col("guests"), id), data); }); await b.commit().catch(report); }
     closeSheet(); toast(`${take.length} ${take.length === 1 ? "Gast" : "Gäste"} hinzugefügt 🎉`);
+    try { window.jwStep && window.jwStep("schritt_gaeste"); } catch (e) {}
     if (take.length < names.length) setTimeout(() => needPremium("guests"), 600);
   } });
   setTimeout(() => $("#bulkNames")?.focus(), 300);
@@ -1148,7 +1150,7 @@ async function inviteSheet(r) {
 function joinSheet() {
   openSheet("Mit Code beitreten", `<p class="muted">Gib den Einladungscode ein, den du bekommen hast.</p><input class="search" id="joinCode" placeholder="ABCD-EF23" style="text-transform:uppercase;font:600 22px ui-monospace,Menlo,monospace;letter-spacing:2px;text-align:center"><button class="btn primary block" data-act="joinCode">Beitreten</button>`);
 }
-function weddingForm() {
+function weddingForm(guided = false) {
   const w = W();
   const ct = toDate(w.ceremonyTime);
   const data = { ...w, ceremonyTimeStr: ct ? hhmm(ct) : "" };
@@ -1166,7 +1168,14 @@ function weddingForm() {
       S.guests.filter(g => g.inviteToken).forEach(g => { b.set(doc(col("rsvp"), g.inviteToken), cardFS(g, g.inviteToken, w2), { merge: true }); n++; });
       if (n) b.commit().catch(report);
       closeSheet();
+      try { if (data.date || data.partner1 || data.partner2) window.jwStep && window.jwStep("schritt_daten"); } catch (e) {}
+      if (guided && !S.guests.length && canEdit()) setTimeout(() => { bulkGuestsSheet(); toast("Schritt 2: Tragt eure ersten Gäste ein"); }, 450);
     } });
+}
+// Nach dem Anlegen direkt durch die ersten Schritte führen
+function startGuided(tries = 0) {
+  if (!W() || W().id !== S.wid) { if (tries < 20) setTimeout(() => startGuided(tries + 1), 250); return; }
+  weddingForm(true); setTimeout(() => toast("Schritt 1: Eure Namen und euer Datum"), 300);
 }
 
 // ---------------- Ereignisse ----------------

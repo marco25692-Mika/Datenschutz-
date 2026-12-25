@@ -83,7 +83,7 @@ function render(){
     return '<div class="col" title="'+d.slice(8)+'.'+d.slice(5,7)+'.: '+v+' Besuche, '+w+' neue Hochzeiten"><i style="height:'+(v/mx*100)+'%"></i>'+(w?'<em>'+w+'</em>':'')+'</div>'}).join("");
   function lab(d){return d.slice(8)+"."+d.slice(5,7)+"."}
   document.getElementById("axis").innerHTML='<span>'+lab(ds[0])+'</span><span>'+lab(ds[Math.floor(ds.length/2)])+'</span><span>heute</span>';
-  var st=[["Besuche",tot(ds,"besuche")],["Web-App geöffnet",tot(ds,"seiten_app")],["Anmelden angetippt",tot(ds,"schritt_anmelden")],["Angemeldet",tot(ds,"schritt_angemeldet")],["Hochzeit angelegt",tot(ds,"neue_hochzeiten")]],m0=Math.max(1,st[0][1]);
+  var st=[["Besuche",tot(ds,"besuche")],["Web-App geöffnet",tot(ds,"seiten_app")],["Anmelden angetippt",tot(ds,"schritt_anmelden")],["Angemeldet",tot(ds,"schritt_angemeldet")],["Hochzeit angelegt",tot(ds,"neue_hochzeiten")],["Namen/Datum eingetragen",tot(ds,"schritt_daten")],["Gäste eingetragen",tot(ds,"schritt_gaeste")]],m0=Math.max(1,st[0][1]);
   document.getElementById("trichter").innerHTML=st.map(function(x,i){var p=i?(st[i-1][1]?Math.round(x[1]/st[i-1][1]*100)+" %":"–"):"";
     return '<tr><td>'+x[0]+(p?' <span class="muted">· '+p+'</span>':'')+'<div class="bar"><i style="width:'+Math.min(100,x[1]/m0*100)+'%"></i></div></td><td>'+x[1]+'</td></tr>'}).join("")+
     '<tr><td>App-Store-Knopf angetippt <span class="muted">· geht zum iPhone-Download</span><div class="bar"><i style="width:'+Math.min(100,tot(ds,"store_klick")/m0*100)+'%"></i></div></td><td>'+tot(ds,"store_klick")+'</td></tr>';
