@@ -38,6 +38,8 @@ select{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--l
 <div class="tiles" id="tiles"></div>
 <div class="card"><h2>Besuche pro Tag</h2><div class="chart" id="chart"></div><div class="axis" id="axis"></div>
 <div class="legend">Balken = Besuche · <b>Zahl oben</b> = neue Hochzeiten an dem Tag</div></div>
+<div class="card"><h2>Wo steigen die Leute aus?</h2><table id="trichter"></table>
+<div class="legend">Gezählt seit 25.12. · jeder Schritt einmal pro Besuch · % = Anteil vom Schritt davor</div></div>
 <div class="card"><h2>Woher kommen die Besucher?</h2><table id="quellen"></table></div>
 <div class="card"><h2>Neue Hochzeiten nach Herkunft</h2><table id="hochzeiten"></table></div>
 <div class="card"><h2>Welche Seiten?</h2><table id="seiten"></table></div>
@@ -48,7 +50,7 @@ select{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--l
 <a href="/verlobt-was-jetzt.html?ref=google">Ziel der Google-Werbung<small>/verlobt-was-jetzt.html?ref=google</small></a>
 <a href="/sitzplan-hochzeit.html">Sitzplan-Rechner (SEO)<small>/sitzplan-hochzeit.html</small></a>
 <a href="/hochzeit-checkliste.html">Hochzeits-Checkliste (SEO)<small>/hochzeit-checkliste.html</small></a>
-<a href="https://ads.google.com/aw/overview?campaignId=24661850099&ocid=8736419446">Google Ads – Kampagne<small>Klicks, Kosten, Laufzeit 26.12.–15.01.</small></a>
+<a href="https://ads.google.com/aw/overview?campaignId=24661850099&ocid=8736419446">Google Ads – Kampagne<small>Klicks, Kosten, Laufzeit 23.12.–15.01.</small></a>
 <a href="https://search.google.com/search-console?resource_id=https://ja-wort-hochzeitsplaner.web.app/">Google Search Console<small>Wie oft wir in der Google-Suche erscheinen</small></a>
 <a href="https://appstoreconnect.apple.com/apps/6840119452/distribution">App Store Connect<small>iPhone-App, Downloads, Prüfungen</small></a>
 <a href="https://play.google.com/console">Google Play Console<small>Android-App (geschlossener Test)</small></a>
@@ -81,6 +83,10 @@ function render(){
     return '<div class="col" title="'+d.slice(8)+'.'+d.slice(5,7)+'.: '+v+' Besuche, '+w+' neue Hochzeiten"><i style="height:'+(v/mx*100)+'%"></i>'+(w?'<em>'+w+'</em>':'')+'</div>'}).join("");
   function lab(d){return d.slice(8)+"."+d.slice(5,7)+"."}
   document.getElementById("axis").innerHTML='<span>'+lab(ds[0])+'</span><span>'+lab(ds[Math.floor(ds.length/2)])+'</span><span>heute</span>';
+  var st=[["Besuche",tot(ds,"besuche")],["Web-App geöffnet",tot(ds,"seiten_app")],["Anmelden angetippt",tot(ds,"schritt_anmelden")],["Angemeldet",tot(ds,"schritt_angemeldet")],["Hochzeit angelegt",tot(ds,"neue_hochzeiten")]],m0=Math.max(1,st[0][1]);
+  document.getElementById("trichter").innerHTML=st.map(function(x,i){var p=i?(st[i-1][1]?Math.round(x[1]/st[i-1][1]*100)+" %":"–"):"";
+    return '<tr><td>'+x[0]+(p?' <span class="muted">· '+p+'</span>':'')+'<div class="bar"><i style="width:'+Math.min(100,x[1]/m0*100)+'%"></i></div></td><td>'+x[1]+'</td></tr>'}).join("")+
+    '<tr><td>App-Store-Knopf angetippt <span class="muted">· geht zum iPhone-Download</span><div class="bar"><i style="width:'+Math.min(100,tot(ds,"store_klick")/m0*100)+'%"></i></div></td><td>'+tot(ds,"store_klick")+'</td></tr>';
   table("quellen",sum(ds,"quelle_"),"Noch keine Besuche gezählt.");
   table("hochzeiten",sum(ds,"hochzeit_von_"),"Noch keine neuen Hochzeiten gezählt.");
   table("seiten",sum(ds,"seiten_"),"Noch keine Seitenaufrufe gezählt.");

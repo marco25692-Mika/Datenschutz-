@@ -15,6 +15,14 @@
         }).catch(function () {});
       } catch (e) {}
     };
+    window.jwStep = function (name, extra) {
+      try { var k = "jws-" + name; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) {}
+      window.jwCount(extra ? [name, extra] : [name]);
+    };
+    document.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (a && /apps\.apple\.com|play\.google\.com/.test(a.href)) window.jwStep("store_klick", "store_klick_" + page);
+    }, true);
     var page = (location.pathname.replace(/^\/|\.html$/g, "") || "app").replace(/^index$/, "app");
     var once = "jwv-" + page;
     try { if (sessionStorage.getItem(once)) return; sessionStorage.setItem(once, "1"); } catch (e) {}

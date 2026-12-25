@@ -481,24 +481,29 @@ function startData() {
 }
 
 async function login(kind) {
+  try { window.jwStep && window.jwStep("schritt_anmelden", "anmelden_" + kind); } catch (e) {}
   try {
     let provider;
     if (kind === "apple") { provider = new OAuthProvider("apple.com"); provider.addScope("email"); provider.addScope("name"); provider.setCustomParameters({ locale: "de_DE" }); }
     else { provider = new GoogleAuthProvider(); provider.setCustomParameters({ prompt: "select_account" }); }
     const res = await signInWithPopup(auth, provider);
+    try { window.jwStep && window.jwStep("schritt_angemeldet"); } catch (e) {}
     if (res.user.displayName && !store.get("myName")) store.set("myName", res.user.displayName);
   } catch (e) { if (!String(e.code).includes("popup-closed")) toast(friendly(e)); }
 }
 
 const emailVal = () => ($("#lgEmail")?.value || "").trim();
 async function emailLogin() {
-  try { await signInWithEmailAndPassword(auth, emailVal(), $("#lgPass").value); } catch (e) { toast(friendly(e)); }
+  try { window.jwStep && window.jwStep("schritt_anmelden", "anmelden_email"); } catch (e) {}
+  try { await signInWithEmailAndPassword(auth, emailVal(), $("#lgPass").value); try { window.jwStep && window.jwStep("schritt_angemeldet"); } catch (e) {} } catch (e) { toast(friendly(e)); }
 }
 async function emailRegister() {
   const name = ($("#lgName")?.value || "").trim();
   if (!name) { toast("Bitte gib deinen Namen ein."); return; }
+  try { window.jwStep && window.jwStep("schritt_anmelden", "anmelden_email_neu"); } catch (e) {}
   try {
     const res = await createUserWithEmailAndPassword(auth, emailVal(), $("#lgPass").value);
+    try { window.jwStep && window.jwStep("schritt_angemeldet"); } catch (e) {}
     store.set("myName", name); await updateProfile(res.user, { displayName: name }).catch(() => {}); render();
   } catch (e) { toast(friendly(e)); }
 }
