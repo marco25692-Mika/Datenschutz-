@@ -449,9 +449,14 @@ function listenWeddings() {
   if (!S.user) return;
   unsubW = onSnapshot(query(collection(db, "weddings"), where("memberIds", "array-contains", S.user.uid)), snap => {
     S.weddings = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (toDate(a.createdAt) || 0) - (toDate(b.createdAt) || 0));
+    const firstLoad = !S.loaded;
     if (!S.loaded) setTimeout(premiumReturn, 0);
     S.loaded = true;
-    if (S.user?.isAnonymous && !snap.docs.length && store.get("autoCreate")) { store.set("autoCreate", null); setTimeout(() => createWedding(), 0); }
+    // Neu angemeldet und noch keine Hochzeit (ohne Einladungscode) → direkt anlegen, statt auf dem Willkommens-Bildschirm zu warten
+    if (firstLoad && !snap.metadata.fromCache && !snap.docs.length && !store.get("pendingCode") && (S.user?.isAnonymous ? store.get("autoCreate") : !sessionStorage.getItem("jw-auto-" + S.user.uid))) {
+      store.set("autoCreate", null); try { sessionStorage.setItem("jw-auto-" + S.user.uid, "1"); } catch (e) {}
+      setTimeout(() => createWedding(), 0);
+    }
     if (!S.weddings.find(w => w.id === S.wid)) S.wid = S.weddings[0]?.id || "";
     store.set("wid", S.wid);
     const w = S.weddings.find(x => x.id === S.wid) || null;
