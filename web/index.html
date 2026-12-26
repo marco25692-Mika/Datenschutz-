@@ -152,7 +152,7 @@ const EN = {
 "Einmalig 9,99 € – kein Abo":"One-time €9.99 – no subscription","Entfernen":"Remove","Erledigt":"Done","Erneut":"Again","Eröffnungstanz":"First dance","Essen":"Meal","Essen & Getränke":"Food & drinks",
 "Euer persönlicher Code – nur wer ihn bekommt, kommt in eure Planung.":"Your personal code – only people who get it can join your planning.","Eure Hochzeit":"Your wedding",
 "Eure Hochzeit gemeinsam planen – Gäste, Tischplan, Budget, Dienstleister, Checkliste und Save-the-Date.":"Plan your wedding together – guests, seating plan, budget, vendors, checklist and save-the-dates.",
-"Eure Hochzeit ist angelegt 💍":"Your wedding has been created 💍","Schritt 1: Eure Namen und euer Datum":"Step 1: Your names and your date","Schritt 2: Tragt eure ersten Gäste ein":"Step 2: Add your first guests","Eure Karte ist hochgeladen ✨":"Your card has been uploaded ✨",
+"Eure Hochzeit ist angelegt 💍":"Your wedding has been created 💍","Bisher ist eure Planung nur in diesem Browser gespeichert. Mit einem Konto ist sie sicher – und ihr könnt auf jedem Gerät und in der iPhone-App weiterplanen.":"So far your planning is only stored in this browser. With an account it is safe – and you can keep planning on any device and in the iPhone app.","Noch ohne Konto – nur in diesem Browser gespeichert. Mit Google oder E-Mail sichern, dauert 10 Sekunden.":"No account yet – only stored in this browser. Save with Google or email, takes 10 seconds.","Mit diesem Google-Konto gibt es schon ein Ja-Wort-Konto. Dorthin wechseln? Was du hier ohne Konto eingetragen hast, bleibt dabei nicht erhalten.":"There is already a Ja-Wort account for this Google account. Switch to it? What you entered here without an account will not be kept.","Du planst noch ohne Konto. Wenn du dich abmeldest, ist deine Planung weg. Trotzdem abmelden?":"You are planning without an account. If you sign out, your planning is gone. Sign out anyway?","Mit dieser E-Mail gibt es schon ein Konto. Melde dich ab und dort an – oder nimm eine andere E-Mail.":"There is already an account with this email. Sign out and sign in there – or use a different email.","💍 Kostenlos loslegen – ohne Anmeldung":"💍 Start for free – no sign-up","Sofort ausprobieren. Ein Konto braucht ihr erst, wenn ihr eure Planung sichern oder teilen wollt.":"Try it right away. You only need an account to save or share your planning.","Schon ein Konto?":"Already have an account?","Planung sichern":"Save your planning","Mit Google sichern":"Save with Google","Oder mit E-Mail":"Or with email","Konto erstellen & sichern":"Create account & save","Alles, was ihr schon eingetragen habt, bleibt erhalten.":"Everything you have entered stays.","Erst Planung sichern, dann freischalten":"Save your planning first, then unlock","Gesichert 💍 Eure Planung ist jetzt in eurem Konto.":"Saved 💍 Your planning is now in your account.","Zum Einladen braucht ihr ein Konto.":"You need an account to invite people.","Schritt 1: Eure Namen und euer Datum":"Step 1: Your names and your date","Schritt 2: Tragt eure ersten Gäste ein":"Step 2: Add your first guests","Eure Karte ist hochgeladen ✨":"Your card has been uploaded ✨",
 "Eure Karte schon gestaltet, z. B. in Canva? Ladet sie als Bild hoch (Hochformat, z. B. 1080 × 1920). Name, Datum und Ort sollten dann auf eurem Bild stehen.":"Already designed your card, e.g. in Canva? Upload it as an image (portrait, e.g. 1080 × 1920). Names, date and venue should then be on your image.",
 "Familie":"Family","Familie & Freunde (nur lesen)":"Family & friends (read only)","Fertig":"Done","Finale Gästezahl an Location/Catering":"Final guest count to venue/catering","First Look & Paarfotos":"First look & couple photos",
 "Fisch":"Fish","Fleisch":"Meat","Flitterwochen":"Honeymoon","Flitterwochen planen":"Plan the honeymoon","Floristik & Deko":"Florist & decor","Floristik & Deko anfragen":"Request florist & decor quotes","Form":"Shape",
@@ -259,7 +259,7 @@ if (LANG === "en") {
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", startI18n) : startI18n();
 }
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, OAuthProvider, signOut, reauthenticateWithPopup, deleteUser, updateProfile, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, OAuthProvider, signOut, reauthenticateWithPopup, deleteUser, updateProfile, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, EmailAuthProvider, reauthenticateWithCredential, signInAnonymously, linkWithPopup, linkWithCredential } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, doc, onSnapshot, query, where, setDoc, updateDoc, deleteDoc, getDoc, getDocs, writeBatch, Timestamp, arrayUnion, arrayRemove, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app = initializeApp({
@@ -374,7 +374,8 @@ function paywall(feature) {
   <div id="ppButtons" style="min-height:50px"><p class="small muted center">PayPal wird geladen …</p></div>
   <p class="small muted center">Sichere Zahlung über PayPal – auch mit Kredit- oder Debitkarte ohne PayPal-Konto. Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</p>`
   : `<div class="card center">Premium kann das Brautpaar freischalten – danach habt ihr es alle.</div>`}`, { readOnly: true });
-  if (canManage()) renderPayPal();
+  if (canManage() && !isGuest()) renderPayPal();
+  else if (isGuest() && $("#ppButtons")) $("#ppButtons").innerHTML = `<button class="btn primary block" data-act="secureSheet">Erst Planung sichern, dann freischalten</button>`;
 }
 let ppSdk = null;
 function loadPayPal() {
@@ -450,6 +451,7 @@ function listenWeddings() {
     S.weddings = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (toDate(a.createdAt) || 0) - (toDate(b.createdAt) || 0));
     if (!S.loaded) setTimeout(premiumReturn, 0);
     S.loaded = true;
+    if (S.user?.isAnonymous && !snap.docs.length && store.get("autoCreate")) { store.set("autoCreate", null); setTimeout(() => createWedding(), 0); }
     if (!S.weddings.find(w => w.id === S.wid)) S.wid = S.weddings[0]?.id || "";
     store.set("wid", S.wid);
     const w = S.weddings.find(x => x.id === S.wid) || null;
@@ -512,6 +514,62 @@ async function emailReset() {
   try { await sendPasswordResetEmail(auth, emailVal()); toast("Wir haben dir eine E-Mail zum Zurücksetzen geschickt."); } catch (e) { toast(friendly(e)); }
 }
 let loginMode = "start";
+
+// ---------------- Ohne Konto ausprobieren / später sichern ----------------
+const isGuest = () => !!S.user?.isAnonymous;
+async function tryNow() {
+  try { window.jwStep && window.jwStep("schritt_ausprobieren"); } catch (e) {}
+  try { store.set("autoCreate", 1); await signInAnonymously(auth); }
+  catch (e) { store.set("autoCreate", null); toast(friendly(e)); }
+}
+function afterSecured(name) {
+  S.user = auth.currentUser;
+  const n = name || S.user.displayName || "";
+  if (n) { store.set("myName", n); if (S.wid) updateDoc(wref(), { [`names.${S.user.uid}`]: n }).catch(() => {}); }
+  try { window.jwStep && window.jwStep("schritt_gesichert"); } catch (e) {}
+  closeSheet(); toast("Gesichert 💍 Eure Planung ist jetzt in eurem Konto."); render();
+}
+async function secureGoogle() {
+  const provider = new GoogleAuthProvider(); provider.setCustomParameters({ prompt: "select_account" });
+  try { const res = await linkWithPopup(auth.currentUser, provider); afterSecured(res.user.displayName); }
+  catch (e) {
+    if (String(e.code).includes("popup-closed")) return;
+    if (String(e.code).includes("credential-already-in-use") || String(e.code).includes("email-already-in-use")) {
+      if (confirm(tr("Mit diesem Google-Konto gibt es schon ein Ja-Wort-Konto. Dorthin wechseln? Was du hier ohne Konto eingetragen hast, bleibt dabei nicht erhalten."))) {
+        try { await signInWithPopup(auth, provider); closeSheet(); } catch (e2) { toast(friendly(e2)); }
+      }
+      return;
+    }
+    toast(friendly(e));
+  }
+}
+async function secureEmail() {
+  const name = ($("#scName")?.value || "").trim(), email = ($("#scEmail")?.value || "").trim(), pw = $("#scPass")?.value || "";
+  if (!name) { toast("Bitte gib deinen Namen ein."); return; }
+  try {
+    const res = await linkWithCredential(auth.currentUser, EmailAuthProvider.credential(email, pw));
+    await updateProfile(res.user, { displayName: name }).catch(() => {});
+    afterSecured(name);
+  } catch (e) {
+    if (String(e.code).includes("email-already-in-use") || String(e.code).includes("credential-already-in-use")) { toast("Mit dieser E-Mail gibt es schon ein Konto. Melde dich ab und dort an – oder nimm eine andere E-Mail."); return; }
+    toast(friendly(e));
+  }
+}
+function secureSheet(reason) {
+  openSheet("Planung sichern", `${reason ? `<p><b>${esc(reason)}</b></p>` : ""}<p class="muted">Bisher ist eure Planung nur in diesem Browser gespeichert. Mit einem Konto ist sie sicher – und ihr könnt auf jedem Gerät und in der iPhone-App weiterplanen.</p>
+  <button class="gbtn" data-act="secureGoogle">${IC.google} Mit Google sichern</button>
+  <div class="card" style="text-align:left"><b>Oder mit E-Mail</b>
+   <div class="field" style="margin-top:10px"><label for="scName">Dein Name</label><input id="scName" autocomplete="name" placeholder="z. B. Anna"></div>
+   <div class="field"><label for="scEmail">E-Mail</label><input id="scEmail" type="email" autocomplete="email" inputmode="email"></div>
+   <div class="field"><label for="scPass">Passwort (mind. 6 Zeichen)</label><input id="scPass" type="password" autocomplete="new-password"></div>
+   <button class="btn primary block" data-act="secureEmail">Konto erstellen & sichern</button></div>
+  <p class="small muted center">Alles, was ihr schon eingetragen habt, bleibt erhalten.</p>`, { readOnly: true });
+}
+const needAccount = reason => { if (!isGuest()) return false; secureSheet(reason); return true; };
+function guestBanner() {
+  if (!isGuest()) return "";
+  return `<div class="card" data-act="secureSheet" style="cursor:pointer;display:flex;gap:12px;align-items:center;border:1px solid var(--gold,#c4964a)"><div style="font-size:26px">🔒</div><div class="grow"><b>Planung sichern</b><div class="small muted">Noch ohne Konto – nur in diesem Browser gespeichert. Mit Google oder E-Mail sichern, dauert 10 Sekunden.</div></div>›</div>`;
+}
 
 // ---------------- Hochzeit anlegen / beitreten ----------------
 function editableDefaults() {
@@ -821,6 +879,9 @@ function viewLogin() {
   const code = store.get("pendingCode");
   return `<div class="login">${IC.rings}<h1>Ja-Wort</h1><p class="muted">Eure Hochzeit gemeinsam planen – Gäste, Tischplan, Budget, Dienstleister, Checkliste und Save-the-Date.</p>
   ${code ? `<div class="card"><b>Du wurdest eingeladen 🎉</b><div class="code">${prettyCode(code)}</div><span class="small muted">Melde dich an – danach bist du automatisch im Team.</span></div>` : ""}
+  ${code ? "" : `<button class="btn primary block" data-act="tryNow" style="font-size:17px;padding:15px">💍 Kostenlos loslegen – ohne Anmeldung</button>
+  <p class="small muted" style="margin:4px 0 18px">Sofort ausprobieren. Ein Konto braucht ihr erst, wenn ihr eure Planung sichern oder teilen wollt.</p>
+  <div class="small muted" style="margin:6px 0">Schon ein Konto?</div>`}
   <button class="gbtn" data-act="login" data-k="google">${IC.google} Mit Google anmelden</button>
   ${loginMode === "start" ? `<button class="gbtn" data-act="loginMode" data-k="login">✉️ Mit E-Mail anmelden</button><button class="btn ghost" data-act="loginMode" data-k="register">Neu hier? Konto mit E-Mail erstellen</button>` : `<div class="card" style="text-align:left">
    <b>${loginMode === "register" ? "Konto erstellen" : "Mit E-Mail anmelden"}</b>
@@ -856,6 +917,7 @@ function viewOverview() {
   return `${header("Übersicht", canEdit() ? `<button class="btn sm" data-act="editWedding">Bearbeiten</button>` : "")}
   <div class="card hero"><div class="row between"><div class="grow"><div class="names">${esc(coupleTitle(w))}</div><div class="muted">${d ? dLong(d) + (ct ? " · " + hhmm(ct) + " Uhr" : "") : "Datum noch offen"}${blank(w.place) ? "" : " · " + esc(w.place)}</div></div>${IC.ringsW}</div>
   ${dl != null ? `<div style="margin-top:14px"><span class="big">${dl >= 0 ? dl : 0}</span> <span class="muted">${dl > 0 ? (dl === 1 ? "Tag" : "Tage") + " bis zum großen Tag" : dl === 0 ? "Heute ist euer Tag! 💍" : "Tage – ihr seid verheiratet 🎉"}</span></div>` : ""}</div>
+  ${guestBanner()}
   ${onboardingCard(w, d)}
   ${canManage() ? `<div class="list">${!Object.values(w.roles || {}).includes("partner") && !onboardingCard(w, d) ? `<div class="item" data-act="invite" data-k="partner"><div class="avatar">💞</div><div class="grow"><div class="t">Partner/in einladen</div><div class="small muted">Plant gemeinsam mit gleichen Rechten – jede/r mit eigenem Login.</div></div>›</div>` : ""}
   <div class="item" data-act="invite" data-k="trauzeuge"><div class="avatar">👯</div><div class="grow"><div class="t">Trauzeugen einladen</div><div class="small muted">Euer persönlicher Code – nur wer ihn bekommt, kommt in eure Planung.</div></div>›</div></div>` : ""}
@@ -1186,7 +1248,7 @@ const A = {
   emailLogin: () => emailLogin(),
   emailRegister: () => emailRegister(),
   emailReset: () => emailReset(),
-  logout: () => { signOut(auth); store.set("wid", null); S.tab = "uebersicht"; S.page = null; },
+  logout: () => { if (isGuest() && !confirm(tr("Du planst noch ohne Konto. Wenn du dich abmeldest, ist deine Planung weg. Trotzdem abmelden?"))) return; signOut(auth); store.set("wid", null); S.tab = "uebersicht"; S.page = null; },
   tab: d => { S.tab = d.k; S.page = null; history.replaceState(null, "", "#" + d.k); window.scrollTo(0, 0); render(); },
   page: d => { S.tab = "mehr"; S.page = d.k || null; history.replaceState(null, "", "#" + (d.k || "mehr")); window.scrollTo(0, 0); render(); },
   closeSheet: () => { closeSheet(); if (bulk) { bulk = null; } },
@@ -1196,7 +1258,11 @@ const A = {
   joinSheet: () => joinSheet(),
   joinCode: async () => { const v = $("#joinCode")?.value; try { const r = await join(v); closeSheet(); toast(`Willkommen im Team – als ${inviteLabel(r)} 🎉`); render(); } catch (e) { toast(e.code ? friendly(e) : e.message); } },
   editWedding: () => canEdit() && weddingForm(),
-  invite: d => { if (d.k === "trauzeuge" && needPremium("trauzeugen")) return; inviteSheet(d.k); },
+  invite: d => { if (needAccount("Zum Einladen braucht ihr ein Konto.")) return; if (d.k === "trauzeuge" && needPremium("trauzeugen")) return; inviteSheet(d.k); },
+  tryNow: () => tryNow(),
+  secureSheet: () => secureSheet(),
+  secureGoogle: () => secureGoogle(),
+  secureEmail: () => secureEmail(),
   premium: () => paywall(null),
   lang: () => { try { localStorage.setItem("lang", LANG === "en" ? "de" : "en"); } catch {} location.reload(); },
   shareInvite: () => shareText(window.__inviteText || ""),
