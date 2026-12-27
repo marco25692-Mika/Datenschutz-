@@ -5,9 +5,13 @@
     var KEY = "AIzaSyCPar7YluKTiTkBtsdyOhzGRS5ula8QOsU", P = "projects/ja-wort-hochzeitsplaner/databases/(default)/documents";
     function day() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
     function clean(s) { return String(s).toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 50); }
+    // In der Android-App (Capacitor) eigene Felder zählen, damit Web und Android getrennt bleiben
+    var AND = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
     window.jwCount = function (fields) {
       try {
         if (navigator.webdriver) return;
+        if (AND) fields = fields.filter(function (f) { return !/^hochzeit_von_|^anmelden_/.test(f); }).map(function (f) { return f + "_android"; });
+        if (!fields.length) return;
         var t = fields.map(function (f) { return { fieldPath: clean(f), increment: { integerValue: "1" } }; });
         fetch("https://firestore.googleapis.com/v1/" + P + ":commit?key=" + KEY, {
           method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
@@ -23,6 +27,7 @@
       var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
       if (a && /apps\.apple\.com|play\.google\.com/.test(a.href)) window.jwStep("store_klick", "store_klick_" + page);
     }, true);
+    if (AND) { try { if (!sessionStorage.getItem("jwv-android")) { sessionStorage.setItem("jwv-android", "1"); window.jwCount(["app_start"]); } } catch (e) {} return; }
     var page = (location.pathname.replace(/^\/|\.html$/g, "") || "app").replace(/^index$/, "app");
     var once = "jwv-" + page;
     try { if (sessionStorage.getItem(once)) return; sessionStorage.setItem(once, "1"); } catch (e) {}

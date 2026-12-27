@@ -76,7 +76,7 @@ function table(id,o,empty){var e=Object.entries(o).sort(function(a,b){return b[1
   document.getElementById(id).innerHTML=e.length?e.map(function(x){return '<tr><td>'+nm(x[0])+'<div class="bar"><i style="width:'+(x[1]/mx*100)+'%"></i></div></td><td>'+x[1]+'</td></tr>'}).join(""):'<tr><td class="muted">'+empty+'</td></tr>'}
 function render(){
   var n=+document.getElementById("range").value,ds=days(n),today=iso(new Date());
-  var t=[["Besuche heute",(ALL[today]||{}).besuche||0],["Besuche ("+n+" Tage)",tot(ds,"besuche")],["Neue Hochzeiten (Web)",tot(ds,"neue_hochzeiten")],["Neue Hochzeiten (iPhone)",tot(ds,"neue_hochzeiten_ios")],["Käufe (Web)",tot(ds,"kaeufe_web")],["Käufe (iPhone)",tot(ds,"kaeufe_ios")],["Einladungen geöffnet (Gäste)",tot(ds,"karte_geoeffnet")],["Gäste-Antworten",tot(ds,"karte_antwort")]];
+  var t=[["Besuche heute",(ALL[today]||{}).besuche||0],["Besuche ("+n+" Tage)",tot(ds,"besuche")],["Neue Hochzeiten (Web)",tot(ds,"neue_hochzeiten")],["Neue Hochzeiten (iPhone)",tot(ds,"neue_hochzeiten_ios")],["Neue Hochzeiten (Android)",tot(ds,"neue_hochzeiten_android")],["Android-App geöffnet",tot(ds,"app_start_android")],["Käufe (Web)",tot(ds,"kaeufe_web")],["Käufe (iPhone)",tot(ds,"kaeufe_ios")],["Einladungen geöffnet (Gäste)",tot(ds,"karte_geoeffnet")],["Gäste-Antworten",tot(ds,"karte_antwort")]];
   document.getElementById("tiles").innerHTML=t.map(function(x){return '<div class="tile"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join("");
   var mx=Math.max(1,Math.max.apply(null,ds.map(function(d){return (ALL[d]||{}).besuche||0})));
   document.getElementById("chart").innerHTML=ds.map(function(d){var f=ALL[d]||{},v=f.besuche||0,w=(f.neue_hochzeiten||0)+(f.neue_hochzeiten_ios||0);
