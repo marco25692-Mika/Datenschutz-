@@ -112,6 +112,8 @@ nav.tabs svg{width:24px;height:24px}
 .spinner{width:34px;height:34px;border:3px solid var(--rose);border-top-color:var(--berry);border-radius:50%;animation:sp 1s linear infinite;margin:30vh auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 .hide{display:none!important}
+.input{width:100%;box-sizing:border-box;border:1px solid var(--line,#e8dcdc);border-radius:12px;padding:11px 12px;font-size:16px;background:#fff;margin-top:4px}
+.dlad{border:1.5px solid #c4984a}
 </style>
 <script src="/zaehler.js" defer></script>
 </head>
@@ -870,7 +872,7 @@ function draw() {
   tabs.firstElementChild.innerHTML = TABS.map(([k, l, i]) => `<button data-act="tab" data-k="${k}" class="${S.tab === k ? "on" : ""}">${i}<span>${l}</span></button>`).join("");
   const y = window.scrollY;
   const v = { uebersicht: viewOverview, gaeste: viewGuests, tische: viewTables, aufgaben: viewTasks, mehr: viewMore }[S.tab] || viewOverview;
-  const sub = { budget: viewBudget, dienstleister: viewVendors, ablauf: viewSchedule, pinnwand: viewNotes, std: viewSTD, team: viewTeam };
+  const sub = { budget: viewBudget, dienstleister: viewVendors, finden: viewFinder, ablauf: viewSchedule, pinnwand: viewNotes, std: viewSTD, team: viewTeam };
   const active = document.activeElement?.id;
   const kept = {}; app.querySelectorAll("input[id],textarea[id]").forEach(el => { if (el.type !== "checkbox" && el.id !== "guestSearch") kept[el.id] = el.value; });
   app.innerHTML = (S.tab === "mehr" && S.page && sub[S.page]) ? sub[S.page]() : v();
@@ -1061,6 +1063,7 @@ function viewMore() {
   return `${header("Mehr")}${PAYPAL_CLIENT_ID ? (isPremium() ? `<div class="card small" style="margin-bottom:12px">✅ Ja-Wort Premium ist aktiv</div>` : `<div class="list" style="margin-bottom:12px"><div class="item" data-act="premium"><div class="avatar">✨</div><div class="grow t">Ja-Wort Premium freischalten</div>›</div></div>`) : ""}<div class="list">
   ${it("std", "💌", "Save-the-Date & Antworten", `${S.guests.filter(g => g.invitedAt).length} von ${S.guests.length} verschickt`)}
   ${it("budget", "💶", "Budget", b.total ? eur(b.left) + " noch frei" : eur(b.used) + " verplant")}
+  ${it("finden", "🔎", "Dienstleister finden", "In eurer Nähe – neu")}
   ${it("dienstleister", "📸", "Dienstleister", `${b.booked.length} gebucht`)}
   ${it("ablauf", "🕑", "Tagesablauf", `${S.schedule.length} Programmpunkte`)}
   ${it("pinnwand", "📌", "Pinnwand", `${S.notes.length} Notizen`)}
@@ -1091,6 +1094,7 @@ function vendorPill(v) { const s = v.status; return `<span class="pill ${s === "
 function viewVendors() {
   const cats = O.vendorCategories.concat(S.vendors.map(v => v.category).filter(c => !O.vendorCategories.includes(c)));
   return `${back(header("Dienstleister", addBtn("addVendor", "Dienstleister hinzufügen")))}
+  <button class="btn block" style="margin:0 0 12px" data-act="page" data-k="finden">🔎 Dienstleister in eurer Nähe finden</button>
   ${S.vendors.length ? cats.map(c => { const l = S.vendors.filter(v => v.category === c).sort((a, b) => (a.status === "gebucht" ? -1 : 0) - (b.status === "gebucht" ? -1 : 0)); if (!l.length) return ""; return `<div class="sec">${esc(c)}</div><div class="list">${l.map(v => `<div class="item" data-act="editVendor" data-id="${v.id}"><div class="grow"><div class="t ${v.status === "verworfen" ? "strike" : ""}">${esc(v.name || "Ohne Namen")}</div><div class="small muted">${[v.price ? eur(v.price) : "", v.deposit ? "Anzahlung " + eur(v.deposit) : "", toDate(v.dueDate) ? "fällig " + dShort(toDate(v.dueDate)) : ""].filter(Boolean).join(" · ")}</div></div>${vendorPill(v)}</div>`).join("")}</div>`; }).join("") :
   `<div class="card empty">Noch keine Dienstleister. Legt pro Bereich mehrere Angebote an, vergleicht sie und entscheidet euch für eines.</div>`}`;
 }
@@ -1104,6 +1108,96 @@ function vendorForm(v, isNew) {
     extra: links + extra,
     onSave: async x => { await save("vendors", { ...x, createdAt: v.createdAt || Timestamp.now() }); closeSheet(); }, onDelete: isNew ? null : () => remove("vendors", v.id) });
 }
+
+// ---------------- Dienstleister finden (Verzeichnis) ----------------
+const DL_CATS = ["Location", "Catering", "Fotograf/in", "Videograf/in", "DJ / Band", "Trauredner/in", "Hochzeitsplaner/in", "Floristik & Deko", "Hochzeitstorte", "Brautkleid & Accessoires", "Anzug", "Ringe", "Haare & Make-up", "Papeterie", "Fotobox", "Transport", "Sonstiges"];
+const DL = { all: null, loading: false, center: null, label: "", radius: 50, cat: "Alle", err: "" };
+const dlKm = (a, b) => { const R = 6371, r = x => x * Math.PI / 180, dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng); const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const dlUrl = u => !u ? "" : /^https?:/.test(u) ? u : "https://" + u;
+const dlInsta = h => !h ? "" : /^https?:/.test(h) ? h : "https://instagram.com/" + h.replace(/^@/, "");
+const dlAd = v => { const d = toDate(v.anzeigeBis); return !!(d && d > new Date()); };
+async function dlLoad() {
+  if (DL.all || DL.loading) return;
+  DL.loading = true;
+  try { const snap = await getDocs(query(collection(db, "dienstleister"), where("aktiv", "==", true))); DL.all = snap.docs.map(d => ({ id: d.id, ...d.data() })); }
+  catch (e) { DL.all = []; DL.err = "Das Verzeichnis konnte nicht geladen werden."; }
+  DL.loading = false; render();
+}
+async function dlGeocode(q) {
+  const key = "jw-geo-" + q.toLowerCase();
+  try { const c = JSON.parse(localStorage.getItem(key) || "null"); if (c) return c; } catch {}
+  const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de,at,ch&accept-language=de&q=" + encodeURIComponent(q));
+  const j = await r.json();
+  if (!j.length) return null;
+  const c = { lat: +j[0].lat, lng: +j[0].lon, label: (j[0].display_name || q).split(",").slice(0, 2).join(",").trim() };
+  try { localStorage.setItem(key, JSON.stringify(c)); } catch {}
+  return c;
+}
+function dlResults() {
+  if (!DL.all || !DL.center) return [];
+  return DL.all
+    .filter(v => DL.cat === "Alle" || v.kategorie === DL.cat)
+    .filter(v => typeof v.lat === "number" && typeof v.lng === "number")
+    .map(v => ({ ...v, km: dlKm(DL.center, v), ad: dlAd(v) }))
+    .filter(v => v.km <= DL.radius || v.km <= (+v.umkreis || 0))
+    .sort((a, b) => (b.ad - a.ad) || (a.km - b.km));
+}
+function viewFinder() {
+  dlLoad();
+  const place = DL.label || W().place || "";
+  const res = dlResults();
+  const card = v => `<div class="card dl ${v.ad ? "dlad" : ""}" style="margin-bottom:10px">
+      ${v.ad ? `<span class="pill gold" style="float:right">Anzeige</span>` : ""}
+      <div class="t" style="font-weight:700;font-size:17px">${esc(v.name)}</div>
+      <div class="small muted">${esc(v.kategorie || "")} · ${esc([v.plz, v.ort].filter(Boolean).join(" "))} · ${v.km < 1 ? "unter 1" : Math.round(v.km)} km${+v.preisAb ? " · ab " + eur(+v.preisAb) : ""}</div>
+      ${v.beschreibung ? `<p style="margin:8px 0 10px">${esc(v.beschreibung)}</p>` : ""}
+      <div class="row" style="flex-wrap:wrap;gap:8px">
+        ${v.webseite ? `<a class="btn sm" data-dl="${v.id}" href="${esc(dlUrl(v.webseite))}" target="_blank" rel="noopener">🌐 Webseite</a>` : ""}
+        ${v.instagram ? `<a class="btn sm" data-dl="${v.id}" href="${esc(dlInsta(v.instagram))}" target="_blank" rel="noopener">📷 Instagram</a>` : ""}
+        ${v.email ? `<a class="btn sm" data-dl="${v.id}" href="mailto:${esc(v.email)}?subject=${encodeURIComponent("Anfrage Hochzeit" + (toDate(W().date) ? " am " + dShort(toDate(W().date)) : ""))}&body=${encodeURIComponent("Hallo,\n\nwir planen unsere Hochzeit" + (toDate(W().date) ? " am " + dShort(toDate(W().date)) : "") + (W().place ? " in " + W().place : "") + " und haben euch über Ja-Wort gefunden. Habt ihr an dem Tag noch Zeit?\n\nViele Grüße")}">✉️ Anfragen</a>` : ""}
+        ${v.telefon ? `<a class="btn sm" data-dl="${v.id}" href="tel:${esc(v.telefon)}">📞 Anrufen</a>` : ""}
+        ${canEdit() ? `<button class="btn sm primary" data-act="dlAdd" data-id="${v.id}">＋ Zu unseren Dienstleistern</button>` : ""}
+      </div></div>`;
+  let body;
+  if (!DL.center) body = `<div class="card empty">Gebt euren Ort oder eure Postleitzahl ein – wir zeigen euch Hochzeits-Dienstleister in der Nähe.</div>`;
+  else if (DL.loading || !DL.all) body = `<div class="spinner"></div>`;
+  else if (!res.length) body = `<div class="card empty">Im Umkreis von ${DL.radius} km gibt es noch keine Einträge${DL.cat !== "Alle" ? " für „" + esc(DL.cat) + "“" : ""}. Das Verzeichnis ist ganz neu und wächst gerade – schaut bald wieder rein oder vergrößert den Umkreis.<br><br><a href="/fuer-dienstleister.html" target="_blank" rel="noopener">Ihr kennt tolle Dienstleister? Sie können sich kostenlos eintragen →</a></div>`;
+  else body = `<div class="small muted" style="margin:4px 0 10px">${res.length} ${res.length === 1 ? "Eintrag" : "Einträge"} im Umkreis von ${DL.radius} km um ${esc(DL.label)}</div>${res.map(card).join("")}`;
+  return `${back(header("Dienstleister finden"))}
+  <div class="card" style="margin-bottom:12px">
+    <label class="small muted" for="dlOrt">Ort oder Postleitzahl</label>
+    <input id="dlOrt" class="input" placeholder="z. B. 70794 oder Stuttgart" value="${esc(place)}" enterkeyhint="search">
+    <div class="row" style="gap:8px;margin-top:10px">
+      <select id="dlCat" class="input" style="flex:1">${["Alle"].concat(DL_CATS).map(c => `<option ${c === DL.cat ? "selected" : ""} value="${esc(c)}">${c === "Alle" ? "Alle Bereiche" : esc(c)}</option>`).join("")}</select>
+      <select id="dlRadius" class="input" style="width:120px">${[10, 25, 50, 100, 200].map(r => `<option ${r === DL.radius ? "selected" : ""} value="${r}">${r} km</option>`).join("")}</select>
+    </div>
+    <button class="btn primary block" style="margin-top:10px" data-act="dlSearch">🔎 Suchen</button>
+  </div>
+  ${DL.err ? `<div class="card empty">${esc(DL.err)}</div>` : body}
+  <p class="note">Reihenfolge: nach Entfernung. Mit „Anzeige“ markierte Einträge sind bezahlte Hervorhebungen und stehen oben. Ortssuche: © OpenStreetMap-Mitwirkende.</p>
+  <p class="note center"><a href="/fuer-dienstleister.html" target="_blank" rel="noopener">Ihr seid Dienstleister? Kostenlos eintragen →</a></p>`;
+}
+async function dlSearch() {
+  const q = ($("#dlOrt")?.value || "").trim();
+  DL.cat = $("#dlCat")?.value || "Alle"; DL.radius = +($("#dlRadius")?.value || 50); DL.err = "";
+  if (!q) { toast("Bitte Ort oder Postleitzahl eingeben"); return; }
+  try {
+    const c = await dlGeocode(q);
+    if (!c) { toast("Diesen Ort haben wir nicht gefunden"); return; }
+    DL.center = c; DL.label = c.label;
+    try { window.jwCount && window.jwCount(["dl_suche"]); } catch {}
+  } catch (e) { toast("Die Ortssuche ist gerade nicht erreichbar"); return; }
+  render();
+}
+async function dlAdd(id) {
+  const v = (DL.all || []).find(x => x.id === id); if (!v) return;
+  const cat = O.vendorCategories.includes(v.kategorie) ? v.kategorie : "Sonstiges";
+  await save("vendors", { id: uuid(), category: cat, status: "Idee", name: v.name || "", contact: "", phone: v.telefon || "", email: v.email || "", website: v.webseite || "", price: 0, deposit: 0, dueDate: null, isPaid: false, note: v.beschreibung ? v.beschreibung.slice(0, 300) : "", createdAt: Timestamp.now() });
+  try { window.jwCount && window.jwCount(["dl_hinzugefuegt"]); } catch {}
+  toast("Steht jetzt bei euren Dienstleistern ✓");
+}
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("a[data-dl]"); if (a) { try { window.jwCount && window.jwCount(["dl_klick"]); } catch {} } }, true);
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "dlOrt") { e.preventDefault(); dlSearch(); } });
 
 // Ablauf
 function viewSchedule() {
@@ -1287,6 +1381,8 @@ const A = {
   toggleTask: d => { if (!canEdit()) return; const t = byId("tasks", d.id); updateDoc(doc(col("tasks"), t.id), { isDone: !t.isDone }).catch(report); },
   addBudget: () => budgetForm({ id: uuid(), category: O.budgetCategories[0], label: "", planned: 0, actual: 0, deposit: 0, isPaid: false, note: "" }, true),
   editBudget: d => budgetForm({ ...byId("budget", d.id) }, false),
+  dlSearch: () => dlSearch(),
+  dlAdd: d => dlAdd(d.id),
   addVendor: () => vendorForm({ id: uuid(), category: O.vendorCategories[0], status: "Idee", name: "", contact: "", phone: "", email: "", website: "", price: 0, deposit: 0, dueDate: null, isPaid: false, note: "", createdAt: Timestamp.now() }, true),
   editVendor: d => vendorForm({ ...byId("vendors", d.id) }, false),
   chooseVendor: async d => { const v = { ...byId("vendors", d.id), ...readFields([{ k: "price", type: "money" }, { k: "deposit", type: "money" }, { k: "isPaid", type: "toggle" }]) }; await chooseVendor(v); closeSheet(); toast("Gebucht – steht jetzt im Budget ✓"); },

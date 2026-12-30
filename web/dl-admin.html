@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Dienstleister verwalten · Ja-Wort</title>
+<link rel="icon" href="/icon.svg">
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#2a1520;background:#fbf6f5;margin:0}
+header{background:linear-gradient(135deg,#6b1f3f,#933356);color:#fff;padding:22px 18px}
+header h1{font-family:Georgia,serif;font-style:italic;margin:0;font-size:26px}
+main{max-width:820px;margin:0 auto;padding:18px}
+h2{font-family:Georgia,serif;color:#6b1f3f;margin:26px 0 8px}
+.card{background:#fff;border:1px solid #ead4d6;border-radius:16px;padding:14px 16px;margin:10px 0}
+.t{font-weight:700;font-size:17px}.muted{color:#7a6670;font-size:14px}
+.btn{border:1px solid #ead4d6;background:#fff;color:#6b1f3f;border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;margin:6px 6px 0 0}
+.btn.p{background:#6b1f3f;color:#fff;border-color:#6b1f3f}.btn.r{color:#a3323a}
+input,select,textarea{width:100%;font:inherit;padding:9px 11px;border:1px solid #ead4d6;border-radius:10px;background:#fff;margin:3px 0 8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pill{display:inline-block;font-size:12px;border-radius:99px;padding:1px 9px;background:#f7e7e4;color:#6b1f3f;margin-left:6px}.pill.g{background:#f3e6c8;color:#7a5a1c}.pill.off{background:#eee;color:#777}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#2a1520;color:#fff;padding:10px 16px;border-radius:12px;display:none}
+</style></head><body>
+<header><h1>Ja-Wort · Dienstleister verwalten</h1></header>
+<main id="m"><div class="card">Lädt …</div></main>
+<div id="toast"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, getDocs, setDoc, updateDoc, deleteDoc, Timestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app = initializeApp({ apiKey: "AIzaSyCPar7YluKTiTkBtsdyOhzGRS5ula8QOsU", authDomain: "ja-wort-hochzeitsplaner.firebaseapp.com", projectId: "ja-wort-hochzeitsplaner", appId: "1:304656573983:web:c95307dbf64e530076572a" });
+const auth = getAuth(app), db = getFirestore(app);
+const ADMIN = "marco25692@gmx.de";
+const CATS = ["Location", "Catering", "Fotograf/in", "Videograf/in", "DJ / Band", "Trauredner/in", "Hochzeitsplaner/in", "Floristik & Deko", "Hochzeitstorte", "Brautkleid & Accessoires", "Anzug", "Ringe", "Haare & Make-up", "Papeterie", "Fotobox", "Transport", "Sonstiges"];
+const $ = s => document.querySelector(s), m = $("#m");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const toast = t => { const e = $("#toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = "none", 3000); };
+const toD = x => x && x.toDate ? x.toDate() : null;
+let A = [], D = [];
+
+async function geocode(plz, ort) {
+  const q = [plz, ort, "Deutschland"].filter(Boolean).join(" ");
+  const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de,at,ch&accept-language=de&q=" + encodeURIComponent(q));
+  const j = await r.json();
+  if (!j.length) throw new Error("Ort nicht gefunden: " + q);
+  return { lat: +j[0].lat, lng: +j[0].lon };
+}
+const FIELDS = ["name", "kategorie", "plz", "ort", "umkreis", "webseite", "instagram", "email", "telefon", "beschreibung", "preisAb"];
+async function publish(src, id) {
+  const pos = await geocode(src.plz, src.ort);
+  const data = {}; FIELDS.forEach(k => data[k] = src[k] ?? (k === "umkreis" || k === "preisAb" ? 0 : ""));
+  data.umkreis = +data.umkreis || 0; data.preisAb = +data.preisAb || 0;
+  Object.assign(data, pos, { aktiv: true, anzeigeBis: null, createdAt: Timestamp.now() });
+  await setDoc(doc(db, "dienstleister", id || crypto.randomUUID()), data);
+}
+async function load() {
+  m.innerHTML = `<div class="card">Lädt …</div>`;
+  const [a, d] = await Promise.all([getDocs(collection(db, "dienstleister_antraege")), getDocs(collection(db, "dienstleister"))]);
+  A = a.docs.map(x => ({ id: x.id, ...x.data() })).sort((x, y) => (toD(y.createdAt) || 0) - (toD(x.createdAt) || 0));
+  D = d.docs.map(x => ({ id: x.id, ...x.data() })).sort((x, y) => String(x.name).localeCompare(String(y.name)));
+  draw();
+}
+const info = v => `<div class="t">${esc(v.name)} <span class="pill">${esc(v.kategorie)}</span></div>
+  <div class="muted">${esc(v.plz)} ${esc(v.ort)} · Einsatz ${+v.umkreis >= 1000 ? "ganz DE" : (+v.umkreis || 0) + " km"}${+v.preisAb ? " · ab " + v.preisAb + " €" : ""}</div>
+  <div style="margin:6px 0">${esc(v.beschreibung)}</div>
+  <div class="muted">${[v.webseite, v.instagram, v.email, v.telefon, v.kontakt && "Kontakt: " + v.kontakt].filter(Boolean).map(esc).join(" · ")}</div>`;
+function draw() {
+  const now = new Date();
+  m.innerHTML = `
+  <div class="muted">Angemeldet als ${esc(auth.currentUser.email)} · <a href="#" id="out">Abmelden</a> · <a href="/fuer-dienstleister.html" target="_blank">Anmeldeseite für Dienstleister</a></div>
+  <h2>Neue Anträge (${A.length})</h2>
+  ${A.length ? A.map(v => `<div class="card">${info(v)}<div><button class="btn p" data-a="ok" data-id="${v.id}">✓ Freischalten</button><button class="btn r" data-a="no" data-id="${v.id}">Ablehnen</button></div></div>`).join("") : `<div class="card muted">Keine offenen Anträge.</div>`}
+  <h2>Selbst eintragen</h2>
+  <div class="card"><form id="nf">
+    <input id="n_name" placeholder="Name / Firma *">
+    <select id="n_kategorie">${CATS.map(c => `<option>${esc(c)}</option>`).join("")}</select>
+    <div class="two"><input id="n_plz" placeholder="PLZ *" inputmode="numeric"><input id="n_ort" placeholder="Ort *"></div>
+    <div class="two"><select id="n_umkreis"><option value="0">nur vor Ort</option><option value="50">bis 50 km</option><option value="100" selected>bis 100 km</option><option value="200">bis 200 km</option><option value="1000">ganz Deutschland</option></select><input id="n_preisAb" placeholder="Preis ab (€)" inputmode="numeric"></div>
+    <textarea id="n_beschreibung" placeholder="Kurzbeschreibung" maxlength="600"></textarea>
+    <div class="two"><input id="n_webseite" placeholder="Webseite"><input id="n_instagram" placeholder="Instagram"></div>
+    <div class="two"><input id="n_email" placeholder="E-Mail"><input id="n_telefon" placeholder="Telefon"></div>
+    <button class="btn p" type="submit">＋ Eintragen & freischalten</button>
+    <div class="muted">Nur eintragen, wenn der Dienstleister einverstanden ist (z. B. per Instagram-Nachricht zugestimmt).</div>
+  </form></div>
+  <h2>Im Verzeichnis (${D.length})</h2>
+  ${D.length ? D.map(v => { const ad = toD(v.anzeigeBis), on = ad && ad > now; return `<div class="card">${info(v)}
+    <div class="muted" style="margin-top:6px">${v.aktiv ? "✅ sichtbar" : "⏸ ausgeblendet"}${on ? ` <span class="pill g">Anzeige bis ${ad.toLocaleDateString("de-DE")}</span>` : ""}</div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">
+      <label class="muted" style="white-space:nowrap">Hervorheben bis</label><input type="date" id="ad_${v.id}" value="${on ? ad.toISOString().slice(0, 10) : ""}" style="width:auto;margin:0">
+      <button class="btn" data-a="ad" data-id="${v.id}">Speichern</button>
+    </div>
+    <button class="btn" data-a="toggle" data-id="${v.id}">${v.aktiv ? "Ausblenden" : "Wieder anzeigen"}</button><button class="btn r" data-a="del" data-id="${v.id}">Löschen</button></div>`; }).join("") : `<div class="card muted">Noch keine Einträge.</div>`}`;
+  $("#out").onclick = e => { e.preventDefault(); signOut(auth); };
+  $("#nf").onsubmit = async e => {
+    e.preventDefault();
+    const g = k => ($("#n_" + k).value || "").trim();
+    const src = {}; FIELDS.forEach(k => src[k] = g(k));
+    if (!src.name || !src.plz || !src.ort) { toast("Name, PLZ und Ort sind Pflicht"); return; }
+    try { await publish(src); toast("Eingetragen ✓"); load(); } catch (er) { toast(er.message || "Fehler"); }
+  };
+}
+m.addEventListener("click", async e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const id = b.dataset.id, a = b.dataset.a;
+  try {
+    if (a === "ok") { const v = A.find(x => x.id === id); await publish(v, id); await deleteDoc(doc(db, "dienstleister_antraege", id)); toast("Freigeschaltet ✓"); }
+    if (a === "no") { if (!confirm("Antrag wirklich ablehnen und löschen?")) return; await deleteDoc(doc(db, "dienstleister_antraege", id)); toast("Abgelehnt"); }
+    if (a === "toggle") { const v = D.find(x => x.id === id); await updateDoc(doc(db, "dienstleister", id), { aktiv: !v.aktiv }); }
+    if (a === "del") { if (!confirm("Eintrag endgültig löschen?")) return; await deleteDoc(doc(db, "dienstleister", id)); toast("Gelöscht"); }
+    if (a === "ad") { const val = $("#ad_" + id).value; await updateDoc(doc(db, "dienstleister", id), { anzeigeBis: val ? Timestamp.fromDate(new Date(val + "T23:59:59")) : null }); toast("Gespeichert ✓"); }
+    load();
+  } catch (er) { toast(er.message || "Fehler"); }
+});
+onAuthStateChanged(auth, u => {
+  if (!u) { m.innerHTML = `<div class="card">Nur für den Betreiber.<br><button class="btn p" id="in">Mit Google anmelden</button></div>`; $("#in").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(er => toast(er.message)); return; }
+  if (u.email !== ADMIN) { m.innerHTML = `<div class="card">Kein Zugriff für ${esc(u.email || "dieses Konto")}. <button class="btn" id="o2">Abmelden</button></div>`; $("#o2").onclick = () => signOut(auth); return; }
+  load().catch(er => { m.innerHTML = `<div class="card">Fehler beim Laden: ${esc(er.message)}</div>`; });
+});
+</script>
+</body></html>
