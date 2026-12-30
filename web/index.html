@@ -1116,10 +1116,10 @@ const dlKm = (a, b) => { const R = 6371, r = x => x * Math.PI / 180, dLat = r(b.
 const dlUrl = u => !u ? "" : /^https?:/.test(u) ? u : "https://" + u;
 const dlInsta = h => !h ? "" : /^https?:/.test(h) ? h : "https://instagram.com/" + h.replace(/^@/, "");
 const dlAd = v => { const d = toDate(v.anzeigeBis); return !!(d && d > new Date()); };
-async function dlLoad() {
-  if (DL.all || DL.loading) return;
+async function dlLoad(force) {
+  if (DL.loading || (DL.all && !force && Date.now() - (DL.at || 0) < 120000)) return;
   DL.loading = true;
-  try { const snap = await getDocs(query(collection(db, "dienstleister"), where("aktiv", "==", true))); DL.all = snap.docs.map(d => ({ id: d.id, ...d.data() })); }
+  try { const snap = await getDocs(query(collection(db, "dienstleister"), where("aktiv", "==", true))); DL.all = snap.docs.map(d => ({ id: d.id, ...d.data() })); DL.at = Date.now(); DL.err = ""; }
   catch (e) { DL.all = []; DL.err = "Das Verzeichnis konnte nicht geladen werden."; }
   DL.loading = false; render();
 }
@@ -1185,6 +1185,7 @@ async function dlSearch() {
     const c = await dlGeocode(q);
     if (!c) { toast("Diesen Ort haben wir nicht gefunden"); return; }
     DL.center = c; DL.label = c.label;
+    DL.all = null; render(); await dlLoad(true);
     try { window.jwCount && window.jwCount(["dl_suche"]); } catch {}
   } catch (e) { toast("Die Ortssuche ist gerade nicht erreichbar"); return; }
   render();
