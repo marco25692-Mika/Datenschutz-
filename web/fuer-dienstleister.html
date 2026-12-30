@@ -108,7 +108,7 @@ footer{text-align:center;padding:24px;font-size:14px;color:#8c6e7d}
     } };
     $("send").disabled = true; $("send").textContent = "Wird gesendet …";
     fetch(URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); $("f").style.display = "none"; $("ok").style.display = "block"; window.scrollTo(0, $("ok").offsetTop - 40); })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); $("f").style.display = "none"; $("ok").style.display = "block"; try { window.jwCount && window.jwCount(["dl_antrag"]); } catch (e) {} window.scrollTo(0, $("ok").offsetTop - 40); })
       .catch(function () { $("send").disabled = false; $("send").textContent = "Eintrag absenden"; err.textContent = "Das hat leider nicht geklappt. Bitte versucht es gleich noch einmal oder schreibt an haas_marco@gmx.net."; });
   });
 })();

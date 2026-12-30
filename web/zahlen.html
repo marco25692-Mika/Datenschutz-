@@ -36,6 +36,10 @@ select{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--l
   <select id="range"><option value="7">Letzte 7 Tage</option><option value="30" selected>Letzte 30 Tage</option><option value="90">Letzte 90 Tage</option></select>
 </div>
 <div class="tiles" id="tiles"></div>
+<div class="card"><h2>Dienstleister-Verzeichnis <span class="muted" style="font-size:13px;font-weight:400">· live</span></h2>
+<div class="tiles" id="dltiles"></div>
+<table id="dlliste" style="margin-top:12px"></table>
+<div class="legend">Eingetragen = im Verzeichnis sichtbar · Anmeldungen = über das Formular abgeschickt (ab 30.12.), freischalten unter <a href="/dl-admin.html">dl-admin</a> · Suchen/Klicks im gewählten Zeitraum</div></div>
 <div class="card"><h2>Besuche pro Tag</h2><div class="chart" id="chart"></div><div class="axis" id="axis"></div>
 <div class="legend">Balken = Besuche · <b>Zahl oben</b> = neue Hochzeiten an dem Tag</div></div>
 <div class="card"><h2>Wo steigen die Leute aus?</h2><table id="trichter"></table>
@@ -55,16 +59,37 @@ select{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--l
 <a href="https://appstoreconnect.apple.com/apps/6840119452/distribution">App Store Connect<small>iPhone-App, Downloads, Prüfungen</small></a>
 <a href="https://play.google.com/console">Google Play Console<small>Android-App (geschlossener Test)</small></a>
 </div>
-<p class="muted" style="text-align:center">Gezählt wird ohne Cookies und ohne persönliche Daten – je Besuch und Seite einmal pro Sitzung.<br>iPhone-Zahlen kommen ab App-Version 1.4 dazu. Downloads und Umsatz stehen in App Store Connect.</p>
+<p class="muted" style="text-align:center">Die Seite aktualisiert sich jede Minute von selbst.<br>Gezählt wird ohne Cookies und ohne persönliche Daten – je Besuch und Seite einmal pro Sitzung.<br>iPhone-Zahlen kommen ab App-Version 1.4 dazu. Downloads und Umsatz stehen in App Store Connect.</p>
 </main>
 <script>
 var NAMES={direkt:"Direkt / Lesezeichen / App",google:"Google-Werbung",google_suche:"Google-Suche (kostenlos)",instagram:"Instagram",facebook:"Facebook",andere_suche:"Andere Suchmaschinen",andere:"Andere Websites",verlobt:"Verlobt-Seite",sitzplan:"Sitzplan-Seite",ios:"iPhone-App",checkliste:"Checkliste-Seite",
  app:"Web-App",verlobt_was_jetzt:"Verlobt – was jetzt?",hochzeit_checkliste:"Hochzeits-Checkliste",sitzplan_hochzeit:"Sitzplan-Rechner"};
 function nm(k){return NAMES[k]||k.replace(/_/g," ")}
-var ALL={};
+var ALL={},DLS=[];
+function loadDL(){
+  var url="https://firestore.googleapis.com/v1/projects/ja-wort-hochzeitsplaner/databases/(default)/documents/dienstleister?pageSize=500&key=AIzaSyCPar7YluKTiTkBtsdyOhzGRS5ula8QOsU";
+  return fetch(url,{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+    DLS=(j.documents||[]).map(function(d){var f=d.fields||{};function s(k){return f[k]?(f[k].stringValue||""):""}
+      return {name:s("name"),kat:s("kategorie"),ort:[s("plz"),s("ort")].filter(Boolean).join(" "),aktiv:!!(f.aktiv&&f.aktiv.booleanValue),
+        ad:!!(f.anzeigeBis&&f.anzeigeBis.timestampValue&&new Date(f.anzeigeBis.timestampValue)>new Date()),
+        at:f.createdAt&&f.createdAt.timestampValue?new Date(f.createdAt.timestampValue):null}});
+  }).catch(function(){DLS=null});
+}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function renderDL(ds){
+  if(DLS===null){document.getElementById("dltiles").innerHTML='<div class="muted">Verzeichnis konnte nicht geladen werden.</div>';return}
+  var akt=DLS.filter(function(v){return v.aktiv}),ads=DLS.filter(function(v){return v.ad}).length,wk=new Date(Date.now()-7*864e5);
+  var both=function(k){return tot(ds,k)+tot(ds,k+"_ios")};
+  var t=[["Dienstleister eingetragen",akt.length],["Neu (7 Tage)",akt.filter(function(v){return v.at&&v.at>wk}).length],["Bezahlt hervorgehoben",ads],["Anmeldungen übers Formular",tot(ds,"dl_antrag")],["Paare haben gesucht",both("dl_suche")],["Klicks auf Dienstleister",both("dl_klick")],["Zu „unseren Dienstleistern“",both("dl_hinzugefuegt")]];
+  if(DLS.length>akt.length)t.splice(1,0,["Ausgeblendet",DLS.length-akt.length]);
+  document.getElementById("dltiles").innerHTML=t.map(function(x){return '<div class="tile"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join("");
+  var l=DLS.slice().sort(function(a,b){return (b.at||0)-(a.at||0)}).slice(0,10);
+  document.getElementById("dlliste").innerHTML=l.length?'<tr><td class="muted" colspan="2">Zuletzt eingetragen</td></tr>'+l.map(function(v){
+    return '<tr><td><b>'+esc(v.name)+'</b>'+(v.ad?' <span class="muted">· Anzeige</span>':'')+(v.aktiv?'':' <span class="muted">· ausgeblendet</span>')+'<br><span class="muted">'+esc(v.kat)+(v.ort?' · '+esc(v.ort):'')+'</span></td><td class="muted">'+(v.at?v.at.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}):"")+'</td></tr>'}).join(""):'<tr><td class="muted">Noch keine Einträge.</td></tr>';
+}
 function load(){
   var url="https://firestore.googleapis.com/v1/projects/ja-wort-hochzeitsplaner/databases/(default)/documents/visits?pageSize=400&key=AIzaSyCPar7YluKTiTkBtsdyOhzGRS5ula8QOsU";
-  return fetch(url).then(function(r){return r.json()}).then(function(j){
+  return fetch(url,{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
     (j.documents||[]).forEach(function(d){var id=d.name.split("/").pop(),f={};for(var k in (d.fields||{}))f[k]=+(d.fields[k].integerValue||0);ALL[id]=f});
   });
 }
@@ -87,6 +112,7 @@ function render(){
   document.getElementById("trichter").innerHTML=st.map(function(x,i){var p=i?(st[i-1][1]?Math.round(x[1]/st[i-1][1]*100)+" %":"–"):"";
     return '<tr><td>'+x[0]+(p?' <span class="muted">· '+p+'</span>':'')+'<div class="bar"><i style="width:'+Math.min(100,x[1]/m0*100)+'%"></i></div></td><td>'+x[1]+'</td></tr>'}).join("")+
     '<tr><td>davon ohne Konto <span class="muted">· neu seit 26.12.</span></td><td>'+tot(ds,"schritt_ausprobieren")+'</td></tr>'+'<tr><td>App-Store-Knopf angetippt <span class="muted">· geht zum iPhone-Download</span><div class="bar"><i style="width:'+Math.min(100,tot(ds,"store_klick")/m0*100)+'%"></i></div></td><td>'+tot(ds,"store_klick")+'</td></tr>';
+  renderDL(ds);
   table("quellen",sum(ds,"quelle_"),"Noch keine Besuche gezählt.");
   table("hochzeiten",sum(ds,"hochzeit_von_"),"Noch keine neuen Hochzeiten gezählt.");
   table("seiten",sum(ds,"seiten_"),"Noch keine Seitenaufrufe gezählt.");
@@ -94,6 +120,9 @@ function render(){
   document.getElementById("stand").textContent="Stand: "+new Date().toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})+(first?" · gezählt seit "+lab(first):" · Zähler läuft ab heute");
 }
 document.getElementById("range").onchange=render;
-load().then(render).catch(function(){document.getElementById("stand").textContent="Daten konnten nicht geladen werden."});
+function refresh(){return Promise.all([load(),loadDL()]).then(render).catch(function(){document.getElementById("stand").textContent="Daten konnten nicht geladen werden."})}
+refresh();
+setInterval(function(){if(!document.hidden)refresh()},60000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
 </script>
 </body></html>
