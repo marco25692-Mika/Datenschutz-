@@ -42,6 +42,9 @@ L = [
  dict(id="kuenkele-muehle-bad-urach", name="Künkele Mühle", plz="72574", ort="Bad Urach", adr="Münsinger Straße 134",
       webseite="https://www.kuenkele-muehle.de", instagram="@kuenkelemuehle", email="info@kuenkele-muehle.de", telefon="",
       beschreibung="Alte Mühle in Bad Urach als Location für Hochzeiten und Feiern."),
+ dict(id="culinarium-uwe-foerster-reutlingen", kat="Catering", name="CULINARIUM by Uwe Förster", plz="72766", ort="Reutlingen", adr="Am Heilbrunnen 47",
+      webseite="https://uwefoerster.de", instagram="@culinarium.uwefoerster", email="info@uwefoerster.de", telefon="0171 6876240",
+      beschreibung="Restaurant, Event-Gastronomie und Catering aus Reutlingen – mit eigenem Hochzeits-Catering, vom Menü bis zum Büffet, in Reutlingen und überall, wo ihr feiert."),
 ]
 
 def token():
@@ -66,7 +69,7 @@ for e in L:
     if not pos:
         print("KEIN ORT", e["id"]); fail += 1; continue
     f = {k: sv(e[k]) for k in ["name", "plz", "ort", "webseite", "instagram", "email", "telefon", "beschreibung"]}
-    f.update(kategorie=sv("Location"), umkreis={"integerValue": "0"}, preisAb={"integerValue": "0"},
+    f.update(kategorie=sv(e.get("kat", "Location")), umkreis={"integerValue": "0"}, preisAb={"integerValue": "0"},
              lat={"doubleValue": pos[0]}, lng={"doubleValue": pos[1]}, aktiv={"booleanValue": True},
              anzeigeBis={"nullValue": None}, createdAt={"timestampValue": now},
              quelle=sv("selbst eingetragen (eigene Webseite)"))
