@@ -1185,7 +1185,7 @@ async function dlLoad(force) {
 async function dlGeocode(q) {
   const key = "jw-geo-" + q.toLowerCase();
   try { const c = JSON.parse(localStorage.getItem(key) || "null"); if (c) return c; } catch {}
-  const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de,at,ch&accept-language=de&q=" + encodeURIComponent(q));
+  const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de,at,ch,it,li,lu&accept-language=de&q=" + encodeURIComponent(q));
   const j = await r.json();
   if (!j.length) return null;
   const c = { lat: +j[0].lat, lng: +j[0].lon, label: (j[0].display_name || q).split(",").slice(0, 2).join(",").trim() };

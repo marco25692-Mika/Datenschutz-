@@ -37,11 +37,15 @@ const toD = x => x && x.toDate ? x.toDate() : null;
 let A = [], D = [], B = {}, PRIV = {}, BEST = [];
 
 async function geocode(plz, ort) {
-  const q = [plz, ort, "Deutschland"].filter(Boolean).join(" ");
-  const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de,at,ch&accept-language=de&q=" + encodeURIComponent(q));
-  const j = await r.json();
-  if (!j.length) throw new Error("Ort nicht gefunden: " + q);
-  return { lat: +j[0].lat, lng: +j[0].lon };
+  // Mehrere Versuche, auch für Österreich, Schweiz, Südtirol/Italien, Liechtenstein, Luxemburg
+  const ortKurz = String(ort || "").replace(/\b(Südtirol|Suedtirol|Italien|Österreich|Schweiz|Deutschland)\b/gi, "").trim();
+  const versuche = [[plz, ort].filter(Boolean).join(" "), [plz, ortKurz].filter(Boolean).join(" "), ortKurz, ort, plz].filter((x, i, a) => x && a.indexOf(x) === i);
+  for (const q of versuche) {
+    const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de,at,ch,it,li,lu&accept-language=de&q=" + encodeURIComponent(q));
+    const j = await r.json();
+    if (j.length) return { lat: +j[0].lat, lng: +j[0].lon };
+  }
+  throw new Error("Ort nicht gefunden: " + [plz, ort].filter(Boolean).join(" "));
 }
 const FIELDS = ["name", "kategorie", "plz", "ort", "umkreis", "webseite", "instagram", "email", "telefon", "beschreibung", "preisAb"];
 async function publish(src, id) {
