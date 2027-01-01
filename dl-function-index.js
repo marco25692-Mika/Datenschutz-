@@ -1,5 +1,5 @@
 // Ja-Wort – Dienstleister-Pakete („Mit Bildern“ / „Top“) und Bilder-Upload.
-// Läuft als Cloud Function (2. Gen., Node 20). Keine Abhängigkeiten außer dem Functions Framework.
+// Läuft als Cloud Function (2. Gen., Node 22). Keine Abhängigkeiten außer dem Functions Framework.
 // Die PayPal-Zahlung wird HIER auf dem Server abgeschlossen (capture) und geprüft – nur dann wird freigeschaltet.
 const functions = require("@google-cloud/functions-framework");
 const crypto = require("crypto");

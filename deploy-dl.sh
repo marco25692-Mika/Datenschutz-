@@ -10,7 +10,7 @@ SA="$NUM-compute@developer.gserviceaccount.com"
 gcloud secrets add-iam-policy-binding paypal-secret --project $P --member="serviceAccount:$SA" --role=roles/secretmanager.secretAccessor >/dev/null
 gcloud projects add-iam-policy-binding $P --member="serviceAccount:$SA" --role=roles/datastore.user --condition=None >/dev/null
 gcloud projects add-iam-policy-binding $P --member="serviceAccount:$SA" --role=roles/cloudbuild.builds.builder --condition=None >/dev/null 2>&1 || true
-gcloud functions deploy dl --gen2 --project $P --region=europe-west3 --runtime=nodejs20 --source=functions/dl --entry-point=dl \
+gcloud functions deploy dl --gen2 --project $P --region=europe-west3 --runtime=nodejs22 --source=functions/dl --entry-point=dl \
   --trigger-http --allow-unauthenticated --set-secrets=PAYPAL_SECRET=paypal-secret:latest --memory=256Mi --max-instances=3 --quiet 2>&1 | tail -5
 gcloud services enable cloudscheduler.googleapis.com --project $P >/dev/null
 gcloud scheduler jobs describe dl-aufraeumen --location=europe-west3 --project $P >/dev/null 2>&1 || \
