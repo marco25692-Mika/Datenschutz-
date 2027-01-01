@@ -76,7 +76,12 @@ ${buchen}
 Viele Grüße
 Marco Haas
 Ja-Wort – Hochzeitsplaner`;
-  return "mailto:" + encodeURIComponent(v.email || "") + "?subject=" + encodeURIComponent(betreff) + "&body=" + encodeURIComponent(text);
+  return { betreff, text, link: "mailto:" + encodeURIComponent(v.email || "") + "?subject=" + encodeURIComponent(betreff) + "&body=" + encodeURIComponent(text) };
+}
+async function kopieren(t, msg) {
+  try { await navigator.clipboard.writeText(t); }
+  catch { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+  toast(msg);
 }
 async function load() {
   m.innerHTML = `<div class="card">Lädt …</div>`;
@@ -122,7 +127,7 @@ function draw() {
       <label class="muted" style="white-space:nowrap">Hervorheben bis</label><input type="date" id="ad_${v.id}" value="${on ? ad.toISOString().slice(0, 10) : ""}" style="width:auto;margin:0">
       <button class="btn" data-a="ad" data-id="${v.id}">Speichern</button>
     </div>
-    ${v.email ? `<a class="btn" href="${freischaltMail(v, v.id)}">✉️ Freischalt-Nachricht</a>` : ""}<button class="btn" data-a="toggle" data-id="${v.id}">${v.aktiv ? "Ausblenden" : "Wieder anzeigen"}</button><button class="btn r" data-a="del" data-id="${v.id}">Löschen</button></div>`; }).join("") : `<div class="card muted">Noch keine Einträge.</div>`}`;
+    ${v.email ? `<button class="btn" data-a="cpmail" data-id="${v.id}">📧 Adresse kopieren</button><button class="btn" data-a="cptext" data-id="${v.id}">📋 Nachricht kopieren</button><a class="btn" href="${freischaltMail(v, v.id).link}">✉️ In Mail öffnen</a>` : ""}<button class="btn" data-a="toggle" data-id="${v.id}">${v.aktiv ? "Ausblenden" : "Wieder anzeigen"}</button><button class="btn r" data-a="del" data-id="${v.id}">Löschen</button></div>`; }).join("") : `<div class="card muted">Noch keine Einträge.</div>`}`;
   $("#out").onclick = e => { e.preventDefault(); signOut(auth); };
   $("#nf").onsubmit = async e => {
     e.preventDefault();
@@ -136,8 +141,10 @@ m.addEventListener("click", async e => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
   const id = b.dataset.id, a = b.dataset.a;
   try {
-    if (a === "ok") { const v = A.find(x => x.id === id); await publish(v, id); await deleteDoc(doc(db, "dienstleister_antraege", id)); toast("Freigeschaltet ✓"); if (v.email && confirm("Freigeschaltet ✓\n\nJetzt die Freischalt-Nachricht an " + v.email + " öffnen?")) location.href = freischaltMail(v, id); }
+    if (a === "ok") { const v = A.find(x => x.id === id); await publish(v, id); await deleteDoc(doc(db, "dienstleister_antraege", id)); toast("Freigeschaltet ✓"); }
     if (a === "no") { if (!confirm("Antrag wirklich ablehnen und löschen?")) return; await deleteDoc(doc(db, "dienstleister_antraege", id)); toast("Abgelehnt"); }
+    if (a === "cpmail") { const v = D.find(x => x.id === id); await kopieren(v.email, "Adresse kopiert ✓"); return; }
+    if (a === "cptext") { const v = D.find(x => x.id === id), m = freischaltMail(v, id); await kopieren("Betreff: " + m.betreff + "\n\n" + m.text, "Nachricht kopiert ✓ – in der GMX-App einfügen"); return; }
     if (a === "toggle") { const v = D.find(x => x.id === id); await updateDoc(doc(db, "dienstleister", id), { aktiv: !v.aktiv }); }
     if (a === "del") { if (!confirm("Eintrag endgültig löschen?")) return; await deleteDoc(doc(db, "dienstleister", id)); toast("Gelöscht"); }
     if (a === "delpic") { if (!confirm("Dieses Bild entfernen?")) return; const arr = (B[id] || []).slice(); arr.splice(+b.dataset.i, 1); await setDoc(doc(db, "dl_bilder", id), { bilder: arr, geaendert: Timestamp.now() }); toast("Bild entfernt"); }
