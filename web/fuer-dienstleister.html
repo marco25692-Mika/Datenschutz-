@@ -58,11 +58,11 @@ footer{text-align:center;padding:24px;font-size:14px;color:#8c6e7d}
   <h2 id="pakete">Mehr Sichtbarkeit: Bilder &amp; Top-Platz</h2>
   <div class="tiers">
     <div class="card tier"><b>Kostenlos</b><div class="price">0 €</div><ul><li>Eintrag mit Beschreibung</li><li>Webseite, Instagram, E-Mail, Telefon</li><li>Sortiert nach Entfernung</li></ul></div>
-    <div class="card tier"><b>Mit Bildern</b><div class="price">ab 4 € <span>/ Monat</span></div><ul><li>Alles aus „Kostenlos“</li><li><b style="display:inline;color:inherit">Bis zu 3 eigene Bilder</b> im Eintrag</li><li>Der erste Eindruck zählt</li></ul>
+    <div class="card tier"><b>Mit Bildern</b><div class="price">ab 3,25 € <span>/ Monat</span></div><ul><li>Alles aus „Kostenlos“</li><li><b style="display:inline;color:inherit">Bis zu 3 eigene Bilder</b> im Eintrag</li><li>Der erste Eindruck zählt</li></ul>
       <div class="laufz"><div>Laufzeit wählen</div>
         <button class="lz" data-paket="bilder1"><span><b>1 Monat</b></span><span>5 €</span></button>
         <button class="lz" data-paket="bilder3"><span><b>3 Monate</b><small>3 € gespart</small></span><span>12 €</span></button>
-        <button class="lz" data-paket="bilder12"><span><b>1 Jahr</b><small>10 € gespart</small></span><span>50 €</span></button>
+        <button class="lz" data-paket="bilder12"><span><b>1 Jahr</b><small>21 € gespart – bester Preis</small></span><span>39 €</span></button>
       </div></div>
     <div class="card tier top"><span class="badge">Am sichtbarsten</span><b>Top</b><div class="price">ab 13,25 € <span>/ Monat</span></div><ul><li>Alles aus „Mit Bildern“</li><li><b style="display:inline;color:inherit">Ganz oben</b> in eurer Region</li><li>Goldener Rahmen, markiert als „Anzeige“</li></ul>
       <div class="laufz"><div>Laufzeit wählen</div>
@@ -85,7 +85,7 @@ footer{text-align:center;padding:24px;font-size:14px;color:#8c6e7d}
       <div class="pakete">
         <label class="pk"><input type="radio" name="paket" value="bilder1"> <span><b>1 Monat</b> 5 €</span></label>
         <label class="pk"><input type="radio" name="paket" value="bilder3"> <span><b>3 Monate</b> 12 € <span class="spar">3 € gespart</span></span></label>
-        <label class="pk"><input type="radio" name="paket" value="bilder12"> <span><b>1 Jahr</b> 50 € <span class="spar">10 € gespart</span></span></label>
+        <label class="pk"><input type="radio" name="paket" value="bilder12"> <span><b>1 Jahr</b> 39 € <span class="spar">21 € gespart</span></span></label>
       </div>
       <div class="pkgruppe">Top (inkl. Bilder)</div>
       <div class="pakete">
@@ -180,7 +180,7 @@ footer{text-align:center;padding:24px;font-size:14px;color:#8c6e7d}
   var KEY = "AIzaSyCPar7YluKTiTkBtsdyOhzGRS5ula8QOsU";
   var FN = "https://europe-west3-ja-wort-hochzeitsplaner.cloudfunctions.net/dl";
   var PP = "BAA_pJcEX8Kr-THvUSsFwl_HXaCWkhAy7aW0wFhS1tusTXqZvMX6r5vCr6b74xvqJxhXWkpR596rGxuz1I";
-  var PREIS = { bilder1: "5.00", bilder3: "12.00", top1: "19.00", top3: "49.00", top12: "159.00", bilder12: "50.00" };
+  var PREIS = { bilder1: "5.00", bilder3: "12.00", top1: "19.00", top3: "49.00", top12: "159.00", bilder12: "39.00" };
   var NAME = { bilder1: "Mit Bildern – 1 Monat", bilder3: "Mit Bildern – 3 Monate", top1: "Top – 1 Monat", top3: "Top – 3 Monate", top12: "Top – 1 Jahr", bilder12: "Mit Bildern – 1 Jahr" };
   function $(id) { return document.getElementById(id); }
   function esc(t) { return String(t || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
