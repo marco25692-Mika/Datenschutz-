@@ -23,7 +23,7 @@ L = [
       beschreibung="Weingut mit großem Außenbereich für Gartenhochzeiten und freie Trauungen, drinnen Platz für bis zu 350 Gäste."),
  dict(id="hofschuir-bondorf", name="Hofschuir", plz="71149", ort="Bondorf", adr="Wurmfeld 9",
       webseite="https://www.hofschuir.de", instagram="@hofschuir", email="", telefon="07457 7322815",
-      beschreibung="Eventscheune auf einem Bauernhof mit bis zu 150 Sitzplätzen innen, großer Terrasse und Fläche für eine freie Trauung im Freien."),
+      beschreibung="Eventscheune auf einem Aussiedlerhof mit bis zu 150 Sitzplätzen innen, großer Terrasse und Fläche für eine freie Trauung im Freien."),
  dict(id="waldgefluester-huelben", name="Waldgeflüster Eventlocation", plz="72584", ort="Hülben", adr="Kaltentalstraße 52",
       webseite="https://www.waldgefluester-events.de", instagram="@waldgefluester_eventlocation", email="anfrage@waldgefluester-events.de", telefon="0173 6149896",
       beschreibung="Eventlocation am Waldrand auf der Schwäbischen Alb – für Hochzeiten mit freier Trauung und Feier im Grünen."),
