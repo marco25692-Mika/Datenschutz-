@@ -14,6 +14,7 @@ const ORIGINS = ["https://ja-wort-hochzeitsplaner.web.app", "https://ja-wort-hoc
 const PAKETE = {
   bilder1: { preis: "5.00", monate: 1, top: false, name: "Mit Bildern – 1 Monat" },
   bilder3: { preis: "12.00", monate: 3, top: false, name: "Mit Bildern – 3 Monate" },
+  bilder12: { preis: "50.00", monate: 12, top: false, name: "Mit Bildern – 1 Jahr" },
   top1: { preis: "19.00", monate: 1, top: true, name: "Top – 1 Monat" },
   top3: { preis: "49.00", monate: 3, top: true, name: "Top – 3 Monate" },
   top12: { preis: "159.00", monate: 12, top: true, name: "Top – 1 Jahr" },
