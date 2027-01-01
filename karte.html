@@ -43,7 +43,7 @@ textarea{min-height:80px;resize:vertical}
 .promo{background:linear-gradient(135deg,#933356,#6b1f3f);color:#fdf0f3;border-radius:22px;padding:20px;margin-top:18px;text-align:center}
 .promo b{display:block;font-family:Georgia,serif;font-style:italic;font-weight:normal;font-size:22px;margin-bottom:6px}
 .promo p{margin:0 0 14px;font-size:15px;opacity:.92}
-.promo a{display:inline-block;background:#fdf0f3;color:#6b1f3f;text-decoration:none;font-weight:700;padding:11px 20px;border-radius:999px}
+.promo{display:block;text-decoration:none;cursor:pointer}.promo:active{transform:scale(.99)}.promo .btn{display:inline-block;background:#fdf0f3;color:#6b1f3f;text-decoration:none;font-weight:700;padding:11px 20px;border-radius:999px}
 </style></head>
 <body>
 <div class="wrap">
@@ -87,13 +87,13 @@ textarea{min-height:80px;resize:vertical}
 <p class="msg"><a href="#" id="change" style="color:#6b1f3f">Antwort ändern</a></p>
 </div>
 
-<div id="promo" class="promo hide">
+<a id="promo" class="promo hide" href="https://ja-wort-hochzeitsplaner.web.app/?ref=karte" target="_blank" rel="noopener">
 <b>Ihr heiratet bald selbst? 💍</b>
 <p id="promoText">Diese Karte wurde mit Ja-Wort verschickt. Plant Gästeliste, Zusagen, Tischplan und eure eigenen Save-the-Dates – kostenlos.</p>
-<a href="https://ja-wort-hochzeitsplaner.web.app/?ref=karte" target="_blank" rel="noopener">Ja-Wort kostenlos ausprobieren</a>
-</div>
+<span class="btn">Ja-Wort kostenlos ausprobieren</span>
+</a>
 
-<div class="foot">Erstellt mit <a href="https://ja-wort-hochzeitsplaner.web.app/?ref=karte-fuss" target="_blank" rel="noopener">Ja-Wort – Hochzeitsplaner</a> · <a href="hochzeitsplaner-datenschutz.html">Datenschutz</a></div>
+<div class="foot">Erstellt mit <a href="https://ja-wort-hochzeitsplaner.web.app/?ref=karte-fuss" target="_blank" rel="noopener">Ja-Wort – Hochzeitsplaner</a> · <a href="/datenschutz.html">Datenschutz</a></div>
 </div>
 <script>
 var KEY = 'AIzaSyCPar7YluKTiTkBtsdyOhzGRS5ula8QOsU';
@@ -217,7 +217,7 @@ if (T) {
   document.querySelector('.opt[data-r=abgesagt]').textContent = T.no;
   var labs = document.querySelectorAll('#form label'); labs[0].textContent = T.meal; labs[1].textContent = T.allergies; labs[2].textContent = T.msg;
   $('allergies').placeholder = T.allergiesPh; $('send').textContent = T.send; $('change').textContent = T.change;
-  document.querySelector('#promo b').textContent = T.promoT; $('promoText').textContent = T.promoX; document.querySelector('#promo a').textContent = T.promoB;
+  document.querySelector('#promo b').textContent = T.promoT; $('promoText').textContent = T.promoX; document.querySelector('#promo .btn').textContent = T.promoB;
   var foot = document.querySelector('.foot'); foot.firstChild.nodeValue = T.made; foot.lastElementChild.textContent = T.privacy;
 }
 MENUS.forEach(function (m) {
