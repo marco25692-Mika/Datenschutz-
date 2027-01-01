@@ -146,7 +146,7 @@ const EN = {
 "Datenschutz":"Privacy","Datum":"Date","Datum und Ort kommen aus euren Hochzeitsdaten. Änderungen gelten auch für bereits verschickte Karten.":"Date and venue come from your wedding details. Changes also apply to cards already sent.",
 "Dein Konto wurde gelöscht.":"Your account has been deleted.","Dein Name im Team":"Your name in the team","Deine Partnerin bzw. dein Partner plant mit gleichen Rechten.":"Your partner plans with equal rights.",
 "Deko-Aufbau organisieren":"Organise decor set-up","Design":"Design","Details":"Details","Die Raumansicht mit verschiebbaren Tischen gibt es in der iPhone-App.":"The room view with movable tables is available in the iPhone app.",
-"Die Zahlung wurde nicht abgeschlossen.":"The payment was not completed.","Dienstleister":"Vendors","Dienstleister bezahlen":"Pay the vendors","Dienstleister hinzufügen":"Add vendor",
+"Die Zahlung wurde nicht abgeschlossen.":"The payment was not completed.","Dienstleister":"Vendors","Aufgaben & Checkliste":"Tasks & checklist","Dienstleister bezahlen":"Pay the vendors","Dienstleister hinzufügen":"Add vendor",
 "Diese Anmeldung ist im Browser noch nicht freigeschaltet.":"This sign-in method isn't enabled in the browser yet.","Diese Einladung ist abgelaufen. Bitte lass dir eine neue schicken.":"This invitation has expired. Please ask for a new one.",
 "Diesen Einladungscode gibt es nicht. Prüfe bitte die Schreibweise.":"This invitation code doesn't exist. Please check the spelling.","E-Mail":"Email","E-Mail oder Passwort stimmt nicht.":"Email or password is incorrect.",
 "Eheringe":"Wedding rings","Eheringe aussuchen":"Choose the wedding rings","Eigenes Kartenbild":"Your own card image","Einladung / Haushalt":"Invitation / household","Einladungen gestalten und verschicken":"Design and send the invitations",
@@ -859,13 +859,14 @@ const IC = {
   people: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="3.6"/><circle cx="17" cy="9" r="2.8"/><path d="M2 19c0-3.6 3.1-6 7-6s7 2.4 7 6v1H2zM15.5 13.2c3.6-.4 6.5 1.6 6.5 4.8v1h-4.5c0-2.3-.7-4.3-2-5.8z"/></svg>',
   table: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/><circle cx="12" cy="3.2" r="1.9"/><circle cx="12" cy="20.8" r="1.9"/><circle cx="3.2" cy="12" r="1.9"/><circle cx="20.8" cy="12" r="1.9"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5l2 2 3.5-4M4 13.5l2 2 3.5-4M13 7h7M13 14h7M5 20h15"/></svg>',
+  case: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6a2 2 0 0 1 2 2v2h3a2 2 0 0 1 2 2v4H2V9a2 2 0 0 1 2-2h3V5a2 2 0 0 1 2-2zm0 2v2h6V5H9zM2 14.5h8V16h4v-1.5h8V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg>',
   more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>',
   rings: '<svg viewBox="0 0 100 100" width="64" height="64"><circle cx="39" cy="56" r="25" fill="none" stroke="#c9a253" stroke-width="5"/><circle cx="61" cy="45" r="25" fill="none" stroke="#6b1f3f" stroke-width="5"/></svg>',
   ringsW: '<svg viewBox="0 0 100 100" width="58" height="58"><circle cx="39" cy="56" r="25" fill="none" stroke="#d8b46a" stroke-width="5"/><circle cx="61" cy="45" r="25" fill="none" stroke="#fdf0f3" stroke-width="5"/></svg>',
   google: '<svg viewBox="0 0 48 48" width="22" height="22"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>',
   apple: '<svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>'
 };
-const TABS = [["uebersicht", "Übersicht", IC.heart], ["gaeste", "Gäste", IC.people], ["tische", "Tischplan", IC.table], ["aufgaben", "Aufgaben", IC.check], ["mehr", "Mehr", IC.more]];
+const TABS = [["uebersicht", "Übersicht", IC.heart], ["gaeste", "Gäste", IC.people], ["tische", "Tischplan", IC.table], ["dienstleister", "Dienstleister", IC.case], ["mehr", "Mehr", IC.more]];
 
 // ---------------- Rendern ----------------
 let raf = 0;
@@ -921,11 +922,11 @@ function draw() {
   tabs.classList.remove("hide");
   tabs.firstElementChild.innerHTML = TABS.map(([k, l, i]) => `<button data-act="tab" data-k="${k}" class="${S.tab === k ? "on" : ""}">${i}<span>${l}</span></button>`).join("");
   const y = window.scrollY;
-  const v = { uebersicht: viewOverview, gaeste: viewGuests, tische: viewTables, aufgaben: viewTasks, mehr: viewMore }[S.tab] || viewOverview;
-  const sub = { budget: viewBudget, dienstleister: viewVendors, finden: viewFinder, ablauf: viewSchedule, pinnwand: viewNotes, std: viewSTD, team: viewTeam };
+  const v = { uebersicht: viewOverview, gaeste: viewGuests, tische: viewTables, dienstleister: viewVendors, mehr: viewMore }[S.tab] || viewOverview;
+  const sub = { budget: viewBudget, aufgaben: () => back(viewTasks()), finden: viewFinder, ablauf: viewSchedule, pinnwand: viewNotes, std: viewSTD, team: viewTeam };
   const active = document.activeElement?.id;
   const kept = {}; app.querySelectorAll("input[id],textarea[id]").forEach(el => { if (el.type !== "checkbox" && el.id !== "guestSearch") kept[el.id] = el.value; });
-  app.innerHTML = (S.tab === "mehr" && S.page && sub[S.page]) ? sub[S.page]() : v();
+  app.innerHTML = (S.page && sub[S.page]) ? sub[S.page]() : v();
   Object.entries(kept).forEach(([id, val]) => { const el = document.getElementById(id); if (el && val) el.value = val; });
   if (active && app.querySelector("#" + active)) { const el = $("#" + active); el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch {} }
   window.scrollTo(0, y);
@@ -983,9 +984,9 @@ function viewOverview() {
    <div class="card" data-act="tab" data-k="gaeste" style="cursor:pointer"><h3>Gäste</h3><div><span class="big">${yes}</span> <span class="muted">von ${g.length} zugesagt</span></div><div class="bar"><i style="width:${g.length ? yes / g.length * 100 : 0}%"></i></div>
    <div class="stats"><div class="stat"><b>${g.length - yes - no}</b><span class="small muted">offen</span></div><div class="stat"><b>${no}</b><span class="small muted">abgesagt</span></div><div class="stat"><b>${kids}</b><span class="small muted">Kinder</span></div></div></div>
    <div class="card" data-act="page" data-k="budget" style="cursor:pointer"><h3>Budget</h3>${b.total ? `<div><span class="big" style="font-size:34px">${eur(b.left)}</span> <span class="muted">noch frei</span></div><div class="bar"><i style="width:${Math.min(100, b.used / b.total * 100)}%"></i></div><div class="small muted">${eur(b.used)} von ${eur(b.total)} verplant · ${eur(b.paid)} bezahlt</div>` : `<p class="muted">Noch kein Gesamtbudget festgelegt.</p><div class="small muted">${eur(b.used)} verplant · ${eur(b.paid)} bezahlt</div>`}</div>
-   <div class="card" data-act="tab" data-k="aufgaben" style="cursor:pointer"><h3>Aufgaben</h3><div><span class="big">${done}</span> <span class="muted">von ${S.tasks.length} erledigt</span></div><div class="bar"><i style="width:${S.tasks.length ? done / S.tasks.length * 100 : 0}%"></i></div>
+   <div class="card" data-act="page" data-k="aufgaben" style="cursor:pointer"><h3>Aufgaben</h3><div><span class="big">${done}</span> <span class="muted">von ${S.tasks.length} erledigt</span></div><div class="bar"><i style="width:${S.tasks.length ? done / S.tasks.length * 100 : 0}%"></i></div>
    ${nextTasks.map(t => `<div class="small" style="padding:3px 0">○ ${esc(t.title)}</div>`).join("")}</div>
-   <div class="card" data-act="page" data-k="dienstleister" style="cursor:pointer"><h3>Dienstleister</h3><div><span class="big">${booked}</span> <span class="muted">gebucht</span></div><div class="bar"><i style="width:${Math.min(100, booked / needed * 100)}%"></i></div><div class="small muted">${S.vendors.filter(v => !["verworfen", "abgesagt", "gebucht"].includes(v.status)).length} Angebote in Prüfung</div></div>
+   <div class="card" data-act="tab" data-k="dienstleister" style="cursor:pointer"><h3>Dienstleister</h3><div><span class="big">${booked}</span> <span class="muted">gebucht</span></div><div class="bar"><i style="width:${Math.min(100, booked / needed * 100)}%"></i></div><div class="small muted">${S.vendors.filter(v => !["verworfen", "abgesagt", "gebucht"].includes(v.status)).length} Angebote in Prüfung</div></div>
   </div>
   ${PAYPAL_CLIENT_ID && !isPremium() && canManage() ? `<div class="card" data-act="premium" style="cursor:pointer;margin-top:14px;background:linear-gradient(135deg,#933356,#6b1f3f);color:#fdf0f3"><div class="row between"><div class="grow"><h3 style="margin:0 0 4px;color:#fdf0f3">✨ Ja-Wort Premium</h3><div class="small" style="opacity:.9">Unbegrenzt Gäste & Tische, Save-the-Date an alle, eigenes Kartenbild, Trauzeugen & Export.</div><div style="margin-top:8px;font-weight:700">${saleOn() ? "Nur heute: 6,99 € statt 9,99 € – kein Abo" : `Einmalig ${baseTxt()} – kein Abo`}</div></div><div style="font-size:30px">›</div></div></div>` : ""}`;
 }
@@ -1115,13 +1116,13 @@ function viewMore() {
   ${it("std", "💌", "Save-the-Date & Antworten", `${S.guests.filter(g => g.invitedAt).length} von ${S.guests.length} verschickt`)}
   ${it("budget", "💶", "Budget", b.total ? eur(b.left) + " noch frei" : eur(b.used) + " verplant")}
   ${it("finden", "🔎", "Dienstleister finden", "In eurer Nähe – neu")}
-  ${it("dienstleister", "📸", "Dienstleister", `${b.booked.length} gebucht`)}
+  ${it("aufgaben", "✅", "Aufgaben & Checkliste", `${S.tasks.filter(t => t.isDone).length} von ${S.tasks.length} erledigt`)}
   ${it("ablauf", "🕑", "Tagesablauf", `${S.schedule.length} Programmpunkte`)}
   ${it("pinnwand", "📌", "Pinnwand", `${S.notes.length} Notizen`)}
   ${it("team", "👥", "Hochzeit, Team & Konto", esc(coupleTitle(W())))}</div>
   <p class="note center">Ja-Wort gibt es auch als <a href="${STORE_URL}" target="_blank" rel="noopener">App fürs iPhone</a>.</p>`;
 }
-const back = t => `<button class="btn ghost" data-act="page" data-k="" style="padding-left:0">‹ Mehr</button>${t}`;
+const back = t => S.tab === "dienstleister" ? `<button class="btn ghost" data-act="tab" data-k="dienstleister" style="padding-left:0">‹ ${tr("Dienstleister")}</button>${t}` : `<button class="btn ghost" data-act="page" data-k="" style="padding-left:0">‹ Mehr</button>${t}`;
 
 // Budget
 function viewBudget() {
@@ -1144,7 +1145,7 @@ function budgetForm(x, isNew) {
 function vendorPill(v) { const s = v.status; return `<span class="pill ${s === "gebucht" ? "ok" : s === "verworfen" ? "no" : s === "Angebot erhalten" ? "gold" : ""}">${esc(s)}</span>`; }
 function viewVendors() {
   const cats = O.vendorCategories.concat(S.vendors.map(v => v.category).filter(c => !O.vendorCategories.includes(c)));
-  return `${back(header("Dienstleister", addBtn("addVendor", "Dienstleister hinzufügen")))}
+  return `${header("Dienstleister", addBtn("addVendor", "Dienstleister hinzufügen"))}
   <button class="btn block" style="margin:0 0 12px" data-act="page" data-k="finden">🔎 Dienstleister in eurer Nähe finden</button>
   ${S.vendors.length ? cats.map(c => { const l = S.vendors.filter(v => v.category === c).sort((a, b) => (a.status === "gebucht" ? -1 : 0) - (b.status === "gebucht" ? -1 : 0)); if (!l.length) return ""; return `<div class="sec">${esc(c)}</div><div class="list">${l.map(v => `<div class="item" data-act="editVendor" data-id="${v.id}"><div class="grow"><div class="t ${v.status === "verworfen" ? "strike" : ""}">${esc(v.name || "Ohne Namen")}</div><div class="small muted">${[v.price ? eur(v.price) : "", v.deposit ? "Anzahlung " + eur(v.deposit) : "", toDate(v.dueDate) ? "fällig " + dShort(toDate(v.dueDate)) : ""].filter(Boolean).join(" · ")}</div></div>${vendorPill(v)}</div>`).join("")}</div>`; }).join("") :
   `<div class="card empty">Noch keine Dienstleister. Legt pro Bereich mehrere Angebote an, vergleicht sie und entscheidet euch für eines.</div>`}`;
@@ -1410,7 +1411,7 @@ const A = {
   emailReset: () => emailReset(),
   logout: () => { if (isGuest() && !confirm(tr("Du planst noch ohne Konto. Wenn du dich abmeldest, ist deine Planung weg. Trotzdem abmelden?"))) return; signOut(auth); store.set("wid", null); S.tab = "uebersicht"; S.page = null; },
   tab: d => { S.tab = d.k; S.page = null; history.replaceState(null, "", "#" + d.k); window.scrollTo(0, 0); render(); },
-  page: d => { S.tab = "mehr"; S.page = d.k || null; history.replaceState(null, "", "#" + (d.k || "mehr")); window.scrollTo(0, 0); render(); },
+  page: d => { S.tab = (d.k === "finden" && S.tab === "dienstleister") ? "dienstleister" : "mehr"; S.page = d.k || null; history.replaceState(null, "", "#" + (d.k || "mehr")); window.scrollTo(0, 0); render(); },
   closeSheet: () => { closeSheet(); if (bulk) { bulk = null; } },
   sheetSave: () => sheetSave?.(),
   sheetDelete: () => sheetDelete?.(),
@@ -1485,8 +1486,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet()
 
 // Startseite aus der Adresse
 const h = location.hash.slice(1);
-if (["uebersicht", "gaeste", "tische", "aufgaben", "mehr"].includes(h)) S.tab = h;
-else if (["budget", "dienstleister", "ablauf", "pinnwand", "std", "team"].includes(h)) { S.tab = "mehr"; S.page = h; }
+if (["uebersicht", "gaeste", "tische", "dienstleister", "mehr"].includes(h)) S.tab = h;
+else if (["budget", "aufgaben", "ablauf", "pinnwand", "std", "team", "finden"].includes(h)) { S.tab = "mehr"; S.page = h; }
 if (pending.length === 8) history.replaceState(null, "", location.pathname + location.hash);
 </script>
 </body>
