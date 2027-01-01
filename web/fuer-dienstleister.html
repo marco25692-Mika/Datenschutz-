@@ -193,7 +193,7 @@ footer{text-align:center;padding:24px;font-size:14px;color:#8c6e7d}
   function ladePayPal() {
     if (ppGeladen) return; ppGeladen = true;
     var sc = document.createElement("script");
-    sc.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(PP) + "&currency=EUR&intent=capture&locale=de_DE&components=buttons";
+    sc.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(PP) + "&currency=EUR&intent=capture&locale=de_DE&components=buttons&disable-funding=sepa,giropay,sofort";
     sc.onload = knoepfe; sc.onerror = function () { $("bStatus").textContent = "PayPal konnte nicht geladen werden. Bitte Seite neu laden."; };
     document.head.appendChild(sc);
   }
