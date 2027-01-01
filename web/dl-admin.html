@@ -12,7 +12,7 @@ main{max-width:820px;margin:0 auto;padding:18px}
 h2{font-family:Georgia,serif;color:#6b1f3f;margin:26px 0 8px}
 .card{background:#fff;border:1px solid #ead4d6;border-radius:16px;padding:14px 16px;margin:10px 0}
 .t{font-weight:700;font-size:17px}.muted{color:#7a6670;font-size:14px}
-.btn{border:1px solid #ead4d6;background:#fff;color:#6b1f3f;border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;margin:6px 6px 0 0}
+.btn{border:1px solid #ead4d6;background:#fff;color:#6b1f3f;border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;margin:6px 6px 0 0;display:inline-block;text-decoration:none}
 .btn.p{background:#6b1f3f;color:#fff;border-color:#6b1f3f}.btn.r{color:#a3323a}
 input,select,textarea{width:100%;font:inherit;padding:9px 11px;border:1px solid #ead4d6;border-radius:10px;background:#fff;margin:3px 0 8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -50,6 +50,29 @@ async function publish(src, id) {
   data.umkreis = +data.umkreis || 0; data.preisAb = +data.preisAb || 0;
   Object.assign(data, pos, { aktiv: true, anzeigeBis: null, createdAt: Timestamp.now() });
   await setDoc(doc(db, "dienstleister", id || crypto.randomUUID()), data);
+}
+// Fertige Freischalt-E-Mail (öffnet dein Mailprogramm, du drückst nur noch auf Senden)
+function freischaltMail(v, id) {
+  const buchen = "https://ja-wort-hochzeitsplaner.web.app/fuer-dienstleister.html?buchen=" + encodeURIComponent(id) + "#buchen";
+  const betreff = "Euer Eintrag bei Ja-Wort ist online";
+  const text = `Hallo,
+
+vielen Dank für euren Eintrag – „${v.name}“ ist jetzt im Dienstleister-Verzeichnis von Ja-Wort freigeschaltet. Brautpaare in eurer Umgebung finden euch ab sofort in der App und im Browser und können euch direkt über eure Webseite, Instagram oder E-Mail anfragen – ohne Provision.
+
+Der Eintrag bleibt kostenlos. Wer mehr auffallen möchte, kann optional dazubuchen:
+• Mit Bildern: bis zu 3 eigene Fotos im Eintrag – 5 € (1 Monat) oder 12 € (3 Monate)
+• Top: Bilder + ganz oben in eurer Region – 19 € (1 Monat) oder 49 € (3 Monate)
+Einmalige Zahlung mit fester Laufzeit – kein Abo, keine automatische Verlängerung.
+
+Direkt zur Buchung für euren Eintrag:
+${buchen}
+
+Änderungen oder Fragen? Einfach auf diese E-Mail antworten.
+
+Viele Grüße
+Marco Haas
+Ja-Wort – Hochzeitsplaner`;
+  return "mailto:" + encodeURIComponent(v.email || "") + "?subject=" + encodeURIComponent(betreff) + "&body=" + encodeURIComponent(text);
 }
 async function load() {
   m.innerHTML = `<div class="card">Lädt …</div>`;
@@ -95,7 +118,7 @@ function draw() {
       <label class="muted" style="white-space:nowrap">Hervorheben bis</label><input type="date" id="ad_${v.id}" value="${on ? ad.toISOString().slice(0, 10) : ""}" style="width:auto;margin:0">
       <button class="btn" data-a="ad" data-id="${v.id}">Speichern</button>
     </div>
-    <button class="btn" data-a="toggle" data-id="${v.id}">${v.aktiv ? "Ausblenden" : "Wieder anzeigen"}</button><button class="btn r" data-a="del" data-id="${v.id}">Löschen</button></div>`; }).join("") : `<div class="card muted">Noch keine Einträge.</div>`}`;
+    ${v.email ? `<a class="btn" href="${freischaltMail(v, v.id)}">✉️ Freischalt-Nachricht</a>` : ""}<button class="btn" data-a="toggle" data-id="${v.id}">${v.aktiv ? "Ausblenden" : "Wieder anzeigen"}</button><button class="btn r" data-a="del" data-id="${v.id}">Löschen</button></div>`; }).join("") : `<div class="card muted">Noch keine Einträge.</div>`}`;
   $("#out").onclick = e => { e.preventDefault(); signOut(auth); };
   $("#nf").onsubmit = async e => {
     e.preventDefault();
@@ -109,7 +132,7 @@ m.addEventListener("click", async e => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
   const id = b.dataset.id, a = b.dataset.a;
   try {
-    if (a === "ok") { const v = A.find(x => x.id === id); await publish(v, id); await deleteDoc(doc(db, "dienstleister_antraege", id)); toast("Freigeschaltet ✓"); }
+    if (a === "ok") { const v = A.find(x => x.id === id); await publish(v, id); await deleteDoc(doc(db, "dienstleister_antraege", id)); toast("Freigeschaltet ✓"); if (v.email && confirm("Freigeschaltet ✓\n\nJetzt die Freischalt-Nachricht an " + v.email + " öffnen?")) location.href = freischaltMail(v, id); }
     if (a === "no") { if (!confirm("Antrag wirklich ablehnen und löschen?")) return; await deleteDoc(doc(db, "dienstleister_antraege", id)); toast("Abgelehnt"); }
     if (a === "toggle") { const v = D.find(x => x.id === id); await updateDoc(doc(db, "dienstleister", id), { aktiv: !v.aktiv }); }
     if (a === "del") { if (!confirm("Eintrag endgültig löschen?")) return; await deleteDoc(doc(db, "dienstleister", id)); toast("Gelöscht"); }
