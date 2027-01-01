@@ -35,6 +35,9 @@ footer{text-align:center;padding:24px;font-size:14px;color:#8c6e7d}
 .treffer{display:block;width:100%;text-align:left;background:#fbf6f5;border:1px solid #ead4d6;border-radius:12px;padding:10px 12px;margin-top:8px;font:inherit;cursor:pointer}.treffer.on{border-color:#6b1f3f;background:#f6e6ea}
 .pakete{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pk{display:flex;gap:8px;align-items:center;border:1px solid #ead4d6;border-radius:12px;padding:10px;margin:0;color:#2a1520;font-size:15px;cursor:pointer}.pk input{width:18px;height:18px;accent-color:#6b1f3f}.pk b{display:block;color:#6b1f3f;margin:0}
 @media(max-width:560px){.pakete{grid-template-columns:1fr}}
+.laufz{margin-top:12px;border-top:1px solid #f0e2e4;padding-top:10px}.laufz div{font-size:12px;font-weight:700;color:#8c6e7d;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.lz{display:flex;justify-content:space-between;align-items:center;width:100%;background:#fbf6f5;border:1px solid #ead4d6;border-radius:12px;padding:10px 12px;margin:0 0 6px;font:inherit;font-size:15px;color:#2a1520;cursor:pointer;text-align:left}.lz:hover{border-color:#6b1f3f}.lz b{color:#6b1f3f}.lz small{display:block;color:#2f7a4a;font-size:12px;font-weight:600}
+.pkgruppe{font-size:13px;font-weight:700;color:#8c6e7d;margin:10px 0 6px}.spar{color:#2f7a4a;font-size:12px;font-weight:600;display:block}
 @media(max-width:560px){.two{grid-template-columns:1fr}}
 </style></head><body>
 <header>
@@ -55,8 +58,17 @@ footer{text-align:center;padding:24px;font-size:14px;color:#8c6e7d}
   <h2 id="pakete">Mehr Sichtbarkeit: Bilder &amp; Top-Platz</h2>
   <div class="tiers">
     <div class="card tier"><b>Kostenlos</b><div class="price">0 €</div><ul><li>Eintrag mit Beschreibung</li><li>Webseite, Instagram, E-Mail, Telefon</li><li>Sortiert nach Entfernung</li></ul></div>
-    <div class="card tier"><b>Mit Bildern</b><div class="price">5 € <span>/ Monat</span></div><div class="muted">oder 12 € für 3 Monate</div><ul><li>Alles aus „Kostenlos“</li><li><b style="display:inline;color:inherit">Bis zu 3 eigene Bilder</b> im Eintrag</li><li>Der erste Eindruck zählt</li></ul></div>
-    <div class="card tier top"><span class="badge">Am sichtbarsten</span><b>Top</b><div class="price">19 € <span>/ Monat</span></div><div class="muted">oder 49 € für 3 Monate</div><ul><li>Alles aus „Mit Bildern“</li><li><b style="display:inline;color:inherit">Ganz oben</b> in eurer Region</li><li>Goldener Rahmen, markiert als „Anzeige“</li></ul></div>
+    <div class="card tier"><b>Mit Bildern</b><div class="price">ab 4 € <span>/ Monat</span></div><ul><li>Alles aus „Kostenlos“</li><li><b style="display:inline;color:inherit">Bis zu 3 eigene Bilder</b> im Eintrag</li><li>Der erste Eindruck zählt</li></ul>
+      <div class="laufz"><div>Laufzeit wählen</div>
+        <button class="lz" data-paket="bilder1"><span><b>1 Monat</b></span><span>5 €</span></button>
+        <button class="lz" data-paket="bilder3"><span><b>3 Monate</b><small>3 € gespart</small></span><span>12 €</span></button>
+      </div></div>
+    <div class="card tier top"><span class="badge">Am sichtbarsten</span><b>Top</b><div class="price">ab 13,25 € <span>/ Monat</span></div><ul><li>Alles aus „Mit Bildern“</li><li><b style="display:inline;color:inherit">Ganz oben</b> in eurer Region</li><li>Goldener Rahmen, markiert als „Anzeige“</li></ul>
+      <div class="laufz"><div>Laufzeit wählen</div>
+        <button class="lz" data-paket="top1"><span><b>1 Monat</b></span><span>19 €</span></button>
+        <button class="lz" data-paket="top3"><span><b>3 Monate</b><small>8 € gespart</small></span><span>49 €</span></button>
+        <button class="lz" data-paket="top12"><span><b>1 Jahr</b><small>69 € gespart – bester Preis</small></span><span>159 €</span></button>
+      </div></div>
   </div>
   <p class="muted">Einmalige Zahlung mit fester Laufzeit – <b>kein Abo, keine automatische Verlängerung, nichts zu kündigen</b>. Vorzeitig verlängern oder von „Mit Bildern“ auf „Top“ wechseln geht jederzeit; die neue Laufzeit wird angehängt. Reihenfolge in der Suche: Top-Einträge stehen oben und werden untereinander bei jeder Suche neu gemischt, damit jeder mal ganz oben steht. Alle übrigen Einträge folgen nach Entfernung zum Ort des Paares.</p>
 
@@ -68,11 +80,16 @@ footer{text-align:center;padding:24px;font-size:14px;color:#8c6e7d}
     <p class="muted" id="bHinweis">Noch nicht im Verzeichnis? Bitte zuerst <a href="#eintragen">kostenlos eintragen</a> – nach der Freischaltung könnt ihr hier buchen.</p>
     <div id="bSchritt2" style="display:none">
       <label>2. Paket wählen</label>
+      <div class="pkgruppe">Mit Bildern</div>
       <div class="pakete">
-        <label class="pk"><input type="radio" name="paket" value="bilder1"> <span><b>Mit Bildern · 1 Monat</b> 5 €</span></label>
-        <label class="pk"><input type="radio" name="paket" value="bilder3"> <span><b>Mit Bildern · 3 Monate</b> 12 €</span></label>
-        <label class="pk"><input type="radio" name="paket" value="top1"> <span><b>Top · 1 Monat</b> 19 €</span></label>
-        <label class="pk"><input type="radio" name="paket" value="top3" checked> <span><b>Top · 3 Monate</b> 49 €</span></label>
+        <label class="pk"><input type="radio" name="paket" value="bilder1"> <span><b>1 Monat</b> 5 €</span></label>
+        <label class="pk"><input type="radio" name="paket" value="bilder3"> <span><b>3 Monate</b> 12 € <span class="spar">3 € gespart</span></span></label>
+      </div>
+      <div class="pkgruppe">Top (inkl. Bilder)</div>
+      <div class="pakete">
+        <label class="pk"><input type="radio" name="paket" value="top1"> <span><b>1 Monat</b> 19 €</span></label>
+        <label class="pk"><input type="radio" name="paket" value="top3" checked> <span><b>3 Monate</b> 49 € <span class="spar">8 € gespart</span></span></label>
+        <label class="pk"><input type="radio" name="paket" value="top12"> <span><b>1 Jahr</b> 159 € <span class="spar">69 € gespart</span></span></label>
       </div>
       <label class="check" style="margin-top:14px"><input type="checkbox" id="bAgb"> <span>Ich buche als Unternehmer/in und akzeptiere die <a href="#bedingungen">Bedingungen für Pakete</a>. Die Leistung beginnt sofort nach der Zahlung.</span></label>
       <p class="muted" id="bStatus"></p>
@@ -84,7 +101,7 @@ footer{text-align:center;padding:24px;font-size:14px;color:#8c6e7d}
   <details class="card" id="bedingungen" style="margin-top:14px"><summary><b style="display:inline">Bedingungen für Pakete</b></summary>
     <p class="muted">1. Anbieter: Marco Haas, Ja-Wort (siehe <a href="/impressum.html">Impressum</a>). Die Pakete richten sich ausschließlich an Unternehmer.<br>
     2. Leistung: „Mit Bildern“ zeigt bis zu 3 eigene Bilder im Verzeichnis-Eintrag. „Top“ enthält zusätzlich die bevorzugte Platzierung über den übrigen Einträgen im Suchgebiet, gekennzeichnet als „Anzeige“; mehrere Top-Einträge werden bei jeder Suche zufällig gemischt. Ein bestimmter Platz oder eine bestimmte Zahl an Anfragen wird nicht zugesagt.<br>
-    3. Laufzeit und Zahlung: Einmalige Zahlung per PayPal für 1 bzw. 3 Monate ab Zahlung. Keine automatische Verlängerung. Gemäß § 19 UStG wird keine Umsatzsteuer berechnet; eine Rechnung erhaltet ihr auf Wunsch per E-Mail.<br>
+    3. Laufzeit und Zahlung: Einmalige Zahlung per PayPal für 1 Monat, 3 Monate bzw. 1 Jahr ab Zahlung. Keine automatische Verlängerung. Gemäß § 19 UStG wird keine Umsatzsteuer berechnet; eine Rechnung erhaltet ihr auf Wunsch per E-Mail.<br>
     4. Bilder: Ihr ladet nur Bilder hoch, an denen ihr die nötigen Rechte habt und auf denen abgebildete Personen einverstanden sind. Wir dürfen die Bilder für die Dauer des Pakets im Verzeichnis (Web und Apps) anzeigen. Rechtswidrige oder unpassende Inhalte dürfen wir entfernen. Nach Ablauf werden die Bilder ausgeblendet und 30 Tage später gelöscht, sofern nicht verlängert wird.<br>
     5. Fällt das Verzeichnis aus von uns zu vertretenden Gründen länger als 7 Tage aus, verlängern wir die Laufzeit entsprechend oder erstatten anteilig. Im Übrigen gilt deutsches Recht.</p>
   </details>
@@ -161,8 +178,8 @@ footer{text-align:center;padding:24px;font-size:14px;color:#8c6e7d}
   var KEY = "AIzaSyCPar7YluKTiTkBtsdyOhzGRS5ula8QOsU";
   var FN = "https://europe-west3-ja-wort-hochzeitsplaner.cloudfunctions.net/dl";
   var PP = "BAA_pJcEX8Kr-THvUSsFwl_HXaCWkhAy7aW0wFhS1tusTXqZvMX6r5vCr6b74xvqJxhXWkpR596rGxuz1I";
-  var PREIS = { bilder1: "5.00", bilder3: "12.00", top1: "19.00", top3: "49.00" };
-  var NAME = { bilder1: "Mit Bildern – 1 Monat", bilder3: "Mit Bildern – 3 Monate", top1: "Top – 1 Monat", top3: "Top – 3 Monate" };
+  var PREIS = { bilder1: "5.00", bilder3: "12.00", top1: "19.00", top3: "49.00", top12: "159.00" };
+  var NAME = { bilder1: "Mit Bildern – 1 Monat", bilder3: "Mit Bildern – 3 Monate", top1: "Top – 1 Monat", top3: "Top – 3 Monate", top12: "Top – 1 Jahr" };
   function $(id) { return document.getElementById(id); }
   function esc(t) { return String(t || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function datum(iso) { return iso ? new Date(iso).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }) : null; }
@@ -190,6 +207,14 @@ footer{text-align:center;padding:24px;font-size:14px;color:#8c6e7d}
   $("bSuche").addEventListener("input", function () { gewaehlt = null; $("bSchritt2").style.display = "none"; zeigen(); });
   $("bTreffer").addEventListener("click", function (e) { var b = e.target.closest(".treffer"); if (b) waehlen(b.dataset.id); });
   function paket() { var r = document.querySelector('input[name="paket"]:checked'); return r ? r.value : null; }
+  // „Laufzeit wählen“ in den Paket-Karten: Paket vormerken und zur Buchung springen
+  Array.prototype.forEach.call(document.querySelectorAll(".lz"), function (b) {
+    b.addEventListener("click", function () {
+      var r = document.querySelector('input[name="paket"][value="' + b.dataset.paket + '"]'); if (r) r.checked = true;
+      $("buchen").scrollIntoView({ behavior: "smooth", block: "start" });
+      if (!gewaehlt) setTimeout(function () { $("bSuche").focus(); }, 500);
+    });
+  });
   function ladePayPal() {
     if (ppGeladen) return; ppGeladen = true;
     var sc = document.createElement("script");

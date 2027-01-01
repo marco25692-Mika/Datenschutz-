@@ -65,7 +65,7 @@ vielen Dank für euren Eintrag – „${v.name}“ ist jetzt im Dienstleister-Ve
 
 Der Eintrag bleibt kostenlos. Wer mehr auffallen möchte, kann optional dazubuchen:
 • Mit Bildern: bis zu 3 eigene Fotos im Eintrag – 5 € (1 Monat) oder 12 € (3 Monate)
-• Top: Bilder + ganz oben in eurer Region – 19 € (1 Monat) oder 49 € (3 Monate)
+• Top: Bilder + ganz oben in eurer Region – 19 € (1 Monat), 49 € (3 Monate) oder 159 € (1 Jahr)
 Einmalige Zahlung mit fester Laufzeit – kein Abo, keine automatische Verlängerung.
 
 Direkt zur Buchung für euren Eintrag:
@@ -141,7 +141,7 @@ m.addEventListener("click", async e => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
   const id = b.dataset.id, a = b.dataset.a;
   try {
-    if (a === "ok") { const v = A.find(x => x.id === id); await publish(v, id); await deleteDoc(doc(db, "dienstleister_antraege", id)); toast("Freigeschaltet ✓"); }
+    if (a === "ok") { const v = A.find(x => x.id === id); await publish(v, id); await deleteDoc(doc(db, "dienstleister_antraege", id)); toast("Freigeschaltet ✓"); if (v.email && confirm("Freigeschaltet ✓\n\nJetzt die Freischalt-Nachricht an " + v.email + " öffnen?")) location.href = freischaltMail(v, id).link; }
     if (a === "no") { if (!confirm("Antrag wirklich ablehnen und löschen?")) return; await deleteDoc(doc(db, "dienstleister_antraege", id)); toast("Abgelehnt"); }
     if (a === "cpmail") { const v = D.find(x => x.id === id); await kopieren(v.email, "Adresse kopiert ✓"); return; }
     if (a === "cptext") { const v = D.find(x => x.id === id), m = freischaltMail(v, id); await kopieren("Betreff: " + m.betreff + "\n\n" + m.text, "Nachricht kopiert ✓ – in der GMX-App einfügen"); return; }
