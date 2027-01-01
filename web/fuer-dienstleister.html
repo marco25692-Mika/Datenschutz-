@@ -76,7 +76,7 @@ footer{text-align:center;padding:24px;font-size:14px;color:#8c6e7d}
       </div>
       <label class="check" style="margin-top:14px"><input type="checkbox" id="bAgb"> <span>Ich buche als Unternehmer/in und akzeptiere die <a href="#bedingungen">Bedingungen für Pakete</a>. Die Leistung beginnt sofort nach der Zahlung.</span></label>
       <p class="muted" id="bStatus"></p>
-      <div id="paypal" style="margin-top:12px"></div>
+      <div id="ppKnoepfe" style="margin-top:12px"></div>
     </div>
     <div class="ok" id="bOk"></div>
   </div>
@@ -224,7 +224,7 @@ footer{text-align:center;padding:24px;font-size:14px;color:#8c6e7d}
           .catch(function () { $("bStatus").textContent = "Verbindung unterbrochen. Falls Geld abgebucht wurde, meldet euch bitte bei haas_marco@gmx.net – wir schalten sofort frei."; });
       },
       onError: function () { $("bStatus").textContent = "Die Zahlung hat nicht geklappt. Bitte versucht es noch einmal."; }
-    }).render("#paypal");
+    }).render("#ppKnoepfe");
   }
 })();
 </script>
