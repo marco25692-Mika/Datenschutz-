@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bilder verwalten | Ja-Wort für Dienstleister</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon.svg">
+<style>
+*{box-sizing:border-box}body{font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#2a1520;background:#fbf6f5;margin:0}
+header{background:linear-gradient(135deg,#6b1f3f,#933356);color:#fff;padding:32px 20px 38px;text-align:center}
+header a{font-family:Georgia,serif;font-style:italic;color:#fff;text-decoration:none;opacity:.9}
+h1{font-family:Georgia,serif;font-size:32px;margin:10px 0 4px}
+main{max-width:720px;margin:0 auto;padding:24px 20px 60px}
+.card{background:#fff;border-radius:18px;padding:20px 22px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+.muted{color:#8c6e7d;font-size:14px}a{color:#933356}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slot{aspect-ratio:4/3;border:2px dashed #ead4d6;border-radius:14px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:#fbf6f5;cursor:pointer;color:#8c6e7d;font-size:14px;text-align:center}
+.slot img{width:100%;height:100%;object-fit:cover}
+.slot .x{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:999px;width:28px;height:28px;font-size:16px;cursor:pointer}
+.btn{display:inline-block;background:#6b1f3f;color:#fff;font-weight:700;padding:14px 26px;border-radius:999px;text-decoration:none;border:0;font-size:17px;cursor:pointer;width:100%}
+.btn:disabled{opacity:.5}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:14px 0}.check input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:#6b1f3f}
+.pill{display:inline-block;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700;margin:4px 6px 0 0}
+.gold{background:#f5ebd6;color:#8a6420}.green{background:#e7f2ea;color:#2f5c3c}.grey{background:#eee;color:#666}
+@media(max-width:520px){.slots{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><a href="/fuer-dienstleister.html">💍 Ja-Wort für Dienstleister</a><h1>Eure Bilder</h1><div id="name"></div></header>
+<main>
+  <div class="card" id="status">Wird geladen …</div>
+  <div class="card" id="edit" style="display:none">
+    <b>Bis zu 3 Bilder</b>
+    <p class="muted">Tippt auf ein Feld, um ein Bild auszuwählen. Querformat wirkt am besten. Die Bilder werden automatisch verkleinert.</p>
+    <div class="slots" id="slots"></div>
+    <input type="file" id="file" accept="image/*" style="display:none">
+    <label class="check"><input type="checkbox" id="rechte"> <span>Ich habe die Rechte an diesen Bildern, und abgebildete Personen sind mit der Veröffentlichung einverstanden.</span></label>
+    <button class="btn" id="save">Bilder speichern</button>
+    <p class="muted" id="msg"></p>
+  </div>
+  <p class="muted" style="text-align:center">Fragen? <a href="mailto:haas_marco@gmx.net">haas_marco@gmx.net</a> · <a href="/datenschutz.html">Datenschutz</a></p>
+</main>
+<script>
+(function () {
+  var FN = "https://europe-west3-ja-wort-hochzeitsplaner.cloudfunctions.net/dl";
+  var q = new URLSearchParams(location.search), id = q.get("id"), token = q.get("t");
+  var bilder = [], slotNr = 0;
+  function $(x) { return document.getElementById(x); }
+  function esc(t) { return String(t || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function datum(iso) { return new Date(iso).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }); }
+  function post(body) {
+    return fetch(FN, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); });
+  }
+  function slots() {
+    var h = "";
+    for (var i = 0; i < 3; i++) {
+      h += '<div class="slot" data-i="' + i + '">' + (bilder[i] ? '<img src="' + bilder[i] + '" alt=""><button class="x" data-x="' + i + '" title="Entfernen">×</button>' : "＋<br>Bild wählen") + "</div>";
+    }
+    $("slots").innerHTML = h;
+  }
+  var buchen = "/fuer-dienstleister.html?buchen=" + encodeURIComponent(id || "") + "#buchen";
+  if (!id || !token) { $("status").innerHTML = "Dieser Link ist unvollständig. Bitte nutzt den Link aus eurer Buchungsbestätigung."; return; }
+  post({ aktion: "info", id: id, token: token }).then(function (x) {
+    if (!x.ok) { $("status").textContent = x.j.fehler || "Der Link ist ungültig."; return; }
+    $("name").textContent = x.j.name || "";
+    var s = "";
+    if (x.j.topBis) s += '<span class="pill gold">Top bis ' + datum(x.j.topBis) + "</span>";
+    if (x.j.bilderBis) s += '<span class="pill green">Bilder bis ' + datum(x.j.bilderBis) + "</span>";
+    if (!x.j.bilderBis) s += '<span class="pill grey">Kein aktives Paket</span><p>Eure Bilder werden gerade nicht angezeigt. Mit „Mit Bildern“ oder „Top“ sind sie sofort wieder sichtbar.</p>';
+    s += '<p style="margin:12px 0 0"><a href="' + esc(buchen) + '">' + (x.j.bilderBis ? "Verlängern oder auf Top wechseln →" : "Paket buchen →") + "</a></p>";
+    $("status").innerHTML = s;
+    bilder = (x.j.bilder || []).slice(0, 3);
+    if (x.j.bilderBis) { $("edit").style.display = "block"; slots(); }
+  }).catch(function () { $("status").textContent = "Verbindung fehlgeschlagen. Bitte Seite neu laden."; });
+
+  $("slots").addEventListener("click", function (e) {
+    var x = e.target.closest("[data-x]");
+    if (x) { e.stopPropagation(); bilder.splice(+x.dataset.x, 1); slots(); return; }
+    var s = e.target.closest(".slot"); if (!s) return;
+    slotNr = Math.min(+s.dataset.i, bilder.length); $("file").value = ""; $("file").click();
+  });
+  $("file").addEventListener("change", function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    $("msg").textContent = "Bild wird vorbereitet …";
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function () {
+      var max = 1200, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+      var c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      var qy = 0.8, data = c.toDataURL("image/jpeg", qy);
+      while (data.length > 330000 && qy > 0.4) { qy -= 0.1; data = c.toDataURL("image/jpeg", qy); }
+      if (data.length > 330000) { c.width = Math.round(c.width * 0.7); c.height = Math.round(c.height * 0.7); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); data = c.toDataURL("image/jpeg", 0.7); }
+      URL.revokeObjectURL(url);
+      bilder[slotNr] = data; bilder = bilder.filter(Boolean).slice(0, 3); slots(); $("msg").textContent = "";
+    };
+    img.onerror = function () { $("msg").textContent = "Dieses Bild konnte nicht gelesen werden. Bitte ein JPG oder PNG wählen."; };
+    img.src = url;
+  });
+  $("save").addEventListener("click", function () {
+    if (!$("rechte").checked) { $("msg").textContent = "Bitte bestätigt die Rechte an den Bildern."; return; }
+    $("save").disabled = true; $("msg").textContent = "Wird gespeichert …";
+    post({ aktion: "bilder", id: id, token: token, bilder: bilder, rechte: true }).then(function (x) {
+      $("save").disabled = false;
+      $("msg").textContent = x.ok ? "Gespeichert ✓ – eure Bilder sind jetzt im Verzeichnis zu sehen." : (x.j.fehler || "Speichern fehlgeschlagen.");
+    }).catch(function () { $("save").disabled = false; $("msg").textContent = "Verbindung fehlgeschlagen. Bitte noch einmal versuchen."; });
+  });
+})();
+</script>
+</body></html>

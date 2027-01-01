@@ -29,13 +29,19 @@ textarea{min-height:110px;resize:vertical}
 .muted{color:#8c6e7d;font-size:14px}a{color:#933356}
 .ok{background:#e7f2ea;color:#2f5c3c;border-radius:18px;padding:22px;text-align:center;display:none}
 footer{text-align:center;padding:24px;font-size:14px;color:#8c6e7d}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:10px}
+.tier ul{padding-left:18px;margin:10px 0 0;font-size:15px}.tier .price{font-family:Georgia,serif;font-size:30px;color:#2a1520}.tier .price span{font-size:15px;color:#8c6e7d}
+.tier.top{border:2px solid #c4984a;position:relative}.badge{position:absolute;top:-12px;right:14px;background:#c4984a;color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.treffer{display:block;width:100%;text-align:left;background:#fbf6f5;border:1px solid #ead4d6;border-radius:12px;padding:10px 12px;margin-top:8px;font:inherit;cursor:pointer}.treffer.on{border-color:#6b1f3f;background:#f6e6ea}
+.pakete{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pk{display:flex;gap:8px;align-items:center;border:1px solid #ead4d6;border-radius:12px;padding:10px;margin:0;color:#2a1520;font-size:15px;cursor:pointer}.pk input{width:18px;height:18px;accent-color:#6b1f3f}.pk b{display:block;color:#6b1f3f;margin:0}
+@media(max-width:560px){.pakete{grid-template-columns:1fr}}
 @media(max-width:560px){.two{grid-template-columns:1fr}}
 </style></head><body>
 <header>
   <a class="brand" href="/">💍 Ja-Wort</a>
   <h1>Werdet von Brautpaaren in eurer Nähe gefunden</h1>
   <p>Ja-Wort ist ein Hochzeitsplaner für Paare – im Browser, auf dem iPhone und bald auf Android. Im neuen Dienstleister-Verzeichnis sehen Paare Anbieter direkt im Umkreis ihrer Hochzeit.</p>
-  <a class="btn" href="#eintragen">Jetzt kostenlos eintragen</a>
+  <a class="btn" href="#eintragen">Jetzt kostenlos eintragen</a> <a class="btn" href="#pakete" style="background:transparent;color:#fff;border:2px solid #fff;box-shadow:none">Bilder &amp; Top-Platz</a>
 </header>
 <main>
   <h2>So funktioniert's</h2>
@@ -44,7 +50,44 @@ footer{text-align:center;padding:24px;font-size:14px;color:#8c6e7d}
     <div class="card"><b>2. Freischaltung</b>Wir prüfen jeden Eintrag kurz von Hand und schalten ihn frei.</div>
     <div class="card"><b>3. Gefunden werden</b>Paare suchen nach Ort und Umkreis, öffnen eure Webseite oder Instagram und fragen direkt bei euch an – ohne Provision.</div>
   </div>
-  <p class="muted">Zum Start ist der Eintrag <b>kostenlos</b>. Die Reihenfolge in der Suche richtet sich nach der Entfernung zum Ort des Paares. Später wird es zusätzlich eine bezahlte, deutlich als „Anzeige“ gekennzeichnete Hervorhebung geben – das ist freiwillig, der normale Eintrag bleibt.</p>
+  <p class="muted">Der normale Eintrag ist und bleibt <b>kostenlos</b> – kein Abo, kein Vertrag. Wer mehr Aufmerksamkeit möchte, kann freiwillig Bilder oder einen Top-Platz dazubuchen (siehe unten).</p>
+
+  <h2 id="pakete">Mehr Sichtbarkeit: Bilder &amp; Top-Platz</h2>
+  <div class="tiers">
+    <div class="card tier"><b>Kostenlos</b><div class="price">0 €</div><ul><li>Eintrag mit Beschreibung</li><li>Webseite, Instagram, E-Mail, Telefon</li><li>Sortiert nach Entfernung</li></ul></div>
+    <div class="card tier"><b>Mit Bildern</b><div class="price">5 € <span>/ Monat</span></div><div class="muted">oder 12 € für 3 Monate</div><ul><li>Alles aus „Kostenlos“</li><li><b style="display:inline;color:inherit">Bis zu 3 eigene Bilder</b> im Eintrag</li><li>Der erste Eindruck zählt</li></ul></div>
+    <div class="card tier top"><span class="badge">Am sichtbarsten</span><b>Top</b><div class="price">19 € <span>/ Monat</span></div><div class="muted">oder 49 € für 3 Monate</div><ul><li>Alles aus „Mit Bildern“</li><li><b style="display:inline;color:inherit">Ganz oben</b> in eurer Region</li><li>Goldener Rahmen, markiert als „Anzeige“</li></ul></div>
+  </div>
+  <p class="muted">Einmalige Zahlung mit fester Laufzeit – <b>kein Abo, keine automatische Verlängerung, nichts zu kündigen</b>. Vorzeitig verlängern oder von „Mit Bildern“ auf „Top“ wechseln geht jederzeit; die neue Laufzeit wird angehängt. Reihenfolge in der Suche: Top-Einträge stehen oben und werden untereinander bei jeder Suche neu gemischt, damit jeder mal ganz oben steht. Alle übrigen Einträge folgen nach Entfernung zum Ort des Paares.</p>
+
+  <div class="card" id="buchen">
+    <b style="font-size:19px">Paket buchen</b>
+    <label for="bSuche">1. Euren Eintrag suchen</label>
+    <input id="bSuche" placeholder="Name eures Betriebs" autocomplete="off">
+    <div id="bTreffer"></div>
+    <p class="muted" id="bHinweis">Noch nicht im Verzeichnis? Bitte zuerst <a href="#eintragen">kostenlos eintragen</a> – nach der Freischaltung könnt ihr hier buchen.</p>
+    <div id="bSchritt2" style="display:none">
+      <label>2. Paket wählen</label>
+      <div class="pakete">
+        <label class="pk"><input type="radio" name="paket" value="bilder1"> <span><b>Mit Bildern · 1 Monat</b> 5 €</span></label>
+        <label class="pk"><input type="radio" name="paket" value="bilder3"> <span><b>Mit Bildern · 3 Monate</b> 12 €</span></label>
+        <label class="pk"><input type="radio" name="paket" value="top1"> <span><b>Top · 1 Monat</b> 19 €</span></label>
+        <label class="pk"><input type="radio" name="paket" value="top3" checked> <span><b>Top · 3 Monate</b> 49 €</span></label>
+      </div>
+      <label class="check" style="margin-top:14px"><input type="checkbox" id="bAgb"> <span>Ich buche als Unternehmer/in und akzeptiere die <a href="#bedingungen">Bedingungen für Pakete</a>. Die Leistung beginnt sofort nach der Zahlung.</span></label>
+      <p class="muted" id="bStatus"></p>
+      <div id="paypal" style="margin-top:12px"></div>
+    </div>
+    <div class="ok" id="bOk"></div>
+  </div>
+
+  <details class="card" id="bedingungen" style="margin-top:14px"><summary><b style="display:inline">Bedingungen für Pakete</b></summary>
+    <p class="muted">1. Anbieter: Marco Haas, Ja-Wort (siehe <a href="/impressum.html">Impressum</a>). Die Pakete richten sich ausschließlich an Unternehmer.<br>
+    2. Leistung: „Mit Bildern“ zeigt bis zu 3 eigene Bilder im Verzeichnis-Eintrag. „Top“ enthält zusätzlich die bevorzugte Platzierung über den übrigen Einträgen im Suchgebiet, gekennzeichnet als „Anzeige“; mehrere Top-Einträge werden bei jeder Suche zufällig gemischt. Ein bestimmter Platz oder eine bestimmte Zahl an Anfragen wird nicht zugesagt.<br>
+    3. Laufzeit und Zahlung: Einmalige Zahlung per PayPal für 1 bzw. 3 Monate ab Zahlung. Keine automatische Verlängerung. Gemäß § 19 UStG wird keine Umsatzsteuer berechnet; eine Rechnung erhaltet ihr auf Wunsch per E-Mail.<br>
+    4. Bilder: Ihr ladet nur Bilder hoch, an denen ihr die nötigen Rechte habt und auf denen abgebildete Personen einverstanden sind. Wir dürfen die Bilder für die Dauer des Pakets im Verzeichnis (Web und Apps) anzeigen. Rechtswidrige oder unpassende Inhalte dürfen wir entfernen. Nach Ablauf werden die Bilder ausgeblendet und 30 Tage später gelöscht, sofern nicht verlängert wird.<br>
+    5. Fällt das Verzeichnis aus von uns zu vertretenden Gründen länger als 7 Tage aus, verlängern wir die Laufzeit entsprechend oder erstatten anteilig. Im Übrigen gilt deutsches Recht.</p>
+  </details>
 
   <h2 id="eintragen">Kostenlos eintragen</h2>
   <form id="f" novalidate>
@@ -111,6 +154,78 @@ footer{text-align:center;padding:24px;font-size:14px;color:#8c6e7d}
       .then(function (r) { if (!r.ok) throw new Error(r.status); $("f").style.display = "none"; $("ok").style.display = "block"; try { window.jwCount && window.jwCount(["dl_antrag"]); } catch (e) {} window.scrollTo(0, $("ok").offsetTop - 40); })
       .catch(function () { $("send").disabled = false; $("send").textContent = "Eintrag absenden"; err.textContent = "Das hat leider nicht geklappt. Bitte versucht es gleich noch einmal oder schreibt an haas_marco@gmx.net."; });
   });
+})();
+</script>
+<script>
+(function () {
+  var KEY = "AIzaSyCPar7YluKTiTkBtsdyOhzGRS5ula8QOsU";
+  var FN = "https://europe-west3-ja-wort-hochzeitsplaner.cloudfunctions.net/dl";
+  var PP = "BAA_pJcEX8Kr-THvUSsFwl_HXaCWkhAy7aW0wFhS1tusTXqZvMX6r5vCr6b74xvqJxhXWkpR596rGxuz1I";
+  var PREIS = { bilder1: "5.00", bilder3: "12.00", top1: "19.00", top3: "49.00" };
+  var NAME = { bilder1: "Mit Bildern – 1 Monat", bilder3: "Mit Bildern – 3 Monate", top1: "Top – 1 Monat", top3: "Top – 3 Monate" };
+  function $(id) { return document.getElementById(id); }
+  function esc(t) { return String(t || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function datum(iso) { return iso ? new Date(iso).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }) : null; }
+  var alle = [], gewaehlt = null, ppGeladen = false;
+  function val(f, k) { var v = f[k]; return v ? (v.stringValue || v.timestampValue || "") : ""; }
+  fetch("https://firestore.googleapis.com/v1/projects/ja-wort-hochzeitsplaner/databases/(default)/documents/dienstleister?pageSize=500&key=" + KEY)
+    .then(function (r) { return r.json(); }).then(function (j) {
+      alle = (j.documents || []).filter(function (d) { return d.fields.aktiv && d.fields.aktiv.booleanValue; }).map(function (d) {
+        var f = d.fields; return { id: d.name.split("/").pop(), name: val(f, "name"), ort: val(f, "ort"), kat: val(f, "kategorie"), top: val(f, "anzeigeBis"), bilder: val(f, "bilderBis") };
+      });
+      var pre = new URLSearchParams(location.search).get("buchen");
+      if (pre) { var v = alle.find(function (x) { return x.id === pre; }); if (v) { $("bSuche").value = v.name; zeigen(); waehlen(v.id); } }
+    });
+  function zeigen() {
+    var q = $("bSuche").value.trim().toLowerCase();
+    var t = q.length < 2 ? [] : alle.filter(function (v) { return v.name.toLowerCase().indexOf(q) >= 0; }).slice(0, 6);
+    $("bTreffer").innerHTML = t.map(function (v) {
+      var info = [v.kat, v.ort].filter(Boolean).join(" · ");
+      var jetzt = new Date(), aktiv = [];
+      if (v.top && new Date(v.top) > jetzt) aktiv.push("Top bis " + datum(v.top)); else if (v.bilder && new Date(v.bilder) > jetzt) aktiv.push("Bilder bis " + datum(v.bilder));
+      return '<button type="button" class="treffer' + (gewaehlt === v.id ? " on" : "") + '" data-id="' + esc(v.id) + '"><b style="display:inline;color:#6b1f3f">' + esc(v.name) + '</b><br><span class="muted">' + esc(info) + (aktiv.length ? " · " + esc(aktiv.join(", ")) : "") + "</span></button>";
+    }).join("") || (q.length >= 2 ? '<p class="muted">Kein Eintrag gefunden.</p>' : "");
+  }
+  function waehlen(id) { gewaehlt = id; zeigen(); $("bSchritt2").style.display = "block"; ladePayPal(); }
+  $("bSuche").addEventListener("input", function () { gewaehlt = null; $("bSchritt2").style.display = "none"; zeigen(); });
+  $("bTreffer").addEventListener("click", function (e) { var b = e.target.closest(".treffer"); if (b) waehlen(b.dataset.id); });
+  function paket() { var r = document.querySelector('input[name="paket"]:checked'); return r ? r.value : null; }
+  function ladePayPal() {
+    if (ppGeladen) return; ppGeladen = true;
+    var sc = document.createElement("script");
+    sc.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(PP) + "&currency=EUR&intent=capture&locale=de_DE&components=buttons";
+    sc.onload = knoepfe; sc.onerror = function () { $("bStatus").textContent = "PayPal konnte nicht geladen werden. Bitte Seite neu laden."; };
+    document.head.appendChild(sc);
+  }
+  function knoepfe() {
+    window.paypal.Buttons({
+      style: { layout: "vertical", color: "gold", shape: "pill", label: "pay" },
+      onClick: function (data, actions) {
+        if (!gewaehlt || !paket()) { $("bStatus").textContent = "Bitte Eintrag und Paket wählen."; return actions.reject(); }
+        if (!$("bAgb").checked) { $("bStatus").textContent = "Bitte die Bedingungen bestätigen."; return actions.reject(); }
+        $("bStatus").textContent = ""; return actions.resolve();
+      },
+      createOrder: function (data, actions) {
+        var p = paket();
+        return actions.order.create({ intent: "CAPTURE", purchase_units: [{ amount: { currency_code: "EUR", value: PREIS[p] }, description: "Ja-Wort Verzeichnis: " + NAME[p], custom_id: gewaehlt + "|" + p }], application_context: { shipping_preference: "NO_SHIPPING", brand_name: "Ja-Wort" } });
+      },
+      onApprove: function (data) {
+        $("bStatus").textContent = "Zahlung wird bestätigt …";
+        return fetch(FN, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ aktion: "zahlung", orderID: data.orderID, id: gewaehlt, paket: paket() }) })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+          .then(function (x) {
+            if (!x.ok || !x.j.ok) { $("bStatus").textContent = x.j.fehler || "Die Zahlung konnte nicht bestätigt werden."; return; }
+            var link = location.origin + "/bilder.html?id=" + encodeURIComponent(x.j.id) + "&t=" + x.j.token;
+            $("bSchritt2").style.display = "none"; $("bOk").style.display = "block";
+            $("bOk").innerHTML = '<b style="font-size:20px">Danke – gebucht! 🎉</b><br>' + (x.j.topBis ? "Top-Platz bis " + datum(x.j.topBis) + "<br>" : "") + "Bilder bis " + datum(x.j.bilderBis) +
+              '<br><br><a class="btn dark" style="width:auto" href="' + esc(link) + '">Jetzt Bilder hochladen</a><br><br><span class="muted">Wichtig: Speichert euch diesen Link – darüber könnt ihr eure Bilder jederzeit ändern:<br><a href="' + esc(link) + '">' + esc(link) + "</a></span>";
+            try { window.jwCount && window.jwCount(["dl_buchung"]); } catch (e) {}
+          })
+          .catch(function () { $("bStatus").textContent = "Verbindung unterbrochen. Falls Geld abgebucht wurde, meldet euch bitte bei haas_marco@gmx.net – wir schalten sofort frei."; });
+      },
+      onError: function () { $("bStatus").textContent = "Die Zahlung hat nicht geklappt. Bitte versucht es noch einmal."; }
+    }).render("#paypal");
+  }
 })();
 </script>
 <script src="/zaehler.js" defer></script>

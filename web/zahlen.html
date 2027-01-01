@@ -80,7 +80,7 @@ function renderDL(ds){
   if(DLS===null){document.getElementById("dltiles").innerHTML='<div class="muted">Verzeichnis konnte nicht geladen werden.</div>';return}
   var akt=DLS.filter(function(v){return v.aktiv}),ads=DLS.filter(function(v){return v.ad}).length,wk=new Date(Date.now()-7*864e5);
   var both=function(k){return tot(ds,k)+tot(ds,k+"_ios")};
-  var t=[["Dienstleister eingetragen",akt.length],["Neu (7 Tage)",akt.filter(function(v){return v.at&&v.at>wk}).length],["Bezahlt hervorgehoben",ads],["Anmeldungen übers Formular",tot(ds,"dl_antrag")],["Paare haben gesucht",both("dl_suche")],["Klicks auf Dienstleister",both("dl_klick")],["Zu „unseren Dienstleistern“",both("dl_hinzugefuegt")]];
+  var t=[["Dienstleister eingetragen",akt.length],["Neu (7 Tage)",akt.filter(function(v){return v.at&&v.at>wk}).length],["Bezahlt hervorgehoben",ads],["Anmeldungen übers Formular",tot(ds,"dl_antrag")],["Paare haben gesucht",both("dl_suche")],["Klicks auf Dienstleister",both("dl_klick")],["Zu „unseren Dienstleistern“",both("dl_hinzugefuegt")],["Gebuchte Pakete „Top“",tot(ds,"dl_kauf_top")],["Gebuchte Pakete „Mit Bildern“",tot(ds,"dl_kauf_bilder")],["Umsatz Dienstleister",(tot(ds,"dl_umsatz_cent")/100).toFixed(2).replace(".",",")+" €"]];
   if(DLS.length>akt.length)t.splice(1,0,["Ausgeblendet",DLS.length-akt.length]);
   document.getElementById("dltiles").innerHTML=t.map(function(x){return '<div class="tile"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join("");
   var l=DLS.slice().sort(function(a,b){return (b.at||0)-(a.at||0)}).slice(0,10);

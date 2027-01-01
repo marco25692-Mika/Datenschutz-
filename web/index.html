@@ -113,7 +113,7 @@ nav.tabs svg{width:24px;height:24px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .hide{display:none!important}
 .input{width:100%;box-sizing:border-box;border:1px solid var(--line,#e8dcdc);border-radius:12px;padding:11px 12px;font-size:16px;background:#fff;margin-top:4px}
-.dlad{border:1.5px solid #c4984a}
+.dlad{border:1.5px solid #c4984a}.dlpics{display:flex;gap:6px;margin:10px 0 2px;overflow-x:auto}.dlpics img{height:120px;width:auto;max-width:70%;border-radius:10px;object-fit:cover;flex:none}
 </style>
 <script src="/zaehler.js" defer></script>
 </head>
@@ -1125,10 +1125,18 @@ const dlKm = (a, b) => { const R = 6371, r = x => x * Math.PI / 180, dLat = r(b.
 const dlUrl = u => !u ? "" : /^https?:/.test(u) ? u : "https://" + u;
 const dlInsta = h => !h ? "" : /^https?:/.test(h) ? h : "https://instagram.com/" + h.replace(/^@/, "");
 const dlAd = v => { const d = toDate(v.anzeigeBis); return !!(d && d > new Date()); };
+const dlPicsOn = v => { const d = toDate(v.bilderBis); return !!(d && d > new Date()); };
+const DLP = {}; // geladene Bilder je Dienstleister
+function dlLoadPics(list) {
+  list.filter(v => dlPicsOn(v) && !(v.id in DLP)).forEach(v => {
+    DLP[v.id] = null;
+    getDoc(doc(db, "dl_bilder", v.id)).then(d => { DLP[v.id] = (d.exists() && Array.isArray(d.data().bilder)) ? d.data().bilder.slice(0, 3) : []; if (S.page === "finden") render(); }).catch(() => { DLP[v.id] = []; });
+  });
+}
 async function dlLoad(force) {
   if (DL.loading || (DL.all && !force && Date.now() - (DL.at || 0) < 120000)) return;
   DL.loading = true;
-  try { const snap = await getDocs(query(collection(db, "dienstleister"), where("aktiv", "==", true))); DL.all = snap.docs.map(d => ({ id: d.id, ...d.data() })); DL.at = Date.now(); DL.err = ""; }
+  try { const snap = await getDocs(query(collection(db, "dienstleister"), where("aktiv", "==", true))); DL.all = snap.docs.map(d => ({ id: d.id, ...d.data(), rnd: Math.random() })); DL.at = Date.now(); DL.err = ""; }
   catch (e) { DL.all = []; DL.err = "Das Verzeichnis konnte nicht geladen werden."; }
   DL.loading = false; render();
 }
@@ -1149,7 +1157,7 @@ function dlResults() {
     .filter(v => typeof v.lat === "number" && typeof v.lng === "number")
     .map(v => ({ ...v, km: dlKm(DL.center, v), ad: dlAd(v) }))
     .filter(v => v.km <= DL.radius || v.km <= (+v.umkreis || 0))
-    .sort((a, b) => (b.ad - a.ad) || (a.km - b.km));
+    .sort((a, b) => (b.ad - a.ad) || (a.ad ? a.rnd - b.rnd : a.km - b.km));
 }
 function viewFinder() {
   dlLoad();
@@ -1159,6 +1167,7 @@ function viewFinder() {
       ${v.ad ? `<span class="pill gold" style="float:right">Anzeige</span>` : ""}
       <div class="t" style="font-weight:700;font-size:17px">${esc(v.name)}</div>
       <div class="small muted">${esc(v.kategorie || "")} · ${esc([v.plz, v.ort].filter(Boolean).join(" "))} · ${v.km < 1 ? "unter 1" : Math.round(v.km)} km${+v.preisAb ? " · ab " + eur(+v.preisAb) : ""}</div>
+      ${dlPicsOn(v) && DLP[v.id] && DLP[v.id].length ? `<div class="dlpics">${DLP[v.id].filter(u => /^data:image\/jpeg;base64,/.test(u)).map(u => `<img src="${u}" alt="" loading="lazy">`).join("")}</div>` : ""}
       ${v.beschreibung ? `<p style="margin:8px 0 10px">${esc(v.beschreibung)}</p>` : ""}
       <div class="row" style="flex-wrap:wrap;gap:8px">
         ${v.webseite ? `<a class="btn sm" data-dl="${v.id}" href="${esc(dlUrl(v.webseite))}" target="_blank" rel="noopener">🌐 Webseite</a>` : ""}
@@ -1171,7 +1180,7 @@ function viewFinder() {
   if (!DL.center) body = `<div class="card empty">Gebt euren Ort oder eure Postleitzahl ein – wir zeigen euch Hochzeits-Dienstleister in der Nähe.</div>`;
   else if (DL.loading || !DL.all) body = `<div class="spinner"></div>`;
   else if (!res.length) body = `<div class="card empty">Im Umkreis von ${DL.radius} km gibt es noch keine Einträge${DL.cat !== "Alle" ? " für „" + esc(DL.cat) + "“" : ""}. Das Verzeichnis ist ganz neu und wächst gerade – schaut bald wieder rein oder vergrößert den Umkreis.<br><br><a href="/fuer-dienstleister.html" target="_blank" rel="noopener">Ihr kennt tolle Dienstleister? Sie können sich kostenlos eintragen →</a></div>`;
-  else body = `<div class="small muted" style="margin:4px 0 10px">${res.length} ${res.length === 1 ? "Eintrag" : "Einträge"} im Umkreis von ${DL.radius} km um ${esc(DL.label)}</div>${res.map(card).join("")}`;
+  else { dlLoadPics(res); body = `<div class="small muted" style="margin:4px 0 10px">${res.length} ${res.length === 1 ? "Eintrag" : "Einträge"} im Umkreis von ${DL.radius} km um ${esc(DL.label)}</div>${res.map(card).join("")}`; }
   return `${back(header("Dienstleister finden"))}
   <div class="card" style="margin-bottom:12px">
     <label class="small muted" for="dlOrt">Ort oder Postleitzahl</label>
@@ -1183,7 +1192,7 @@ function viewFinder() {
     <button class="btn primary block" style="margin-top:10px" data-act="dlSearch">🔎 Suchen</button>
   </div>
   ${DL.err ? `<div class="card empty">${esc(DL.err)}</div>` : body}
-  <p class="note">Reihenfolge: nach Entfernung. Mit „Anzeige“ markierte Einträge sind bezahlte Hervorhebungen und stehen oben. Ortssuche: © OpenStreetMap-Mitwirkende.</p>
+  <p class="note">Reihenfolge: Mit „Anzeige“ markierte Einträge sind bezahlte Hervorhebungen und stehen oben – untereinander bei jeder Suche neu gemischt. Alle übrigen Einträge folgen nach Entfernung. Ortssuche: © OpenStreetMap-Mitwirkende.</p>
   <p class="note center"><a href="/fuer-dienstleister.html" target="_blank" rel="noopener">Ihr seid Dienstleister? Kostenlos eintragen →</a></p>`;
 }
 async function dlSearch() {

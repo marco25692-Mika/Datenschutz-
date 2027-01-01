@@ -34,7 +34,7 @@ const $ = s => document.querySelector(s), m = $("#m");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const toast = t => { const e = $("#toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = "none", 3000); };
 const toD = x => x && x.toDate ? x.toDate() : null;
-let A = [], D = [];
+let A = [], D = [], B = {}, PRIV = {}, BEST = [];
 
 async function geocode(plz, ort) {
   const q = [plz, ort, "Deutschland"].filter(Boolean).join(" ");
@@ -56,6 +56,10 @@ async function load() {
   const [a, d] = await Promise.all([getDocs(collection(db, "dienstleister_antraege")), getDocs(collection(db, "dienstleister"))]);
   A = a.docs.map(x => ({ id: x.id, ...x.data() })).sort((x, y) => (toD(y.createdAt) || 0) - (toD(x.createdAt) || 0));
   D = d.docs.map(x => ({ id: x.id, ...x.data() })).sort((x, y) => String(x.name).localeCompare(String(y.name)));
+  const [b, p, o] = await Promise.all([getDocs(collection(db, "dl_bilder")).catch(() => null), getDocs(collection(db, "dl_private")).catch(() => null), getDocs(collection(db, "dl_bestellungen")).catch(() => null)]);
+  B = {}; if (b) b.docs.forEach(x => B[x.id] = x.data().bilder || []);
+  PRIV = {}; if (p) p.docs.forEach(x => PRIV[x.id] = x.data().token);
+  BEST = o ? o.docs.map(x => ({ id: x.id, ...x.data() })).sort((x, y) => (toD(y.zeit) || 0) - (toD(x.zeit) || 0)) : [];
   draw();
 }
 const info = v => `<div class="t">${esc(v.name)} <span class="pill">${esc(v.kategorie)}</span></div>
@@ -66,6 +70,8 @@ function draw() {
   const now = new Date();
   m.innerHTML = `
   <div class="muted">Angemeldet als ${esc(auth.currentUser.email)} · <a href="#" id="out">Abmelden</a> · <a href="/fuer-dienstleister.html" target="_blank">Anmeldeseite für Dienstleister</a></div>
+  <h2>Buchungen (${BEST.length})</h2>
+  <div class="card">${BEST.length ? `<div class="muted">Umsatz gesamt: <b>${BEST.reduce((s, x) => s + (parseFloat(x.betrag) || 0), 0).toFixed(2).replace(".", ",")} €</b></div>` + BEST.slice(0, 30).map(x => `<div style="border-top:1px solid #eee;padding:6px 0">${toD(x.zeit) ? toD(x.zeit).toLocaleString("de-DE") : ""} · <b>${esc((D.find(v => v.id === x.dienstleister) || {}).name || x.dienstleister)}</b> · ${esc(x.paket)} · ${esc(x.betrag)} € <span class="muted">· ${esc(x.zahlerName || "")} ${esc(x.zahlerEmail || "")} · PayPal ${esc(x.captureId || x.id)}</span></div>`).join("") : `<span class="muted">Noch keine Buchungen.</span>`}</div>
   <h2>Neue Anträge (${A.length})</h2>
   ${A.length ? A.map(v => `<div class="card">${info(v)}<div><button class="btn p" data-a="ok" data-id="${v.id}">✓ Freischalten</button><button class="btn r" data-a="no" data-id="${v.id}">Ablehnen</button></div></div>`).join("") : `<div class="card muted">Keine offenen Anträge.</div>`}
   <h2>Selbst eintragen</h2>
@@ -82,7 +88,9 @@ function draw() {
   </form></div>
   <h2>Im Verzeichnis (${D.length})</h2>
   ${D.length ? D.map(v => { const ad = toD(v.anzeigeBis), on = ad && ad > now; return `<div class="card">${info(v)}
-    <div class="muted" style="margin-top:6px">${v.aktiv ? "✅ sichtbar" : "⏸ ausgeblendet"}${on ? ` <span class="pill g">Anzeige bis ${ad.toLocaleDateString("de-DE")}</span>` : ""}</div>
+    <div class="muted" style="margin-top:6px">${v.aktiv ? "✅ sichtbar" : "⏸ ausgeblendet"}${on ? ` <span class="pill g">Top bis ${ad.toLocaleDateString("de-DE")}</span>` : ""}${toD(v.bilderBis) && toD(v.bilderBis) > now ? ` <span class="pill">Bilder bis ${toD(v.bilderBis).toLocaleDateString("de-DE")}</span>` : ""}</div>
+    ${(B[v.id] || []).length ? `<div style="display:flex;gap:6px;margin:8px 0;flex-wrap:wrap">${B[v.id].map((u, i) => /^data:image\/jpeg;base64,/.test(u) ? `<div style="position:relative"><img src="${u}" style="height:90px;border-radius:8px"><button class="btn r" style="position:absolute;top:2px;right:2px;padding:2px 8px;margin:0" data-a="delpic" data-id="${v.id}" data-i="${i}">×</button></div>` : "").join("")}</div>` : ""}
+    ${PRIV[v.id] ? `<div class="muted">Bilder-Link des Kunden: <a href="/bilder.html?id=${encodeURIComponent(v.id)}&t=${esc(PRIV[v.id])}" target="_blank">öffnen</a></div>` : ""}
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">
       <label class="muted" style="white-space:nowrap">Hervorheben bis</label><input type="date" id="ad_${v.id}" value="${on ? ad.toISOString().slice(0, 10) : ""}" style="width:auto;margin:0">
       <button class="btn" data-a="ad" data-id="${v.id}">Speichern</button>
@@ -105,6 +113,7 @@ m.addEventListener("click", async e => {
     if (a === "no") { if (!confirm("Antrag wirklich ablehnen und löschen?")) return; await deleteDoc(doc(db, "dienstleister_antraege", id)); toast("Abgelehnt"); }
     if (a === "toggle") { const v = D.find(x => x.id === id); await updateDoc(doc(db, "dienstleister", id), { aktiv: !v.aktiv }); }
     if (a === "del") { if (!confirm("Eintrag endgültig löschen?")) return; await deleteDoc(doc(db, "dienstleister", id)); toast("Gelöscht"); }
+    if (a === "delpic") { if (!confirm("Dieses Bild entfernen?")) return; const arr = (B[id] || []).slice(); arr.splice(+b.dataset.i, 1); await setDoc(doc(db, "dl_bilder", id), { bilder: arr, geaendert: Timestamp.now() }); toast("Bild entfernt"); }
     if (a === "ad") { const val = $("#ad_" + id).value; await updateDoc(doc(db, "dienstleister", id), { anzeigeBis: val ? Timestamp.fromDate(new Date(val + "T23:59:59")) : null }); toast("Gespeichert ✓"); }
     load();
   } catch (er) { toast(er.message || "Fehler"); }
