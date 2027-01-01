@@ -1163,7 +1163,7 @@ function vendorForm(v, isNew) {
 
 // ---------------- Dienstleister finden (Verzeichnis) ----------------
 const DL_CATS = ["Location", "Catering", "Fotograf/in", "Videograf/in", "DJ / Band", "Trauredner/in", "Hochzeitsplaner/in", "Floristik & Deko", "Hochzeitstorte", "Brautkleid & Accessoires", "Anzug", "Ringe", "Haare & Make-up", "Papeterie", "Fotobox", "Transport", "Sonstiges"];
-const DL = { all: null, loading: false, center: null, label: "", radius: 50, cat: "Alle", err: "" };
+const DL = { all: null, loading: false, center: null, label: "", radius: 50, cat: "Alle", err: "", q: "" };
 const dlKm = (a, b) => { const R = 6371, r = x => x * Math.PI / 180, dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng); const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 const dlUrl = u => !u ? "" : /^https?:/.test(u) ? u : "https://" + u;
 const dlInsta = h => !h ? "" : /^https?:/.test(h) ? h : "https://instagram.com/" + h.replace(/^@/, "");
@@ -1193,8 +1193,18 @@ async function dlGeocode(q) {
   try { localStorage.setItem(key, JSON.stringify(c)); } catch {}
   return c;
 }
+const dlNorm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss");
 function dlResults() {
-  if (!DL.all || !DL.center) return [];
+  if (!DL.all || (!DL.center && !DL.q)) return [];
+  const q = dlNorm(DL.q).trim();
+  if (q) {
+    // Namenssuche: im ganzen Verzeichnis, unabhängig vom Umkreis
+    return DL.all
+      .filter(v => DL.cat === "Alle" || v.kategorie === DL.cat)
+      .filter(v => dlNorm(v.name).includes(q))
+      .map(v => ({ ...v, km: DL.center && typeof v.lat === "number" && typeof v.lng === "number" ? dlKm(DL.center, v) : null, ad: dlAd(v) }))
+      .sort((a, b) => (a.km != null && b.km != null) ? a.km - b.km : String(a.name).localeCompare(String(b.name)));
+  }
   return DL.all
     .filter(v => DL.cat === "Alle" || v.kategorie === DL.cat)
     .filter(v => typeof v.lat === "number" && typeof v.lng === "number")
@@ -1209,7 +1219,7 @@ function viewFinder() {
   const card = v => `<div class="card dl ${v.ad ? "dlad" : ""}" style="margin-bottom:10px">
       ${v.ad ? `<span class="pill gold" style="float:right">Anzeige</span>` : ""}
       <div class="t" style="font-weight:700;font-size:17px">${esc(v.name)}</div>
-      <div class="small muted">${esc(v.kategorie || "")} · ${esc([v.plz, v.ort].filter(Boolean).join(" "))} · ${v.km < 1 ? "unter 1" : Math.round(v.km)} km${+v.preisAb ? " · ab " + eur(+v.preisAb) : ""}</div>
+      <div class="small muted">${esc(v.kategorie || "")} · ${esc([v.plz, v.ort].filter(Boolean).join(" "))}${v.km == null ? "" : " · " + (v.km < 1 ? "unter 1" : Math.round(v.km)) + " km"}${+v.preisAb ? " · ab " + eur(+v.preisAb) : ""}</div>
       ${dlPicsOn(v) && DLP[v.id] && DLP[v.id].length ? `<div class="dlpics">${DLP[v.id].filter(u => /^data:image\/jpeg;base64,/.test(u)).map(u => `<img src="${u}" alt="" loading="lazy">`).join("")}</div>` : ""}
       ${v.beschreibung ? `<p style="margin:8px 0 10px">${esc(v.beschreibung)}</p>` : ""}
       <div class="row" style="flex-wrap:wrap;gap:8px">
@@ -1220,14 +1230,18 @@ function viewFinder() {
         ${canEdit() ? `<button class="btn sm primary" data-act="dlAdd" data-id="${v.id}">＋ Zu unseren Dienstleistern</button>` : ""}
       </div></div>`;
   let body;
-  if (!DL.center) body = `<div class="card empty">Gebt euren Ort oder eure Postleitzahl ein – wir zeigen euch Hochzeits-Dienstleister in der Nähe.</div>`;
+  if (!DL.center && !DL.q) body = `<div class="card empty">Gebt euren Ort oder eure Postleitzahl ein – wir zeigen euch Hochzeits-Dienstleister in der Nähe. Oder sucht direkt nach dem Namen einer Location oder eines Dienstleisters.</div>`;
   else if (DL.loading || !DL.all) body = `<div class="spinner"></div>`;
+  else if (DL.q && !res.length) body = `<div class="card empty">Kein Eintrag mit „${esc(DL.q)}“ im Namen gefunden${DL.cat !== "Alle" ? " unter „" + esc(DL.cat) + "“" : ""}.</div>`;
+  else if (DL.q) { dlLoadPics(res); body = `<div class="small muted" style="margin:4px 0 10px">${res.length} ${res.length === 1 ? "Treffer" : "Treffer"} für „${esc(DL.q)}“</div>${res.map(card).join("")}`; }
   else if (!res.length) body = `<div class="card empty">Im Umkreis von ${DL.radius} km gibt es noch keine Einträge${DL.cat !== "Alle" ? " für „" + esc(DL.cat) + "“" : ""}. Das Verzeichnis ist ganz neu und wächst gerade – schaut bald wieder rein oder vergrößert den Umkreis.<br><br><a href="/fuer-dienstleister.html" target="_blank" rel="noopener">Ihr kennt tolle Dienstleister? Sie können sich kostenlos eintragen →</a></div>`;
   else { dlLoadPics(res); body = `<div class="small muted" style="margin:4px 0 10px">${res.length} ${res.length === 1 ? "Eintrag" : "Einträge"} im Umkreis von ${DL.radius} km um ${esc(DL.label)}</div>${res.map(card).join("")}`; }
   return `${back(header("Dienstleister finden"))}
   <div class="card" style="margin-bottom:12px">
     <label class="small muted" for="dlOrt">Ort oder Postleitzahl</label>
     <input id="dlOrt" class="input" placeholder="z. B. 70794 oder Stuttgart" value="${esc(place)}" enterkeyhint="search">
+    <label class="small muted" for="dlName" style="display:block;margin-top:10px">Oder nach Name suchen (optional)</label>
+    <input id="dlName" class="input" placeholder="z. B. Achalm Hof" value="${esc(DL.q)}" enterkeyhint="search">
     <div class="row" style="gap:8px;margin-top:10px">
       <select id="dlCat" class="input" style="flex:1">${["Alle"].concat(DL_CATS).map(c => `<option ${c === DL.cat ? "selected" : ""} value="${esc(c)}">${c === "Alle" ? "Alle Bereiche" : esc(c)}</option>`).join("")}</select>
       <select id="dlRadius" class="input" style="width:120px">${[10, 25, 50, 100, 200].map(r => `<option ${r === DL.radius ? "selected" : ""} value="${r}">${r} km</option>`).join("")}</select>
@@ -1241,7 +1255,14 @@ function viewFinder() {
 async function dlSearch() {
   const q = ($("#dlOrt")?.value || "").trim();
   DL.cat = $("#dlCat")?.value || "Alle"; DL.radius = +($("#dlRadius")?.value || 50); DL.err = "";
-  if (!q) { toast("Bitte Ort oder Postleitzahl eingeben"); return; }
+  DL.q = ($("#dlName")?.value || "").trim();
+  if (!q && !DL.q) { toast("Bitte Ort, Postleitzahl oder Namen eingeben"); return; }
+  if (!q) {
+    DL.center = null; DL.label = "";
+    DL.all = null; render(); await dlLoad(true);
+    try { window.jwCount && window.jwCount(["dl_suche_name"]); } catch {}
+    render(); return;
+  }
   try {
     const c = await dlGeocode(q);
     if (!c) { toast("Diesen Ort haben wir nicht gefunden"); return; }
@@ -1259,7 +1280,7 @@ async function dlAdd(id) {
   toast("Steht jetzt bei euren Dienstleistern ✓");
 }
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("a[data-dl]"); if (a) { try { window.jwCount && window.jwCount(["dl_klick"]); } catch {} } }, true);
-document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "dlOrt") { e.preventDefault(); dlSearch(); } });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && (e.target.id === "dlOrt" || e.target.id === "dlName")) { e.preventDefault(); dlSearch(); } });
 
 // Ablauf
 function viewSchedule() {
