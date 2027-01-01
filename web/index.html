@@ -869,10 +869,52 @@ const TABS = [["uebersicht", "Übersicht", IC.heart], ["gaeste", "Gäste", IC.pe
 
 // ---------------- Rendern ----------------
 let raf = 0;
+// Einführung beim allerersten Öffnen (nur neue Nutzer ohne Hochzeit), überspringbar
+function maybeIntro() {
+  if (store.get("jw-intro") || document.getElementById("intro")) return;
+  const en = LANG === "en";
+  const P = en ? [
+    ["💍", "Welcome to Ja-Wort", "Plan your wedding together – couple and best men/maids of honour, all in one place and always in sync."],
+    ["👥", "Guest list & RSVPs", "Add your guests and send save-the-dates via WhatsApp. RSVPs and meal choices land in the app automatically."],
+    ["🪑", "Seating plan", "Create tables, seat guests with a tap and move everything around the room until it fits."],
+    ["✅", "Budget, tasks & vendors", "Keep track of costs and to-dos and find venues, photographers and more near you."]
+  ] : [
+    ["💍", "Willkommen bei Ja-Wort", "Plant eure Hochzeit gemeinsam – Brautpaar und Trauzeugen, alles an einem Ort und immer synchron."],
+    ["👥", "Gästeliste & Zusagen", "Tragt eure Gäste ein und verschickt Save-the-Dates per WhatsApp. Zusagen und Essenswünsche landen automatisch in der App."],
+    ["🪑", "Tischplan", "Legt Tische an, setzt Gäste mit einem Tipp und verschiebt alles im Raum, bis es passt."],
+    ["✅", "Budget, Aufgaben & Dienstleister", "Behaltet Kosten und To-dos im Blick und findet Locations, Fotografen und mehr in eurer Nähe."]
+  ];
+  const T = en ? { skip: "Skip", next: "Next", go: "Let's go" } : { skip: "Überspringen", next: "Weiter", go: "Los geht's" };
+  let i = 0;
+  const el = document.createElement("div");
+  el.id = "intro";
+  el.style.cssText = "position:fixed;inset:0;z-index:9999;background:#fbf6f5;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:20px 24px calc(24px + env(safe-area-inset-bottom));text-align:center";
+  const done = (skip) => { store.set("jw-intro", "1"); try { window.jwCount && window.jwCount([skip ? "intro_uebersprungen" : "intro_fertig"]); } catch (e) {} el.remove(); };
+  const paint = () => {
+    const [ic, t, x] = P[i], last = i === P.length - 1;
+    el.innerHTML = `<div style="width:100%;max-width:460px;text-align:right;height:36px">${last ? "" : `<button id="iSkip" style="background:none;border:0;color:#8c6e7d;font:inherit;font-size:16px;cursor:pointer">${T.skip}</button>`}</div>
+      <div style="max-width:460px">
+        <div style="width:150px;height:150px;border-radius:50%;background:rgba(107,31,63,.08);display:flex;align-items:center;justify-content:center;margin:0 auto 26px;font-size:64px">${ic}</div>
+        <div style="font-family:Georgia,serif;font-style:italic;font-size:30px;color:#6b1f3f;margin-bottom:14px">${t}</div>
+        <div style="font-size:17px;line-height:1.55;color:#4a3340">${x}</div>
+      </div>
+      <div style="width:100%;max-width:460px">
+        <div style="margin-bottom:16px">${P.map((_, k) => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px;background:${k === i ? "#6b1f3f" : "#e3cdd3"}"></span>`).join("")}</div>
+        <button id="iNext" style="width:100%;background:#6b1f3f;color:#fff;border:0;border-radius:999px;padding:15px;font:inherit;font-weight:700;font-size:17px;cursor:pointer">${last ? T.go : T.next}</button>
+      </div>`;
+    const sk = el.querySelector("#iSkip"); if (sk) sk.onclick = () => done(true);
+    el.querySelector("#iNext").onclick = () => { if (last) done(false); else { i++; paint(); } };
+  };
+  let sx = null;
+  el.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+  el.addEventListener("touchend", e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (dx < -50 && i < P.length - 1) { i++; paint(); } else if (dx > 50 && i > 0) { i--; paint(); } }, { passive: true });
+  paint(); document.body.appendChild(el);
+}
 function render() { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; draw(); }); }
 function draw() {
   const app = $("#app"), tabs = $("#tabs");
   if (!S.authReady) { app.innerHTML = `<div class="spinner"></div>`; return; }
+  if (!S.user || (S.loaded && !S.w)) maybeIntro();
   if (!S.user) { tabs.classList.add("hide"); app.innerHTML = viewLogin(); return; }
   if (!S.loaded) { tabs.classList.add("hide"); app.innerHTML = `<div class="spinner"></div>`; return; }
   if (!S.w) { tabs.classList.add("hide"); app.innerHTML = viewOnboarding(); return; }
