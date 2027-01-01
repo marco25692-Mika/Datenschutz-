@@ -16,6 +16,7 @@ const PAKETE = {
   bilder3: { preis: "12.00", monate: 3, top: false, name: "Mit Bildern – 3 Monate" },
   top1: { preis: "19.00", monate: 1, top: true, name: "Top – 1 Monat" },
   top3: { preis: "49.00", monate: 3, top: true, name: "Top – 3 Monate" },
+  top12: { preis: "159.00", monate: 12, top: true, name: "Top – 1 Jahr" },
 };
 const MAX_BILDER = 3, MAX_BILD_BYTES = 350 * 1024; // je Bild als data-URL
 
