@@ -13,7 +13,7 @@ def ease(x): x = clamp(x); return 1 - (1 - x) ** 3
 
 args = dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a)
 PICK = {k: args.get(k, k + "00") for k in ["loc", "foto", "blumen", "torte", "paar"]}
-SCENES = [("loc", ["Die Traum-Location?"]), ("foto", ["Der perfekte Fotograf?"]), ("blumen", ["Blumen, die begeistern?"]),
+SCENES = [("loc", ["Die Traum-Location?"]), ("foto", ["Der perfekte Fotograf?"]), ("blumen", ["Blumen & Ringe?"]),
           ("torte", ["Und die Torte?"]), ("paar", ["Findet alles in eurer Nähe –", "mit Ja-Wort"])]
 SEG, XF, END = 2.8, 0.4, 3.6
 
