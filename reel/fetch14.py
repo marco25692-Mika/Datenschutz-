@@ -9,20 +9,26 @@ Q = {"loc": "wedding venue castle", "loc2": "wedding barn venue", "foto": "weddi
      "blumen": "bridal bouquet roses", "torte": "wedding cake", "paar": "wedding couple bride groom",
      "tisch": "wedding reception table decoration", "ringe": "wedding rings"}
 OK = re.compile(r"^(cc0|public domain|pd|cc by(-sa)? ?\d(\.\d)?( [a-z]+)?)$", re.I)
+import time
 def api(q):
+    time.sleep(2)
     p = {"action": "query", "format": "json", "generator": "search", "gsrnamespace": "6", "gsrsearch": q + " filetype:bitmap",
          "gsrlimit": "40", "prop": "imageinfo", "iiprop": "url|size|extmetadata|mime", "iiurlwidth": "1600"}
     r = urllib.request.urlopen(urllib.request.Request("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(p), headers=UA))
-    return json.load(r).get("query", {}).get("pages", {}).values()
+    j = json.load(r)
+    if "query" not in j: print("api", q, str(j)[:200])
+    pages = j.get("query", {}).get("pages", {}).values(); print(q, "->", len(pages)); return pages
 strip = lambda s: re.sub(r"<[^>]+>", "", s or "").strip()
-meta = {}
+meta = json.load(open(C + "credits.json")) if os.path.exists(C + "credits.json") else {}
 for key, q in Q.items():
+    if len([k for k in os.listdir(C) if k.startswith(key) and k[len(key):len(key)+1].isdigit()]) >= 5: print(key, "vorhanden"); continue
     n = 0
     for pg in sorted(api(q), key=lambda x: x.get("index", 0)):
         ii = (pg.get("imageinfo") or [{}])[0]; em = ii.get("extmetadata", {})
         lic = strip(em.get("LicenseShortName", {}).get("value"))
         if ii.get("mime") != "image/jpeg" or ii.get("width", 0) < 1800 or ii.get("height", 0) < 1200 or not OK.match(lic): continue
         fn = f"{key}{n:02d}.jpg"
+        time.sleep(1)
         try:
             with urllib.request.urlopen(urllib.request.Request(ii["thumburl"], headers=UA)) as r, open(C + fn, "wb") as f: f.write(r.read())
         except Exception as e: print("fail", fn, e); continue
