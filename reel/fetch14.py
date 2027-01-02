@@ -4,7 +4,7 @@ import os, json, re, urllib.request, urllib.parse
 from PIL import Image, ImageDraw
 C = os.path.expanduser("~/reel14/"); os.makedirs(C, exist_ok=True)
 OUT = os.path.expanduser("~/reels/"); os.makedirs(OUT, exist_ok=True)
-UA = {"User-Agent": "JaWortReel/1.0 (haas_marco@gmx.net)"}
+UA = {"User-Agent": "JaWortReel/1.0 (https://ja-wort-hochzeitsplaner.web.app)"}
 Q = {"loc": "wedding venue castle", "loc2": "wedding barn venue", "foto": "wedding photographer camera",
      "blumen": "bridal bouquet roses", "torte": "wedding cake", "paar": "wedding couple bride groom",
      "tisch": "wedding reception table decoration", "ringe": "wedding rings"}
